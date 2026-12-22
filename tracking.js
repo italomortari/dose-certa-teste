@@ -13,7 +13,7 @@ const time14=date14;
 const delta14=n=>(n>0?'+':'')+fmt14(n);
 const fieldTitle=k=>bioFields[k][0]+' ('+bioFields[k][1]+')';
 const getExams=()=>trackLog().filter(x=>x.kind==='bio').reverse();
-function clearTracking(){end15();closeReportModal();
+function clearTracking(){food114.reset();end15();closeReportModal();
  byId('trackDialog').close();byId('trackDialog').replaceChildren();trackOwner='';
  metric='weight';period=0;whichHistory='all';selectedExam=previousExam=savedMessage='';focusPoint=-1;
  byId('fullLog').open=false;
@@ -111,11 +111,11 @@ function drawTracking(){
  ${savedMessage?'<div role="status" class="saved14">'+savedMessage+'</div>':''}
  <div class="summary14"><div id="next14">${nextReminder14()}</div><button onclick="switchTab('lembretes')">Meus lembretes <span style="float:right">→</span></button></div>
  <div class="actions14">${[['dose','＋','Dose'],['weight','㎏','Peso'],['symptom','♡','Sintoma']].map(([k,i,t])=>`<button onclick="trackerForm('${k}')"><i aria-hidden="true">${i}</i>${t}</button>`).join('')}</div>
- ${dock15()}<div class="block14"><div class="between"><h3>Bioimpedância</h3><button class="add14" onclick="trackerForm('bio')">+ Exame</button></div><div id="bio14"></div></div>
+ ${dock15()}<div id="food114" class="block14"></div><div class="block14"><div class="between"><h3>Bioimpedância</h3><button class="add14" onclick="trackerForm('bio')">+ Exame</button></div><div id="bio14"></div></div>
  <div class="block14"><div class="between"><h3>Evolução</h3><small id="count14"></small></div><select id="metric14" aria-label="Indicador de evolução" onchange="metric=this.value;focusPoint=-1;graph14()">${Object.keys(bioFields).map(k=>`<option value="${k}">${fieldTitle(k)}</option>`).join('')}</select><div id="trend14"></div></div>
  <div class="block14"><h3>Histórico rápido</h3>${dose?'<p>Última dose registrada aqui · '+time14(dose.at)+'<br>'+esc(describe14(dose))+'</p>':''}<select id="historyChoice" aria-label="Filtrar registros" onchange="whichHistory=this.value;history14()"><option value="all">Todos os registros rápidos</option>${Object.entries(labels14).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select><div id="history14"></div></div>`;
  savedMessage='';byId('metric14').value=metric;byId('historyChoice').value=whichHistory;
- compare14();graph14();history14();
+ compare14();graph14();history14();food114.render();
 }
 function controls14(x){return `<button class="plain14" onclick="trackerForm('${x.kind}','${x.id}')">Editar</button><button class="plain14" onclick="remove14('${x.id}')">Excluir</button>`}
 function history14(){
