@@ -353,10 +353,162 @@ const journey23=(()=>{
  const editor=document.createElement('details');editor.className='rounded-3xl bg-white p-4 shadow-card';
  editor.innerHTML='<summary>＋ Novo objetivo</summary><div class="templates23"></div>';
  form.before(editor);editor.append(form);
+ const hub=document.createElement('section');hub.id='path24';hero.after(hub);
+ style.textContent+=`
+ #path24{display:grid;gap:12px;font-size:13px;color:#311c4d}
+ #path24 article{background:white;border:1px solid #ede6f6;border-radius:20px;padding:16px;min-width:0}
+ #path24 h4{font-size:16px;font-weight:750;margin:0 0 6px}
+ #path24 p{color:#695c79;font-size:12px;margin:6px 0 10px}
+ #path24 button{font-weight:650;color:#612993;background:#f6f0ff;border-radius:12px;padding:10px 8px}
+ #path24 button:disabled{background:#f4f4f6;color:#7a7381}
+ #path24 .badges24{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0}
+ #path24 .badges24 button{font-size:11px;line-height:1.5;border:1px solid #e6dcf2;padding:10px 1px}
+ #path24 .badges24 strong{display:block;font-size:20px;line-height:1.2}
+ #path24 .badges24 .won24{background:#fff4d6;color:#814000;border-color:#f8d692}
+ #path24 .actions24{display:flex;gap:6px;flex-wrap:wrap}
+ #path24 .actions24 button{flex:1}
+ #path24 .send24{background:#642aa0;color:white;width:100%}
+ #path24 summary{padding:4px 0}
+ #path24 li{padding:6px 0 6px 14px;border-left:2px solid #e7d9fa;margin-left:6px;overflow-wrap:anywhere}
+ #path24 li small{display:block;color:#7843a3;font-weight:600}
+ #path24 progress,.goal23 progress{width:100%;appearance:none;border:0;background:#eee7f7;border-radius:20px;height:9px;overflow:hidden;margin:8px 0 12px}
+ #path24 progress::-webkit-progress-bar,.goal23 progress::-webkit-progress-bar{background:#eee7f7}
+ #path24 progress::-webkit-progress-value,.goal23 progress::-webkit-progress-value{background:linear-gradient(90deg,#6329a1,#a470e1);border-radius:20px}
+ #path24 progress::-moz-progress-bar,.goal23 progress::-moz-progress-bar{background:#743db2;border-radius:20px}
+ #diary-goals{scroll-margin-top:78px}
+ #journeyHero23{display:flex;align-items:center;gap:12px}
+ #journeyHero23 img{width:24%;max-width:100px}
+ #journeyHero23 b{font-size:18px}
+ #goalLink24{width:100%;padding:10px;border:1px solid #e6dcf2;border-radius:12px;background:white;margin-top:6px}
+ `;
+ const link=document.createElement('label');link.className='block text-xs font-semibold';
+ link.innerHTML='<span>Atualizar progresso com</span><select id="goalLink24"><option value="">Registro manual</option><option value="log">Dias com registro no Diário</option><option value="weight">Peso registrado (kg)</option><option value="waist">Cintura registrada (cm)</option></select>';
+ form.querySelector('button').before(link);
+ const source=byId('goalLink24');
+ const names={log:'Dias com registro',weight:'Peso',waist:'Cintura'};
+ function configure(){
+  const key=source.value;
+  unit.disabled=!!key;start.disabled=key==='log';
+  if(key){
+   unit.value=key==='log'?'dias':key==='weight'?'kg':'cm';
+   if(key==='log')start.value='0';
+   else start.value=records().filter(x=>Number(x[key])>0).at(-1)?.[key]||'';
+   if(!title.value.trim())title.value=names[key]
+  }
+  hint();
+  if(key)byId('goalHint23').textContent='Atualização automática a partir de hoje. Cada dia conta uma vez. Confira o valor inicial e escolha o objetivo.'
+ }
+ source.onchange=configure;
+ function records(){
+  return [...getDiaryEntries().map(r=>({...r,day:r.date,kind:'diary'})),...trackLog().map(r=>({...r,day:r.at.slice(0,10)}))].sort((a,b)=>a.day.localeCompare(b.day))
+ }
+ function linked(g,rows){
+  if(!g.source||g.done)return g;
+  const days=new Map();
+  for(const r of rows){
+   if(r.day<g.created||r.day>day15())continue;
+   if(g.source==='log')days.set(r.day,{day:r.day});
+   else if(+r[g.source]>0)days.set(r.day,{day:r.day,value:String(r[g.source])})
+  }
+  const history=[...days.values()];
+  return {...g,history,current:g.habit?String(history.length):history.at(-1)?.value}
+ }
+ function path(list,rows,today){
+  const logs=new Set(rows.map(r=>r.day)),days=new Set(logs);
+  for(const g of list)for(const h of g.history||[])days.add(h.day);
+  const ordered=[...days].sort(),count=ordered.length;
+  hero.innerHTML='<img src="./v21-king.webp" alt="King"><div><b></b><p></p><p></p></div>';
+  hero.querySelector('b').textContent=count?count+' dia'+(count===1?'':'s')+' de dedicação':'Comece com um registro';
+  const [p,q]=hero.querySelectorAll('p');
+  p.textContent=list.filter(g=>!g.done).length+' em andamento · '+list.filter(g=>g.done).length+' concluído(s)';
+  q.textContent=days.has(today)?'Hoje já conta. Bom trabalho!':'Um registro ou hábito por dia já conta.';
+  hub.replaceChildren();
+  const article=heading=>{const a=document.createElement('article');a.innerHTML='<h4>'+heading+'</h4>';hub.append(a);return a};
+  function line(a,text){const p=document.createElement('p');p.textContent=text;a.append(p);return p}
+  function button(a,label,fn){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;a.append(b);return b}
+  const medals=article('Conquistas do King');
+  line(medals,'Os dias se acumulam mesmo com pausas. Toque em uma conquista para preparar o cartão.');
+  const badges=document.createElement('div');badges.className='badges24';medals.append(badges);
+  for(const n of [1,7,15,30]){
+   const won=count>=n,b=button(badges,'',()=>share(n));
+   b.disabled=!won;b.className=won?'won24':'';
+   b.innerHTML='<strong>'+(won?'★ ':'')+n+'</strong>'+(n===1?'dia':'dias');
+   b.setAttribute('aria-label',(won?'Compartilhar conquista de ':'Bloqueada · ')+n+(n===1?' dia':' dias'))
+  }
+  const next=[1,7,15,30].find(n=>n>count);
+  line(medals,next?'Próxima conquista · '+count+' de '+next+' dias':'Todas as conquistas liberadas!');
+  const challenge=article('Desafio pessoal');
+  const active=list.find(g=>g.challenge&&!g.done);
+  if(!active){
+   line(challenge,'Em quantos dias você quer registrar algo no Diário? Pode fazer pausas. O desafio começa hoje.');
+   const actions=document.createElement('div');actions.className='actions24';challenge.append(actions);
+   for(const n of [7,15,30])button(actions,n+' dias',()=>{
+    if(!entitled())return;
+    const items=readList(GKEY);
+    if(items.some(g=>g.challenge&&!g.done))return;
+    items.unshift({id:crypto.randomUUID(),title:'Desafio de '+n+' dias',type:'Desafio pessoal',created:today,unit:'dias',habit:true,start:'0',target:String(n),source:'log',history:[],challenge:true,done:false});
+    persist(GKEY,items);render()
+   })
+  }else{
+   const progress=active.history.length,n=+active.target;
+   line(challenge,Math.min(progress,n)+' de '+n+' dias com registros no Diário');
+   const bar=document.createElement('progress');bar.max=n;bar.value=progress;bar.setAttribute('aria-label','Desafio pessoal');challenge.append(bar);
+   if(progress>=n)button(challenge,'Concluir desafio',()=>finish(active)).className='send24';
+   else button(challenge,'Abrir o Diário',()=>{byId('fullLog').open=true;byId('fullLog').scrollIntoView({block:'start'})})
+  }
+  const timeline=article('Linha do tempo'),events=[];
+  for(const r of rows)events.push([r.day,r.kind==='diary'?'Diário preenchido':labels14[r.kind]||'Registro']);
+  for(const g of list){
+   if(g.created)events.push([g.created,'Início · '+g.title]);
+   if(g.completed)events.push([g.completed,'Conquista · '+g.title]);
+   if(!g.source)for(const h of g.history||[])events.push([h.day,'Progresso · '+g.title])
+  }
+  for(const n of [1,7,15,30])if(count>=n)events.push([ordered[n-1],'★ '+n+(n===1?' dia':' dias')+' de dedicação']);
+  if(!events.length)line(timeline,'Seus registros e suas conquistas aparecerão aqui.');
+  events.reverse().sort((a,b)=>b[0].localeCompare(a[0]));
+  const ul=document.createElement('ul');timeline.append(ul);
+  let offset=0;
+  const more=button(timeline,'Mostrar mais',()=>page());
+  function page(){
+   for(const [date,text] of events.slice(offset,offset+4)){
+    const li=document.createElement('li'),d=document.createElement('small');d.textContent=date14(date);li.append(d,document.createTextNode(text));ul.append(li)
+   }
+   offset+=4;more.hidden=offset>=events.length
+  }
+  page()
+ }
+ function finish(g){
+  if(g.challenge&&!g.done&&g.history.length<+g.target)return;
+  mutate(g.id,x=>{if(x.done){x.done=false;delete x.completed}
+   else{x.history=g.history||[];x.current=g.current;x.completed=day15();x.done=true}})
+ }
+ async function share(n){
+  const uid=member?.id,photo=new Image();photo.src='./v21-king.webp';
+  const d=document.createElement('dialog');d.className='dc-sheet';d.setAttribute('aria-label','Cartão de conquista');
+  d.innerHTML='<div class="dc-card"><div class="dc-sheet-head"><h2>Minha conquista</h2><button aria-label="Fechar">×</button></div><p>O cartão mostra apenas o marco e o King. Confira seu nome público ou escolha publicar como anônimo na próxima tela.</p><canvas width="720" height="720" style="width:100%;border-radius:18px"></canvas><button class="dc-button" disabled>Preparar publicação</button><p role="status"></p></div>';
+  document.body.append(d);d.onclose=()=>d.remove();d.showModal();
+  const [close,send]=d.querySelectorAll('button');close.onclick=()=>d.close();
+  try{
+   await photo.decode();if(!d.open)return;
+   const c=d.querySelector('canvas'),ctx=c.getContext('2d'),bg=ctx.createLinearGradient(0,0,720,720);
+   bg.addColorStop(0,'#32144e');bg.addColorStop(1,'#8644c4');ctx.fillStyle=bg;ctx.fillRect(0,0,720,720);
+   function text(s,y,size,color='#fff'){ctx.fillStyle=color;ctx.font='700 '+size+'px Poppins, sans-serif';ctx.textAlign='center';ctx.fillText(s,360,y,650)}
+   text('DOSE CERTA     /     MINHA JORNADA',68,24,'#ffdd91');
+   ctx.drawImage(photo,183,93,354,354);
+   const days=n+(n===1?' dia':' dias');
+   text(days,555,92);text('de dedicação',615,43);text('Cada dia conta, no meu ritmo.',673,26,'#f2dfff');
+   const pic=c.toDataURL('image/jpeg',.84);
+   if(pic.length>=230000)throw Error();
+   send.disabled=false;send.onclick=()=>{
+    if(uid!==member?.id||!entitled())return d.close();
+    d.close();social17.draft24('Conquistei '+days+' de dedicação na minha jornada!',pic)
+   }
+  }catch{d.querySelector('[role=status]').textContent='Não foi possível montar o cartão. Tente novamente.'}
+ }
  const templates=[['Hábito','Registrar meu dia','dias',2],['Atividade física','Dias de treino','dias',3],['Peso','Minha meta de peso','kg',0],['Medida','Minha cintura','cm',2],['Personalizar','','livre',5]];
  for(const [label,name,u,i] of templates){
   const b=document.createElement('button');b.textContent=label;b.type='button';b.onclick=()=>{
-   title.value=name;type.selectedIndex=i;unit.value=u;start.value=u==='dias'?'0':'';target.value='';hint();target.focus()
+   title.value=name;type.selectedIndex=i;unit.value=u;start.value=u==='dias'?'0':'';target.value='';source.value='';configure();target.focus()
   };editor.querySelector('div').append(b)
  }
  form.querySelector('button').insertAdjacentHTML('beforebegin','<p class="text-xs" id="goalHint23"></p><p style="color:#99365a" role="alert" id="goalError23"></p>');
@@ -371,14 +523,15 @@ const journey23=(()=>{
   const habit=unit.value==='dias';
   if(habit&&(!Number.isInteger(+target.value)||+target.value<1||+start.value!==0))return fail('Comece em zero e escolha um total inteiro de dias.');
   if(!habit&&target.value!==''&&start.value!==''&&+start.value===+target.value)return fail('Escolha um objetivo diferente do valor inicial.');
+  if(source.value&&!habit&&(target.value===''||start.value===''))return fail('Informe o valor inicial e a meta.');
   const items=readList(GKEY);
-  items.unshift({id:crypto.randomUUID(),title:title.value.trim(),start:habit?'0':start.value,target:target.value,unit:unit.value,type:type.value,date:due.value,habit,history:[],created:day15(),done:false});
-  persist(GKEY,items);title.value=start.value=target.value=due.value='';fail('');editor.open=false;render()
+  items.unshift({source:source.value,id:crypto.randomUUID(),title:title.value.trim(),start:habit?'0':start.value,target:target.value,unit:unit.value,type:type.value,date:due.value,habit,history:[],created:day15(),done:false});
+  persist(GKEY,items);title.value=start.value=target.value=due.value='';fail('');source.value='';configure();editor.open=false;render()
  }
  function render(){
   if(!entitled()){hero.replaceChildren();editor.open=false;return}
-  const list=readList(GKEY),done=list.filter(x=>x.done).length,today=day15();
-  hero.innerHTML='<b>'+ (list.length-done)+' em andamento</b><p>'+done+' concluído(s) · '+list.filter(g=>g.history?.some(x=>x.day===today)).length+' atualizado(s) hoje</p><p>Escolha um hábito para marcar por dia ou acompanhe uma medida ao longo do tempo.</p>';
+  const rows=records(),list=readList(GKEY).map(g=>linked(g,rows)),today=day15();
+  path(list,rows,today);
   box.replaceChildren();if(!list.length)box.textContent='Abra Novo objetivo para começar. Você pode acompanhar dias de treino, medidas ou uma meta pessoal.';
   for(const g of list.sort((a,b)=>Number(a.done)-Number(b.done))){
    const card=document.createElement('article');card.className='goal23';box.append(card);
@@ -393,11 +546,12 @@ const journey23=(()=>{
     const pct=Math.round(Math.min(1,Math.max(0,(now-g.start)/(g.target-g.start)))*100);
     const p=el('progress','');p.max=100;p.value=pct;p.setAttribute('aria-label','Progresso');el('small',pct+'% da meta')
    }
+   if(g.source)el('small','Automático · '+names[g.source]);
    if(g.habit){
     const week=el('div','');week.className='week23';
     for(let i=6;i>=0;i--){const d=new Date(today+'T12:00');d.setDate(d.getDate()-i);const day=local14(d).slice(0,10),hit=hist.some(h=>h.day===day),s=document.createElement('span');s.textContent=day.slice(-2)+(hit?' ✓':' ·');if(hit)s.className='on23';week.append(s)}
-    if(!g.done)action(checked?'Desmarcar hoje':'Marcar hoje',()=>mutate(g.id,x=>{x.history=hist.filter(h=>h.day!==today);if(!checked)x.history.push({day:today});x.current=String(x.history.length)}))
-   }else if(!g.done){
+    if(!g.done&&!g.source)action(checked?'Desmarcar hoje':'Marcar hoje',()=>mutate(g.id,x=>{x.history=hist.filter(h=>h.day!==today);if(!checked)x.history.push({day:today});x.current=String(x.history.length)}))
+   }else if(!g.done&&!g.source){
     const input=el('input','');input.type='number';input.min='0';input.step='any';input.placeholder='Valor de hoje · '+g.unit;input.setAttribute('aria-label','Valor de hoje');input.required=true;
     action('Salvar evolução',()=>{if(input.reportValidity())mutate(g.id,x=>{x.current=input.value;x.history=[...(x.history||[]).filter(h=>h.day!==today),{day:today,value:x.current}]})})
    }
@@ -405,13 +559,15 @@ const journey23=(()=>{
     const details=el('details','');details.innerHTML='<summary>Histórico · '+hist.length+' dia(s)</summary>';
     for(const h of [...hist].reverse()){const p=document.createElement('p');p.textContent=date14(h.day)+' · '+(g.habit?'Realizado':h.value+' '+g.unit);details.append(p)}
    }
-   action(g.done?'Reabrir':'Concluir',()=>mutate(g.id,x=>x.done=!x.done));
+   if(!g.challenge||g.done||hist.length>=+g.target)action(g.done?'Reabrir':'Concluir',()=>finish(g));
    action('Excluir',async()=>{const key=GKEY;if(await ask23('Excluir este objetivo e o histórico dele?','Excluir')&&key===GKEY&&entitled())delGoal(g.id)})
   }
   updateHomePanel()
  }
+ const draw=window.drawTracking;
+ window.drawTracking=function(){draw();if(entitled())render()};
  const prior=window.paintAccount;
- window.paintAccount=function(){prior();if(!entitled()){hero.replaceChildren();editor.open=false;byId('cancelEdit23').click();byId('goalError23').textContent='';byId('preview23').textContent='';byId('days23').value='';byId('period23').hidden=true}}
+ window.paintAccount=function(){prior();if(!entitled()){hero.replaceChildren();hub.replaceChildren();editor.open=false;source.value='';configure();byId('cancelEdit23').click();byId('goalError23').textContent='';byId('preview23').textContent='';byId('days23').value='';byId('period23').hidden=true}}
  return {add,render}
 })();
 renderGoals=journey23.render;addGoal=journey23.add;
