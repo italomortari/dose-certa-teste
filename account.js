@@ -278,7 +278,7 @@ async function saveListing(p){
  }catch(e){status.textContent=e.message;byId('professionalSubmitStatus').textContent=e.message}
  finally{busy=false}
 }
-function withdrawListing(){if(confirm(remote?'Retirar os dados de divulgação? Isso não cancela a mensalidade.':'Excluir o rascunho profissional?'))saveListing(null)}
+async function withdrawListing(){if(await ask23(remote?'Retirar os dados de divulgação? Isso não cancela a mensalidade.':'Excluir o rascunho profissional?'))saveListing(null)}
 function isListed(p){
  return p?.verified===true&&p.consent===true&&p.active===true&&Date.parse(p.paidUntil)>Date.now()&&['Médico(a)','Nutricionista'].includes(p.category);
 }
@@ -543,20 +543,20 @@ const vault22=(()=>{
      a.innerHTML='<p><b>Neste navegador</b><br>'+summary(local)+'</p><p><b>Nuvem · '+date(cloud)+'</b><br>'+summary(x)+'</p><p>Escolha uma versão inteira. Os registros não serão somados. Feche para manter as duas sem sincronizar.</p>';
      dialog.scrollTop=dialog.scrollHeight;
      btn('Restaurar da nuvem',()=>execute(async n=>{
-      if(!confirm('Substituir os dados locais e o álbum deste perfil pela cópia da nuvem? Alterações locais exclusivas serão perdidas.'))return;
+      if(!await ask23('Substituir os dados locais e o álbum deste perfil pela cópia da nuvem? Alterações locais exclusivas serão perdidas.'))return;
       if((await rpc(n,'status')).rev!==state.rev)throw alert22('A versão mudou. Reabra o backup.');
       await gallery(n,{...x,prev});check(n);live={...state,base:stamp(x)};
       dialog.close();closeAccountModal();syncProUI();switchTab('home');show('Restaurado · sincronização ativa')
      }));
      btn('Substituir a nuvem pelos dados locais',()=>execute(async n=>{
-      if(!confirm('Apagar a versão da nuvem e usar apenas os dados deste navegador?'))return;
+      if(!await ask23('Apagar a versão da nuvem e usar apenas os dados deste navegador?'))return;
       const now=await snapshot(n);if(stamp(now)!==prev)throw alert22('Dados locais alterados. Reabra o backup.');
       await upload(n,now,state);dialog.close()
      }),true)
     }))
    }else a.innerHTML='<p>Ative o PRO para criar ou restaurar cópias.</p>';
    if(meta.rev)btn('Excluir cópia da nuvem',()=>execute(async n=>{
-    if(!confirm('Excluir definitivamente a cópia da nuvem? Os dados locais serão mantidos.'))return;
+    if(!await ask23('Excluir definitivamente a cópia da nuvem? Os dados locais serão mantidos.'))return;
     live=null;await rpc(n,'erase',meta.rev);show('Cópia excluída');dialog.close()
    }),true)
   })
