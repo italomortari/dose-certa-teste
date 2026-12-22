@@ -491,7 +491,7 @@ async function billingAction(plan){
 const vault22=(()=>{
  const enc=new TextEncoder(),rand=n=>crypto.getRandomValues(new Uint8Array(n));
  let id=null,live=null,dialog,pending=false,epoch=0,notice='',lastCheck=0;
- const keys=u=>['dose_segura_diary_v1','doseCerta.reminders.v1','doseCerta.goals.v1','dc14.log','dc15.stock','dc13.details'].map(k=>k+'.'+u);
+ const keys=u=>['dose_segura_diary_v1','doseCerta.reminders.v1','doseCerta.goals.v1','dc14.log','dc15.stock','dc13.details','doseCerta.food114'].map(k=>k+'.'+u);
  const read=u=>keys(u).map((k,i)=>JSON.parse(localStorage.getItem(k)??(i===5?'{}':'[]')));
  const stamp=x=>JSON.stringify([x.rows,x.photos.map(p=>p.id)]);
  const date=x=>new Date(x.at).toLocaleString('pt-BR');
@@ -593,7 +593,8 @@ const vault22=(()=>{
    const raw=await crypto.subtle.decrypt(algorithm(iv,id),key,bytes(cloud.box.slice(43)));
    x=JSON.parse(new TextDecoder().decode(raw))
   }catch{throw alert22('Senha incorreta ou cópia inválida. Nada foi substituído.')}
-  if(x.rows.length!==6||!x.rows.slice(0,5).every(Array.isArray)||!Array.isArray(x.photos))throw Error();
+  if(x.rows.length===6)x.rows.push([]);
+  if(x.rows.length!==7||!Array.isArray(x.rows[6])||!x.rows.slice(0,5).every(Array.isArray)||!Array.isArray(x.photos))throw Error();
   x.photos=x.photos.map(p=>({id:p.id,date:p.date,time:p.time,file:new Blob([bytes(p.data)],{type:'image/jpeg'})}));
   return {x,state:{key,salt,rev:cloud.rev,at:cloud.at}}
  }
@@ -626,7 +627,7 @@ const vault22=(()=>{
   }
   dialog.innerHTML=`<div class="dc-card">
    <div class="dc-sheet-head"><h2 id="cloudTitle22">Backup privado</h2><button type="button" aria-label="Fechar">×</button></div>
-   <p>Seu Diário, exames registrados, perfil pessoal, metas, lembretes, estoque e fotos de evolução entram em uma única cópia criptografada. Ela fica separada do Feed.</p>
+   <p>Seu Diário, alimentação, água, exames registrados, perfil pessoal, metas, lembretes, estoque e fotos de evolução entram em uma única cópia criptografada. Ela fica separada do Feed.</p>
    <p class="fine">Teste com dados fictícios. Fotos reduzidas para até 960 px. Limite total de 5 MB já codificados. Cada sincronização substitui a cópia anterior, inclusive nas exclusões.</p>
    <p role="status">Consultando a nuvem…</p><div id="actions22"></div></div>`;
   dialog.querySelector('button').onclick=()=>dialog.close();
@@ -664,7 +665,7 @@ const vault22=(()=>{
      const {x,state}=await unlock(n,cloud,password);check(n);
      const prev=stamp(local);
      if(prev===stamp(x)){live={...state,base:prev};show('Sincronizado em '+date(state));dialog.close();return}
-     const summary=y=>y.rows.slice(0,5).reduce((sum,r)=>sum+r.length,0)+' registros e '+y.photos.length+' fotos';
+     const summary=y=>y.rows.slice(0,5).reduce((sum,r)=>sum+r.length,0)+' registros, '+y.rows[6].length+' itens de alimentação e '+y.photos.length+' fotos';
      show('Versões diferentes');
      a.innerHTML='<p><b>Neste navegador</b><br>'+summary(local)+'</p><p><b>Nuvem · '+date(cloud)+'</b><br>'+summary(x)+'</p><p>Escolha uma versão inteira. Os registros não serão somados. Feche para manter as duas sem sincronizar.</p>';
      dialog.scrollTop=dialog.scrollHeight;
