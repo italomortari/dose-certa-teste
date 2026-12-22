@@ -158,11 +158,22 @@ function italo(){return {id:'italo',name:'Ítalo Mortari',email:DEMO_EMAIL,kind:
 function paintAccount(){
  vault22.paint();
  const business=isBusiness();
- byId('userGreeting').textContent=member?profileName():'Acesso gratuito';
- byId('menuProfileName').textContent=profileName();
- if(byId('initials105'))byId('initials105').textContent=member?profileName().trim().split(/\s+/).slice(0,2).map(s=>Array.from(s)[0]).join('').toUpperCase():'DC';
+ byId('userGreeting').textContent=member?(member.social?.nickname||profileName()):'Acesso gratuito';
+ const display=member?.social?.nickname||profileName();
+ byId('menuProfileName').textContent=display;
+ const section=byId('social110');
+ if(section){
+  section.hidden=!member;
+  byId('bio110').textContent=member?.social?.bio||'';
+  byId('edit110').hidden=!(entitled()||business&&paid()&&member.verified);
+ }
+ if(byId('initials105'))byId('initials105').textContent=member?display.trim().split(/\s+/).slice(0,2).map(s=>Array.from(s)[0]).join('').toUpperCase():'DC';
  byId('homeAccountCTA').onclick=member?openMenu:handleHomeAccount;
  byId('menuProfileStatus').textContent=accountStatus();
+ const avatar=member?.social?.avatar;
+ if(section&&/^data:image\/jpeg;base64,[a-zA-Z0-9+/]+=*$/.test(avatar||'')){
+  const img=new Image();img.alt='';img.src=avatar;byId('initials105').replaceChildren(img)
+ }
  visible('homeStats',isProActive);
  byId('homeHeading').textContent=business?'Seu perfil na Rede':isProActive?'Olá, '+profileName().split(/\s+/)[0]+'!':'Seu cuidado, no seu ritmo.';
  byId('homeCaption').textContent=business?'Gerencie seus contatos e a divulgação do seu atendimento.':isProActive?'Veja como está seu acompanhamento.':'Crie seu perfil PRO para acompanhar a evolução, registrar metas e receber lembretes.';
@@ -170,7 +181,7 @@ function paintAccount(){
  byId('homeMain').onclick=business?handleHomeAccount:isProActive?()=>switchTab('diario'):()=>openProModal(false);
  visible('homeAccountCTA',!business);
  byId('homeAccountCTA').textContent=business?'Minha área profissional':member?'Meu perfil e assinatura':'Já tenho uma conta · Entrar';
- byId('menuAccount').textContent=business?'Minha área profissional':isProActive?'Editar meu perfil':'Minha assinatura';
+ byId('menuAccount').textContent=business?'Minha área profissional':isProActive?'Dados privados e assinatura':'Minha assinatura';
  visible('menuLoginBtn',!member);visible('menuLogoutBtn',!!member);visible('menuAccount',!!member);
  byId('headerPlan').textContent=member?'Perfil':'PRO';
  byId('headerPlan').onclick=member?openMenu:()=>openProModal();
