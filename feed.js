@@ -69,7 +69,7 @@ function extras111(f,u){
  const fmt=x=>x.at.slice(0,10).split('-').reverse().join('/')
  box.innerHTML='<strong>Medalhas públicas</strong><p>Escolha os marcos de dias registrados no Diário.</p>'+
  [1,3,7,30].map(n=>'<label><input type="checkbox" name="medal" value="'+n+'" '+(v.badges.includes(n)?'checked':days<n?'disabled':'')+'> ★ '+n+(n===1?' dia':' dias')+'</label>').join('')+
- '<br><strong>Resumo da bioimpedância</strong><p>Compartilhe até 3 variações. Os valores originais, as datas e os exames ficam fora do perfil. A cópia só muda ao atualizar e salvar.</p>'+
+ '<br><strong>Resumo da bioimpedância</strong><p>Desmarque as medidas e medalhas e salve para retirá-las do perfil. Compartilhe até 3 variações. Os valores originais, as datas e os exames ficam fora do perfil. A cópia só muda ao atualizar e salvar.</p>'+
  (shared.length?'<p>'+fmt(first)+' → '+fmt(last)+'</p><button type="button" class="refresh111">Usar estes exames</button>':'<p>Registre dois exames em dias diferentes com medidas em comum para calcular a variação.</p>')+
  '<div class="choices111"></div><h3>Prévia pública</h3><div class="preview111"></div>'
  f.querySelector('.pinEdit110').after(box)
@@ -114,12 +114,12 @@ function authorPage(){
  if(!a||data.unavailable)return back+'<p class="empty17">Perfil indisponível.</p><div id="status17"></div>'
  const pin=a.highlight
  const avatar=ownPic(a.pic)?'<img src="'+a.pic+'" alt="">':esc(a.name.slice(0,1))
- const actions=a.own?(can()?btn('edit110','Editar perfil','Editar perfil'):''):btn('follow110','Seguir perfil',a.following?'Seguindo':'+ Seguir',a.following)
+ const actions=a.own?(can()||a.showcase?.stats.length||a.showcase?.badges.length?btn('edit110','Editar perfil','Editar perfil'):''):btn('follow110','Seguir perfil',a.following?'Seguindo':'+ Seguir',a.following)
  return `<div class="line17 head17">${back}${btn('refresh','Atualizar',icon('refresh'))}</div>
  <section class="public110"><div class="line17"><div class="portrait110">${avatar}</div><div><h2>${esc(a.name)}</h2>${tag111(a)}<small>${a.count} ${a.count===1?'publicação':'publicações'}</small></div>${actions}</div>
  <div class="counts111"><button data-do="followers"><b>${a.followers||0}</b> seguidores</button><button data-do="follows"><b>${a.follows||0}</b> seguindo</button></div>
  ${a.bio?'<p>'+esc(a.bio)+'</p>':a.own?'<p>Adicione uma bio para se apresentar à comunidade.</p>':''}
- ${progress111(a.showcase)}${a.own&&(a.showcase?.stats.length||a.showcase?.badges.length)?btn('hide111','Ocultar resumo e medalhas','Ocultar resumo e medalhas'):''}
+ ${progress111(a.showcase)}
  ${pin?`<div class="pin110"><small>OBJETIVO EM DESTAQUE</small>
  <div class="line17"><strong>${esc(pin.title)}</strong><b>${Number(pin.pct)}%</b></div>
  <progress max="100" value="${Number(pin.pct)}" aria-label="Progresso do objetivo"></progress>
@@ -334,7 +334,11 @@ function draw(){
  if(op==='person111')return visit(results[b.dataset.i].handle)
  if(op==='after111'||op==='before111')return find111(offset+(op==='after111'?1:-1))
  if(op==='pin111')return send({op,target:x.id,on:!x.pinned})
- if(op==='hide111')return send({op})
+ if(op==='edit110'&&!can()&&data.author?.own){
+  const priv=sheet('Editar perfil','<p>Você pode retirar as medidas e medalhas públicas mesmo sem acesso PRO.</p><button class="dc-button">Retirar medidas e medalhas</button>')
+  priv.querySelector('.dc-button').onclick=()=>{priv.close();send({op:'hide111'})}
+  return
+ }
  if(op==='list111'||op==='photos111'){photos=op==='photos111';return visit(author)}
  if(op==='photo111'){
   const item=data.posts[b.dataset.i]
