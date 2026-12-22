@@ -36,7 +36,56 @@ function setMember(next){
  if(member?.plan&&member.plan!=='network')planChoice=member.plan;
  syncProUI();
 }
+const rememberKey='dc.reopen.'+location.pathname.replace(/index\.html$/,'');
+function forget10(t){
+ if(t?.device&&stored(rememberKey)?.device===t.device)localStorage.removeItem(rememberKey)
+}
+function resume10(){
+ const active=stored(sessionKey,sessionStorage);
+ if(!remote)return active;
+ const saved=stored(rememberKey);
+ if(active?.device&&active.device!==saved?.device)sessionStorage.removeItem(sessionKey);
+ else if(active)return active;
+ if(saved?.device&&saved.refresh){
+  const token={device:saved.device,refresh:saved.refresh,until:0};
+  persist(sessionKey,token,sessionStorage);return token
+ }
+}
+function keep10(keep){
+ const t=stored(sessionKey,sessionStorage);
+ if(!t?.refresh||!keep){localStorage.removeItem(rememberKey);return}
+ t.device=crypto.randomUUID();
+ persist(rememberKey,{device:t.device,refresh:t.refresh});
+ persist(sessionKey,t,sessionStorage)
+}
+function watch10(){
+ const token=stored(sessionKey,sessionStorage);
+ if(token?.device&&stored(rememberKey)?.device!==token.device)logoutDemo()
+}
+async function renew10(previous){
+ const refresh=async()=>{
+  const cur=stored(sessionKey,sessionStorage);
+  if(!cur||cur.refresh!==previous.refresh)throw Error('Sessão encerrada.');
+  const latest=cur.device?stored(rememberKey):cur;
+  if(!latest?.refresh||cur.device!==latest.device)throw Error('Entre novamente.');
+  const next=await authRequest('token?grant_type=refresh_token',{refresh_token:latest.refresh});
+  if(!next?.refresh||stored(sessionKey,sessionStorage)?.refresh!==cur.refresh)throw Error('Sessão encerrada.');
+  if(cur.device){
+   if(stored(rememberKey)?.device!==cur.device)throw Error('Sessão encerrada.');
+   next.device=cur.device;persist(rememberKey,{device:cur.device,refresh:next.refresh})
+  }
+  persist(sessionKey,next,sessionStorage);
+  return next
+ };
+ return previous.device&&navigator.locks?navigator.locks.request(rememberKey,refresh):refresh()
+}
 function initAccounts(){
+ if(remote){
+  byId('accountStatus').insertAdjacentHTML('beforebegin','<label id="stayWrap10" class="dc-accept"><input id="stay10" type="checkbox"><span><b>Manter conectado neste aparelho</b><br>Use só em um aparelho pessoal. Para encerrar, toque em Sair.</span></label>');
+  window.addEventListener('storage',e=>{if(!e.key||e.key===rememberKey)watch10()});
+  window.addEventListener('pageshow',watch10);
+  window.addEventListener('online',()=>{if(!member&&!busy&&stored(sessionKey,sessionStorage))refreshMember(true)})
+ }
  if(remote){
   byId('homeAccessText').setAttribute('aria-live','polite');
   byId('personalFields').querySelector('p.fine').textContent='Nome, e-mail e plano ficam no servidor. O Diário e os campos opcionais ficam neste navegador. A cópia privada na nuvem é opcional.';
@@ -48,13 +97,14 @@ function initAccounts(){
  byId('state').innerHTML=byId('proState').innerHTML;
  for(const id of ['birth','started'])byId(id).max=new Date().toLocaleDateString('sv-SE');
  const old=stored(DEMO_SESSION_KEY,sessionStorage);
- const saved=stored(sessionKey,sessionStorage);
+ const saved=resume10();
  try{localStorage.removeItem(LEGACY_PRO_KEY);sessionStorage.removeItem(DEMO_SESSION_KEY)}catch{}
  if(remote){
    const fragment=new URLSearchParams(location.hash.slice(1));
    const failed=fragment.has('error')||fragment.has('error_code')||fragment.has('error_description');
    const returned=fragment.has('access_token')||fragment.has('refresh_token');
-   if(failed||returned||location.hash==='#entrar'){
+   const emailReturn=failed||returned||location.hash==='#entrar';
+   if(emailReturn){
      // Discard email-link credentials. Only a normal login opens the private diary.
      history.replaceState({},'',location.pathname);
      openAccountModal('login',sessionStorage.getItem('dc13.pendingKind')==='professional');
@@ -65,7 +115,7 @@ function initAccounts(){
        byId('accountIntro').textContent='Entre com o e-mail e a senha que você cadastrou no Dose Certa para concluir seu perfil.';
      }
    }
-   if(saved)refreshMember(true);
+   if(saved&&!emailReturn)refreshMember(true);
  }
  else if(saved?.email===kingEmail)setMember(secondTester());
  else if(saved?.email===DEMO_EMAIL||(!saved&&old?.email===DEMO_EMAIL&&old.role==='pro')){
@@ -161,6 +211,7 @@ function switchAccountKind(){
 }
 function setAccountMode(mode){
  authMode=mode;
+ if(remote){byId('stayWrap10').hidden=mode!=='login';byId('stay10').checked=false}
  const editing=mode==='edit',registration=mode==='register',personal=!accountBusiness&&(registration||editing);
  byId('accountModalTitle').textContent=editing?'Meu perfil PRO':accountBusiness?'Área profissional':registration?'Criar perfil PRO':'Entrar no Dose Certa';
  byId('accountIntro').textContent=editing?accountStatus():accountBusiness?'Médicos e nutricionistas · divulgação por R$ 10/mês após verificação.':registration?'7 dias grátis, sem cartão. '+(planChoice==='annual'?'Anual de R$ 96 (R$ 8/mês).':'Mensal de R$ 10.')+' Apenas nome, e-mail e senha são obrigatórios.':'Entre para acessar seu Diário, seus lembretes e suas metas.';
@@ -201,6 +252,7 @@ async function derive(password,salt){
 async function handleOptionalAccount(e){
  e.preventDefault();if(busy)return;
  const btn=byId('accountSubmit'),status=byId('accountStatus'),email=byId('accountEmail').value.trim().toLowerCase(),name=byId('accountName').value.trim(),password=byId('accountPassword').value;
+ const keep=remote&&authMode==='login'&&byId('stay10').checked;
  const reg=authMode==='register',edit=authMode==='edit',kind=accountBusiness?'professional':'personal';
  busy=true;btn.disabled=true;status.textContent='Aguarde…';
  try{
@@ -232,6 +284,7 @@ async function handleOptionalAccount(e){
        try{user=await api('account')}catch(e){sessionStorage.removeItem(sessionKey);throw Error('Senha atualizada. Entre de novo com a nova senha.')}
      }
      if(user.kind!==kind){sessionStorage.removeItem(sessionKey);throw Error('Selecione a área correspondente à sua conta.')}
+     try{keep10(keep)}catch{sessionStorage.removeItem(sessionKey);throw Error('Não foi possível manter a sessão. Desmarque a opção e entre de novo.')}
    }else{throw Error('Conexão indisponível. Reabra o aplicativo.');}
    const pending='dc13.awaiting.'+email;
    const optional=details||(remote&&!accountBusiness&&!stored(extraKey(user.id))?stored(pending,sessionStorage):null);
@@ -247,6 +300,7 @@ async function handleOptionalAccount(e){
 }
 function logoutDemo(){
  const token=stored(sessionKey,sessionStorage);
+ forget10(token);
  if(remote&&token?.access)fetch(config.url+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:config.publishableKey,Authorization:'Bearer '+token.access}}).catch(()=>{});
  closeAccountModal();closeProModal();closeReportModal();byId('medicalReportText').value='';
  sessionStorage.removeItem(sessionKey);sessionStorage.removeItem(DEMO_SESSION_KEY);
@@ -312,7 +366,7 @@ async function authRequest(path,body){
  }
  const r=await fetch(config.url+'/auth/v1/'+path,{referrerPolicy:'no-referrer',method:'POST',headers:{'Content-Type':'application/json',apikey:config.publishableKey},body:JSON.stringify(body)});
  const a=await r.json();
- if(!r.ok)throw Error('Não foi possível entrar. Confira o e-mail, a confirmação e a senha.');
+ if(!r.ok)throw Object.assign(Error('Não foi possível entrar. Confira o e-mail, a confirmação e a senha.'),{invalid:[400,401,403].includes(r.status)});
  if(!a.access_token)return null;
  return {access:a.access_token,refresh:a.refresh_token,until:Date.now()+a.expires_in*1000};
 }
@@ -325,19 +379,16 @@ async function api(action,args={}){
  if(action!=='directory'&&action!=='feedPublic'){
    let t=stored(sessionKey,sessionStorage);if(!t)throw Error('Entre novamente na conta.');
    if(Date.now()+60000>=t.until){
-     const old=t.refresh;
-     pendingRefresh??=authRequest('token?grant_type=refresh_token',{refresh_token:t.refresh}).finally(()=>pendingRefresh=null);
+     pendingRefresh??=renew10(t).finally(()=>pendingRefresh=null);
      t=await pendingRefresh;
-     const cur=stored(sessionKey,sessionStorage);
-     if(!cur||![old,t.refresh].includes(cur.refresh))throw Error('Sessão encerrada.');
-     persist(sessionKey,t,sessionStorage);
+     if(stored(sessionKey,sessionStorage)?.access!==t.access)throw Error('Sessão encerrada.');
    }
    headers.Authorization='Bearer '+t.access;
  }
  if(action==="vault22")return headers;
  const r=await fetch(config.url+'/functions/v1/dose-certa',{method:'POST',headers,body:JSON.stringify({action,...args}),cache:'no-store'});
  const result=await r.json();
- if(!r.ok)throw Error(result.error||'Serviço indisponível. Tente novamente.');
+ if(!r.ok)throw Object.assign(Error(result.error||'Serviço indisponível. Tente novamente.'),{invalid:r.status===401});
  return result;
 }
 async function refreshMember(boot=false){
@@ -354,8 +405,9 @@ async function refreshMember(boot=false){
      history.replaceState({},'',location.pathname);
      if(isBusiness())handleHomeAccount();else openProModal(false);
    }
- }catch{
-   if(session&&session.until<Date.now()&&member)logoutDemo();
+ }catch(e){
+   const cur=stored(sessionKey,sessionStorage);
+   if(!busy&&cur&&session&&session.device===cur.device&&e.invalid&&(session.device||cur.refresh===session.refresh))logoutDemo()
  }
 }
 async function billingAction(plan){
