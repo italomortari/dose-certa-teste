@@ -71,3 +71,39 @@
 .zoom22 output{min-width:44px;text-align:right}
 .exit22{width:100%;background:white;margin-top:4px}
 @media(max-width:355px){.portrait22 .thumb22{width:62px;height:62px}.choose22{gap:8px;padding:10px}.choose22 b{font-size:12px}.tools22 button,.ratios22 button{font-size:11px}}
+
+/* Perfil e comunidade */
+#initials105{overflow:hidden}
+#initials105 img,.portrait110 img{width:100%;height:100%;object-fit:cover}
+#social110{grid-column:1/-1;min-width:0}
+#social110 p{font-size:14px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 14px;color:white}
+#social110 p:empty{display:none}
+#social110>div{display:flex;gap:8px;flex-wrap:wrap}
+#social110 button{flex:auto;min-height:44px;background:#ffffff15;border:1px solid #ffffff66;border-radius:14px;padding:7px 10px;font-size:13px;font-weight:700;color:white}
+#tab-feed button.by110{flex:1;min-width:0;text-align:left;padding:0;gap:9px;color:inherit;overflow-wrap:anywhere}
+.by110 b{font-size:14px}
+#tab-feed button[data-do=back110],#tab-feed .public110 button,#tab-feed .section110 button{border-radius:24px;padding:6px 12px;min-height:42px;background:#f1e8fc}
+#tab-feed button[data-do=back110]{background:white;margin-right:auto}
+.public110{background:white;border-radius:24px;padding:18px;margin:14px 0;box-shadow:0 4px 20px #36105908}
+.public110>.line17{flex-wrap:wrap;gap:12px}
+.public110>.line17 div:nth-child(2){flex:1;min-width:100px}
+.public110 h2{font-size:19px;line-height:1.2;margin:0 0 4px}
+.public110 small{color:#705e81}
+.portrait110{height:60px;width:60px;display:grid;place-items:center;border-radius:50%;overflow:hidden;background:#f0e4ff;color:#67309a;font-size:24px;font-weight:800}
+.public110 p{white-space:pre-wrap;line-height:1.55;font-size:14px;margin:14px 0 0}
+.pin110,.pinEdit110{background:linear-gradient(115deg,#f6f0ff,#f5f3fc);border-radius:16px;padding:14px;margin-top:16px}
+.pin110 small{font-weight:800;color:#692fa4;letter-spacing:.07em;font-size:10px}
+.pin110 .line17,.section110{justify-content:space-between;font-size:16px;margin-top:8px}
+.pin110 b{color:#7337ad}
+.pin110 progress{width:100%;height:10px;accent-color:#7735b4;margin:10px 0 0;border:none;border-radius:20px;overflow:hidden}
+.pin110 progress::-webkit-progress-bar{background:#e4daf3}
+.pin110 progress::-webkit-progress-value{background:#7735b4;border-radius:20px}
+.pin110 h3{font-size:13px;margin:14px 0 0}
+.pin110 p{margin:4px 0 0}
+#tab-feed .pin110 button{background:transparent;padding:0}
+.pinEdit110 fieldset{border:0;min-width:0;padding:0;margin:0}
+.pinEdit110 fieldset[hidden]{display:none}
+#editor17 .pinEdit110>label{display:flex;align-items:center;gap:8px;margin:0}
+#editor17 .pinEdit110 input[type=checkbox]{width:21px;height:21px;min-height:0;margin:0;accent-color:#693498}
+.pinEdit110 p{font-size:13px;line-height:1.5;margin:12px 0}
+.pinEdit110 select{max-width:100%}
