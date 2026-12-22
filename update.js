@@ -311,7 +311,7 @@ const alarm23=(()=>{
     await serial;
     await rpc(uid,'off',{device:stored(deviceKey).endpoint});
     localStorage.removeItem(deviceKey);last='';tip.hidden=true;paint();notice('Avisos em segundo plano desativados.');
-    const s=await (await navigator.serviceWorker.ready).pushManager.getSubscription();await s?.unsubscribe();return
+    return
    }
    if(Notification.permission==='denied'||(!allowed()&&await Notification.requestPermission()!=='granted')){
     if(member?.id===uid){notice('O lembrete continua salvo. Os avisos em segundo plano estão desativados.');prompt10()}
@@ -321,7 +321,7 @@ const alarm23=(()=>{
    notice('Ativando avisos…');
    const reg=await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>setTimeout(reject,12000))]);
    let sub=await reg.pushManager.getSubscription();
-   if(sub&&stored(deviceKey)?.uid!==uid){await sub.unsubscribe();sub=null}
+   if(sub&&stored(deviceKey)?.uid&&stored(deviceKey)?.uid!==uid){await sub.unsubscribe();sub=null}
    const {key}=await rpc(uid,'key');
    if(!key||member?.id!==uid)throw Error();
    const applicationServerKey=Uint8Array.from(atob(key.replace(/-/g,'+').replace(/_/g,'/')+'='),x=>x.charCodeAt(0));
