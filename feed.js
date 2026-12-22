@@ -36,11 +36,12 @@ async function send(p={op:'read'}){
  try{
  const next=remote?await api(member?'feed':'feedPublic',{payload:p}):local(p);
  if(ticket!==seq||owner!==who())return;
- data=next;notice=remote&&['post','profile'].includes(p.op)?'Enviado para análise.':p.op==='report'?(remote?'Denúncia enviada.':'Ocultado apenas neste aparelho.'):p.op==='profile'?'Perfil atualizado.':p.op==='post'?'Publicado neste aparelho.':'';
+ data=next;notice=remote&&['post','profile'].includes(p.op)?(p.op==='profile'?'Perfil aprovado e atualizado.':'Publicado após verificação automática.'):p.op==='report'?(remote?'Denúncia enviada.':'Ocultado apenas neste aparelho.'):p.op==='profile'?'Perfil atualizado.':p.op==='post'?'Publicado neste aparelho.':'';
  if(p.op==='post'&&!p.target)view='Tudo';
  draw()
- }catch{
+ }catch(e){
  if(ticket!==seq)return;
+ if(['post','profile'].includes(p.op))return e.message||'Não foi possível verificar agora. Tente novamente.';
  const el=byId('status17')||root();el.textContent='Não foi possível concluir. Confira a conexão ou o espaço disponível. ';
  const retry=document.createElement('button');retry.textContent='Recarregar';retry.onclick=()=>send();el.append(retry)
  }finally{if(ticket===seq)busy=false}
@@ -49,10 +50,11 @@ const btn=(a,label,text,active=false)=>`<button type="button" data-do="${a}" ari
 function card(x,reply=false){
  const children=data.posts.filter(r=>r.parent===x.id),count=data.posts.filter(r=>r.root===x.id).length;
  return `<article class="${reply?'reply17':'post17'}" data-index="${data.posts.indexOf(x)}"><div class="line17"><div class="avatar17">${x.team?'<img src="./v21-king.webp" alt="">':ownPic(x.avatar)?'<img src="'+x.avatar+'" alt="">':esc(x.name.slice(0,1).toUpperCase())}</div>
- <div class="identity17"><b>${esc(x.name)}${x.badge?' · ✓ '+esc(x.badge):''}</b><small>${!x.approved?'Em análise · ':''}${x.team?'Equipe':new Date(x.created).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})} · ${esc(x.topic)}</small></div>
+ <div class="identity17"><b>${esc(x.name)}${x.badge?' · ✓ '+esc(x.badge):''}</b><small>${!x.approved?'Somente você · ':''}${x.team?'Equipe':new Date(x.created).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})} · ${esc(x.topic)}</small></div>
  ${!x.own&&x.handle?btn('follow','Seguir perfil',x.following?'Seguindo':'+ Seguir',x.following):''}</div>
  ${x.bio?'<details><summary>Sobre o perfil</summary>'+esc(x.bio)+'</details>':''}
  <p>${esc(x.body)}</p>${ownPic(x.pic)?'<img class="photo17" alt="Foto da publicação" src="'+x.pic+'">':''}
+ ${remote&&x.own&&!x.approved&&!reply?btn("review","Revisar e publicar","Revisar e publicar"):""}
  <div class="line17 actions17">${btn('like','Curtir',icon('heart')+x.likes,x.liked)}
  ${reply?btn('reply','Responder','Responder'):btn('comments','Comentários',icon('chat')+count,expanded===x.id)}
  ${!reply?btn('save','Salvar',icon('save'),x.saved):''}
@@ -63,7 +65,7 @@ function draw(){
  const filters=['Tudo','Seguindo',...topics,'Salvos'],posts=data.posts.filter(x=>!x.parent&&(view==='Tudo'||view===x.topic||view==='Seguindo'&&x.following||view==='Salvos'&&x.saved));
  const days=entitled()?new Set([...trackLog().map(r=>r.at.slice(0,10)),...getDiaryEntries().map(r=>r.date)]).size:0;
  root().innerHTML=`<div class="line17 head17"><h2>Comunidade</h2>${btn('refresh','Atualizar',icon('refresh'))}${btn('alerts','Notificações',icon('bell')+(data.alerts.some(x=>x.at>(stored(key()+'.seen')||''))?'●':''))}${btn('profile','Meu perfil público',icon('user'))}</div>
- <div class="compose17"><button data-do="new">＋　Compartilhar com a comunidade</button><small>${remote?'As publicações aprovadas são públicas.':'Modo local · só este perfil vê o que você publica aqui.'}</small></div>
+ <div class="compose17"><button data-do="new">＋　Compartilhar com a comunidade</button><small>${remote?'Filtro automático ativo. O conteúdo aprovado fica público.':'Modo local · só este perfil vê o que você publica aqui.'}</small></div>
  <div class="tabs17">${filters.map((g,i)=>btn('tab'+i,g,g,g===view)).join('')}</div>
  <div id="status17" role="status">${esc(notice)}</div>
  ${posts.map(x=>card(x)).join('')||'<div class="empty17">Nenhuma publicação aqui ainda.</div>'}
@@ -73,6 +75,7 @@ function draw(){
  const b=e.target.closest('button[data-do]');if(!b||busy)return;
  const op=b.dataset.do,x=data.posts[b.closest('article')?.dataset.index];
  if(op.startsWith('tab')){view=filters[+op.slice(3)];notice='';draw();return}
+ if(op==='review')return editor('new',x);
  if(op==='refresh')return send();
  if(op==='comments'){expanded=expanded===x.id?'':x.id;draw();return}
  if(op==='more')return options(x);
@@ -109,18 +112,19 @@ async function photo(file,profile){
 }
 function editor(mode,x){
  const profile=mode==='profile',reply=mode==='reply',u=data.profile||{},isNew=mode==='new';
- const d=sheet(profile?'Perfil público':reply?'Responder':'Nova publicação',`<p>${remote?'Qualquer visitante poderá ver o conteúdo aprovado.':'Apenas neste perfil e navegador.'} Evite dados pessoais e orientações sobre doses.</p>
+ const d=sheet(profile?'Perfil público':reply?'Responder':'Nova publicação',`<p>${remote?'Nome, texto e fotos passam por verificação automática. Qualquer visitante pode ver o conteúdo aprovado.':'Apenas neste perfil e navegador.'} Evite dados pessoais e orientações sobre doses.</p>
  <form>${profile?`<label>Nome público<input name="nick" required minlength="2" maxlength="32" value="${esc(u.name||'')}"></label><label>Biografia<textarea name="bio" maxlength="160">${esc(u.bio)}</textarea></label>`:
  `${isNew?'<label>Assunto<select name="topic">'+topics.map(t=>'<option>'+t+'</option>').join('')+'</select></label>':''}
  <label>${reply?'Resposta':'Texto'}<textarea name="body" required maxlength="500" rows="4" placeholder="Compartilhe sua experiência…"></textarea></label>
  ${isNew&&entitled()?'<button id="progress17" type="button">Prévia da minha evolução</button><div id="preview17"></div>':''}
  <label class="dc-accept"><input type="checkbox" name="anon">Publicar como anônimo</label><small>Oculta nome e perfil dos leitores. A moderação identifica a conta. Texto e fotos podem revelar sua identidade.</small>`}
  ${reply?'':'<label>Foto opcional<input type="file" accept="image/png,image/jpeg,image/webp"></label><img hidden class="sample17" alt="Prévia"><button type="button" hidden id="remove17">Remover foto</button>'}
- <p role="alert"></p><button class="dc-button" type="submit">${remote?'Enviar para análise':profile?'Salvar perfil':'Publicar aqui'}</button></form>
+ <p role="alert"></p><button class="dc-button" type="submit">${remote?(profile?'Verificar e salvar':'Verificar e publicar'):profile?'Salvar perfil':'Publicar aqui'}</button></form>
  ${profile?data.blocked.map((_,i)=>'<button class="unblock17">Desbloquear perfil '+(i+1)+'</button>').join(''):''}`);
  const f=d.querySelector('form'),a=f.elements,err=f.querySelector('[role=alert]'),submit=f.querySelector('[type=submit]');
  d.querySelectorAll('.unblock17').forEach((b,i)=>b.onclick=()=>{d.close();send({op:'unblock',target:data.blocked[i]})});
- let pic=profile?ownPic(u.pic):'';
+ let pic=profile?ownPic(u.pic):isNew?ownPic(x?.pic):'';
+ if(isNew&&x){a.body.value=x.body;a.topic.value=x.topic;a.anon.checked=x.anon}
  if(!reply){
  const input=f.querySelector('[type=file]'),img=f.querySelector('img'),clear=byId('remove17');
  function preview(){img.hidden=clear.hidden=!pic;if(pic)img.src=pic;else img.removeAttribute('src')}
@@ -142,10 +146,11 @@ function editor(mode,x){
  };
  f.onsubmit=e=>{
  e.preventDefault();if(!d.open||!can()||owner!==who())return;
- const payload=profile?{op:'profile',name:a.nick.value.trim(),bio:a.bio.value.trim(),pic}:{op:'post',body:a.body.value.trim(),anon:a.anon.checked,topic:reply?x.topic:a.topic.value,pic,target:x?.id};
+ const payload=profile?{op:'profile',name:a.nick.value.trim(),bio:a.bio.value.trim(),pic}:{op:'post',body:a.body.value.trim(),anon:a.anon.checked,topic:reply?x.topic:a.topic.value,pic,target:reply?x?.id:undefined,replace:isNew?x?.id:undefined};
  if(profile?payload.name.length<2:!payload.body){err.textContent='Confira o preenchimento.';return}
- if(remote&&!confirm('Enviar para moderação e publicação aberta a visitantes?'))return;
- send(payload).then(()=>{if(d.open)err.textContent='Confira sua conexão ou o espaço disponível. Atualize o feed antes de reenviar.'})
+ if(remote&&!confirm('Se aprovado pelo filtro automático, o conteúdo ficará público. Continuar?'))return;
+ submit.disabled=true;err.textContent='Verificando…';
+ send(payload).then(msg=>{if(d.open){submit.disabled=false;err.textContent=msg||'Atualize o feed antes de reenviar.'}})
  }
 }
 return {enter,sync}
