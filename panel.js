@@ -33,7 +33,7 @@
  #panel102 img{max-height:300px;width:100%;object-fit:contain}
  #panel102 summary{cursor:pointer;color:#6930a6;font-weight:bold}
  #panel102 small{display:block;color:#675978;margin:6px 0}
- #menuAdmin102[hidden],#menuNews102[hidden],#homeNews102[hidden]{display:none!important}
+ #menuFeedback103[hidden],#menuAdmin102[hidden],#menuNews102[hidden],#homeNews102[hidden]{display:none!important}
  `)
  const dlg=el('dialog',document.body);dlg.id='panel102';dlg.setAttribute('aria-label','Dose Certa')
  const head=el('header',dlg),top=el('div',head,null,'row'),title=el('h2',top)
@@ -50,6 +50,89 @@
  }
  const admin=menu('menuAdmin102','Administração',()=>open(true))
  const news=menu('menuNews102','Comunicados',()=>open(false))
+ const feedback=menu('menuFeedback103','Ajuda e feedback',async()=>{
+  closeMenu(false);title.textContent='Ajuda e feedback';dlg.showModal();await tickets(false,0)
+ })
+ const pref=()=> 'dc.usage103.'+uid
+ let marked=''
+ async function track(){
+  if(!uid||document.hidden||stored(pref())!==true)return
+  const key=uid+new Date().toLocaleDateString('sv-SE',{timeZone:'America/Sao_Paulo'})
+  if(marked===key)return
+  await rpc('activity');marked=key
+ }
+ document.addEventListener('visibilitychange',()=>track().catch(()=>{}))
+ async function tickets(owner,p){
+  msg.textContent='Carregando…'
+  const entries=await rpc(owner?'inbox':'mine',{page:p})
+  msg.textContent='';body.replaceChildren();dlg.scrollTop=0
+  if(!owner){
+   const a=card('Fale com a equipe')
+   line(a,'Só você e a administração podem ler esta conversa. Evite senhas, contatos e informações de saúde.')
+   const submit=form(a,'Enviar mensagem',async()=>{
+    const body=t.value.trim()
+    if(body.length<5)throw Error('Descreva o assunto com pelo menos cinco caracteres.')
+    await rpc('feedback',{topic:s.value,body});t.value=''
+    await tickets(false,0);msg.textContent='Mensagem enviada. Consulte a resposta aqui.'
+   })
+   const f=a.lastChild,s=el('select',f);s.setAttribute('aria-label','Assunto')
+   for(const type of ['Problema','Sugestão','Dúvida'])el('option',s,type)
+   const t=input(f,'Mensagem','textarea');t.rows=4;t.minLength=5;t.maxLength=800
+   t.placeholder='O que aconteceu? Em qual tela?'
+   el('small',f,'Até 800 caracteres • 5 mensagens por dia');submit()
+   const b=card('Privacidade e uso')
+   line(b,'Para medir o uso, podemos registrar no servidor a data em que você abre o app com sua conta. O painel exibe totais. A participação é opcional neste aparelho.')
+   const on=stored(pref())===true
+   btn(b,on?'Desativar e apagar datas':'Participar das estatísticas',async()=>{
+    if(on){persist(pref(),false);marked='';await rpc('optout')}
+    else{await rpc('activity');persist(pref(),true)}
+    await tickets(false,p)
+   })
+   el('small',b,'A análise considera os últimos 30 dias. Se ativar em mais de um aparelho, desative em cada um para interromper novos registros.')
+   el('h3',body,'Minhas mensagens')
+  }else line(body,'Pendências primeiro. A resposta fica disponível na área de ajuda da pessoa.')
+  if(!entries.length)line(body,'Nenhuma mensagem por aqui.')
+  for(const x of entries.slice(0,15)){
+   const a=card(x.topic+' · '+({open:'Recebida',progress:'Em análise',done:'Resolvida'})[x.state])
+   el('small',a,date(x.created)+' · #'+x.id.slice(0,6));line(a,x.body)
+   if(x.reply){el('b',a,'Resposta • '+date(x.updated));line(a,x.reply)}
+   if(owner){
+    const submit=form(a,'Salvar resposta',async()=>{
+     if(t.value.trim().length<2)throw Error('Escreva a resposta.')
+     await rpc('reply',{id:x.id,stamp:x.updated,state:s.value,body:t.value.trim()})
+     await tickets(true,p);msg.textContent='Resposta salva.'
+    })
+    const f=a.lastChild,t=input(f,x.reply?'Editar resposta':'Responder','textarea')
+    t.value=x.reply||'';t.maxLength=800;t.rows=3
+    const s=el('select',f);s.setAttribute('aria-label','Situação')
+    el('option',s,'Em análise').value='progress';el('option',s,'Resolvida').value='done'
+    if(x.state==='done')s.value='done'
+    submit()
+   }
+  }
+  const r=row(body)
+  if(p)btn(r,'Anterior',()=>tickets(owner,p-1))
+  if(entries.length>15)btn(r,'Próxima',()=>tickets(owner,p+1))
+ }
+ function analytics(data){
+  const grid=el('div',body,null,'stats')
+  for(const [value,label] of [[data.today,'Hoje'],[data.week,'Últimos 7 dias'],[data.month,'Últimos 30 dias'],[data.pending,'Feedbacks pendentes']]){
+   const c=card('',grid);el('b',c,value);el('span',c,label)
+  }
+  const r=card('Retorno semanal')
+  if(data.prior)line(r,data.back+' de '+data.prior+' contas voltaram nos últimos 7 dias ('+Math.round(100*data.back/data.prior)+'%).')
+  else line(r,'Ainda não há participantes na semana anterior para comparar.')
+  el('small',r,'Compara os últimos 7 dias, incluindo hoje, com os 7 anteriores. Só entram contas que ativaram as estatísticas em Ajuda e feedback. Horário de Brasília.')
+  const a=card('Assinaturas ativas')
+  for(const [key,label] of Object.entries({monthly:'Mensal • R$ 10',annual:'Anual • R$ 96',network:'Profissional • R$ 10/mês'}))line(a,label+' — '+(data.plans[key]||0))
+  el('small',a,'Somente planos gerenciados. Cortesias e testes ficam fora da contagem.')
+  const b=data.billing,c=card('Configuração de pagamentos')
+  line(c,b.enabled?'Cobrança habilitada na configuração':'Cobrança desativada')
+  for(const [k,l] of Object.entries({secret:'Chave Stripe',test:'Modo de teste identificado',webhook:'Chave do webhook',prices:'Três planos configurados',landing:'Retorno ao app de testes'})){
+   const z=row(c);el('span',z,l);el('b',z,b[k]?'Sim':'Pendente')
+  }
+  el('small',c,'Esta lista confere a configuração do servidor. A validação de uma transação exige um teste separado na Stripe.')
+ }
  const banner=btn(document.body,'',()=>open(false),'dc-button dc-secondary');banner.id='homeNews102';banner.hidden=true
  byId('homeAccess').after(banner)
  const valid=n=>n===epoch&&uid&&member?.id===uid
@@ -71,7 +154,7 @@
  window.addEventListener('pagehide',()=>{if(dlg.open){dlg.close();leave()}})
  async function rpc(op,args={}){
   const n=epoch
-  const headers=['status','subscribe','unsubscribe'].includes(op)?await api('vault22'):await api('vault22',{}, {access:token})
+  const headers=['status','subscribe','unsubscribe','mine','feedback','activity','optout'].includes(op)?await api('vault22'):await api('vault22',{}, {access:token})
   if(!valid(n))throw Error()
   const r=await fetch(config.url+'/functions/v1/dc-panel',{method:'POST',headers,cache:'no-store',body:JSON.stringify({op,args}),signal:AbortSignal.timeout(30000)})
   const data=await r.json()
@@ -87,7 +170,7 @@
   info=await rpc('status',{sub:sub?{endpoint:sub.endpoint}:null})
   admin.hidden=!info.admin
   const latest=info.news?.[0]
-  const newer=latest?.version&&latest.version.localeCompare('1.0.2','pt-BR',{numeric:true})>0
+  const newer=latest?.version&&latest.version.localeCompare('1.0.3','pt-BR',{numeric:true})>0
   banner.hidden=!latest
   banner.textContent=latest?(latest.version?(newer?'Nova versão ':'Versão ')+latest.version:'Comunicado')+' · '+latest.body.slice(0,72)+(latest.body.length>72?'…':''):''
   return {reg,sub}
@@ -97,9 +180,9 @@
   prev(next)
   if(uid!==next?.id){
    if(dlg.open)dlg.close()
-   leave();uid=next?.id;info=null;admin.hidden=banner.hidden=true;news.hidden=!uid
+   leave();uid=next?.id;info=null;admin.hidden=banner.hidden=true;news.hidden=feedback.hidden=!uid;marked=''
   }
-  if(uid)status().catch(()=>{})
+  if(uid){status().catch(()=>{});track().catch(()=>{})}
  }
  const date=v=>v==='infinity'?'Vitalício':v?new Date(v).toLocaleDateString('pt-BR'):'—'
  const card=(label,p=body)=>{const a=el('article',p);if(label)el('h3',a,label);return a}
@@ -151,14 +234,16 @@
   for(const x of info.news)notice(x,false)
   if(!info.news.length)line(body,'Ainda não há comunicados.')
  }
- const tabs={summary:'Resumo',users:'Contas',professionals:'Profissionais',posts:'Feed',news:'Avisos'}
- const verbs={created:'Conta criada',grant:'Acesso concedido',revoke:'Acesso retirado',suspend:'Suspensão',restore:'Reativação',approve:'Anúncio aprovado',reject:'Anúncio retirado',dismiss:'Denúncia revisada',delete:'Publicação removida',publish:'Aviso publicado',hide:'Aviso ocultado',push:'Envio solicitado'}
+ const tabs={summary:'Resumo',users:'Contas',professionals:'Profissionais',posts:'Feed',news:'Avisos',inbox:'Feedback',metrics:'Indicadores'}
+ const verbs={reply:'Resposta salva',created:'Conta criada',grant:'Acesso concedido',revoke:'Acesso retirado',suspend:'Suspensão',restore:'Reativação',approve:'Anúncio aprovado',reject:'Anúncio retirado',dismiss:'Denúncia revisada',delete:'Publicação removida',publish:'Aviso publicado',hide:'Aviso ocultado',push:'Envio solicitado'}
  async function change(key,p=0,q=''){
   tab=key;page=p;search=q;nav.replaceChildren();body.replaceChildren();dlg.scrollTop=0
   for(const k in tabs)btn(nav,tabs[k],()=>change(k),k===key?'primary':'')
   msg.textContent='Carregando…'
+  if(key==='inbox')return tickets(true,p)
   const data=await rpc(key==='news'?'summary':key,{page,search})
   msg.textContent=''
+  if(key==='metrics')return analytics(data)
   if(key==='summary'){
    const grid=el('div',body,null,'stats')
    for(const [k,l] of Object.entries({total:'Contas',newUsers:'Novas em 7 dias',recent:'Com login em 7 dias',pro:'PRO com acesso ativo¹',paid:'Assinaturas gerenciadas',pending:'Anúncios pendentes',reports:'Itens denunciados',devices:'Inscrições em avisos'})){
@@ -227,7 +312,9 @@
    return
   }
   if(x.managed)return line(a,'Assinatura gerenciada pelo serviço de pagamento.')
-  if(x.kind&&!x.banned){
+  if(x.linked)line(a,'Cortesia indisponível enquanto houver vínculo com o serviço de pagamento.')
+  if(x.kind&&!x.banned&&!x.linked){
+   el('small',a,'Cortesia sem cobrança e sem renovação automática.')
    const s=el('select',a);s.setAttribute('aria-label','Período de cortesia')
    for(const d of prof?[30]:[7,30,90,0])el('option',s,d?d+' dias':'Vitalício').value=d
    if(x.paid_until!=='infinity')btn(a,prof?'Conceder divulgação':'Conceder PRO',()=>act('grant',{id,days:+s.value},'Conceder','Conceder '+s.selectedOptions[0].textContent+' a '+x.email+' sem cobrança? O tempo é somado ao saldo de cortesia.'),'primary')
@@ -251,7 +338,7 @@
   line(a,'Visível para contas conectadas. O envio de push é opcional e separado.')
   const submit=form(a,'Publicar no app',()=>act('publish',{body:t.value.trim(),version:v.value.trim()},'Publicar','Publicar para todas as contas?'))
   const f=a.lastChild,t=input(f,'Mensagem','textarea');t.maxLength=400;t.minLength=3;t.rows=3
-  const v=input(f,'Versão anunciada (opcional)');v.required=false;v.placeholder='1.0.2';v.pattern='[0-9]{1,3}[.][0-9]{1,3}[.][0-9]{1,3}'
+  const v=input(f,'Versão anunciada (opcional)');v.required=false;v.placeholder='1.0.3';v.pattern='[0-9]{1,3}[.][0-9]{1,3}[.][0-9]{1,3}'
   el('small',f,'Anunciar a versão não atualiza o código. O app mostra os cinco avisos mais recentes.')
   submit()
   line(body,data.devices+' inscrição(ões) de push')
