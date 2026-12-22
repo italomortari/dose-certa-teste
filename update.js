@@ -180,7 +180,7 @@ function render16(){
  const n=+byId('days16').value,d=new Date(),end=day15(),notes=byId('notes16').checked;
  d.setDate(d.getDate()-n+1);
  const start=n?local14(d).slice(0,10):'';
- const rows=[...trackLog(),...getDiaryEntries().map(x=>({...x,at:x.date,kind:'full'}))].filter(r=>r.at>=start&&r.at.slice(0,10)<=end).sort((a,b)=>a.at.localeCompare(b.at));
+ const rows=[...food114.rows(),...trackLog(),...getDiaryEntries().map(x=>({...x,at:x.date,kind:'full'}))].filter(r=>r.at>=start&&r.at.slice(0,10)<=end).sort((a,b)=>a.at.localeCompare(b.at));
  const first=rows[0]?.at||start||end,weights=rows.filter(x=>+x.weight>0),exams=rows.filter(x=>x.kind==='bio'),a=exams.length>1?exams[0]:null,b=exams.at(-1);
  const days=new Set(rows.map(r=>r.at.slice(0,10))).size;
  const w=weights.at(-1)?.weight,change=weights.length>1?delta14(w-weights[0].weight)+' kg':'—';
@@ -204,8 +204,10 @@ function render16(){
    html+='<small>Diferença entre o primeiro e o último exame. p.p. = pontos percentuais. O traço indica que falta uma medida.</small>'
   }
  }
+ html+=food114.report(rows.filter(x=>x.kind==='nutrition'),notes);
  html+='<h3>Histórico completo por data</h3>';
  for(const x of rows){
+  if(x.kind==='nutrition'){html+=food114.line(x,notes);continue}
   if(x.kind==='bio'){
    const exam=x;
    html+='<div class="line16 exam101"><b>'+date14(exam.at)+' · Bioimpedância</b>'+(exam.source?'<p>'+esc(exam.source)+'</p>':'')+
@@ -216,7 +218,7 @@ function render16(){
   if(x.kind==='full'){
    if(x.med&&x.med!=='Sem medicamento')parts.push([x.med,x.dose&&x.dose+' mg',x.site].filter(Boolean).join(' · '));
    if(x.symptoms?.length)parts.push('Sintomas · '+x.symptoms.join(', '));
-   parts.push([x.weight&&'Peso '+fmt14(x.weight)+' kg',x.muscle&&'Músculo '+fmt14(x.muscle)+'%',x.waist&&'Cintura '+x.waist+' cm',x.hip&&'Quadril '+x.hip+' cm',x.height&&'Altura '+x.height+' cm',x.water&&'Água '+x.water+' L',notes&&x.workout,notes&&x.diet].filter(Boolean).join(' · '))
+   parts.push([x.weight&&'Peso '+fmt14(x.weight)+' kg',x.muscle&&'Músculo '+fmt14(x.muscle)+'%',x.waist&&'Cintura '+x.waist+' cm',x.hip&&'Quadril '+x.hip+' cm',x.height&&'Altura '+x.height+' cm',notes&&x.workout,notes&&x.diet].filter(Boolean).join(' · '))
   }else parts.push(describe14(x));
   if(notes&&x.note)parts.push(x.note);
   html+='<div class="line16"><b>'+date14(x.at)+' · '+esc(labels14[x.kind]||'Diário')+'</b>'+parts.filter(Boolean).map(v=>'<p>'+esc(v)+'</p>').join('')+'</div>'
@@ -668,3 +670,152 @@ const journey23=(()=>{
  return {add,render,publicGoals}
 })();
 renderGoals=journey23.render;addGoal=journey23.add;
+
+// Diário alimentar privado
+const food114=(()=>{
+ const fields={kcal:['Calorias','kcal','#7837b4'],protein:['Proteínas','g','#188363'],carbs:['Carboidratos','g','#bd671c'],fat:['Gorduras','g','#b8416c'],water:['Água','ml','#1979b6']}
+ const keys=Object.keys(fields),macros=keys.slice(0,4),types=['Café da manhã','Almoço','Lanche','Jantar','Ceia','Outra refeição']
+ const key=()=> 'doseCerta.food114.'+member.id
+ const read=()=>readList(key())
+ const fmt=n=>Number(n).toLocaleString('pt-BR',{maximumFractionDigits:2})
+ const value=(x,k)=>x[k]==null?'—':fmt(x[k])+' '+fields[k][1]
+ const detail=x=>keys.filter(k=>x[k]!=null).map(k=>fields[k][0]+' '+value(x,k)).join(' · ')
+ const shift=(date,n)=>{const d=new Date(date+'T12:00:00');d.setDate(d.getDate()+n);return local14(d).slice(0,10)}
+ const dialog=byId('foodDialog114')||document.body.appendChild(Object.assign(document.createElement('dialog'),{id:'foodDialog114',className:'dc-sheet'}))
+ let uid='',date='',metric='kcal',period=7,historyOpen=false,lastDay=day15()
+ function reset(){uid=date='';metric='kcal';period=7;historyOpen=false;dialog.close();dialog.replaceChildren()}
+ function days(items,entries){
+  const map=new Map()
+  function day(at){
+   if(!map.has(at))map.set(at,{at,kind:'nutrition',meals:[]})
+   return map.get(at)
+  }
+  for(const x of entries){
+   if(x.date&&x.water!=null&&x.water!==''&&Number.isFinite(+x.water)&&+x.water>=0)day(x.date).water=Math.round(x.water*1000)
+  }
+  for(const x of items){
+   if(x.kind==='water')day(x.date).water=x.water
+   if(x.kind!=='meal')continue
+   const row=day(x.date)
+   row.meals.push(x)
+   for(const k of macros)if(x[k]!=null)row[k]=Math.round(((row[k]||0)+x[k])*100)/100
+  }
+  for(const row of map.values())row.meals.sort((a,b)=>types.indexOf(a.type)-types.indexOf(b.type))
+  return map
+ }
+ function rows(){return [...days(read(),getDiaryEntries()).values()]}
+ function report(list,notes){
+  if(!list.length)return ''
+  const means=keys.map(k=>{
+   const valid=list.filter(x=>x[k]!=null)
+   if(!valid.length)return ''
+   return '<tr><td>'+fields[k][0]+'</td><td>'+value({[k]:valid.reduce((n,x)=>n+x[k],0)/valid.length},k)+'</td><td>'+valid.length+'</td></tr>'
+  }).join('')
+  return '<h3>Alimentação e hidratação</h3><p>Somente valores informados. Dias com registros parciais entram nas médias.</p>'+
+   (means?'<table><thead><tr><th>Indicador</th><th>Média diária</th><th>Dias</th></tr></thead><tbody>'+means+'</tbody></table>':'')
+ }
+ function line(row,notes){
+  return '<div class="line16"><b>'+date14(row.at)+' · Alimentação e hidratação</b><p>'+detail(row)+'</p>'+
+   row.meals.map(x=>'<p>'+esc(x.type)+(notes?' · '+esc(x.title):'')+' · '+detail(x)+'</p>').join('')+'</div>'
+ }
+ function chart(map,goal){
+  const points=Array.from({length:period},(_,i)=>shift(date,i+1-period))
+  const vals=points.map(d=>map.get(d)?.[metric]),valid=vals.filter(x=>x!=null)
+  const cap=Math.max(1,...valid,goal[metric]||0)
+  const mean=valid.length?fmt(valid.reduce((n,x)=>n+x,0)/valid.length)+' '+fields[metric][1]:'—'
+  return `<div class="controls114"><select aria-label="Indicador do histórico" id="metric114">${keys.map(k=>'<option value="'+k+'" '+(metric===k?'selected':'')+'>'+fields[k][0]+'</option>').join('')}</select><select aria-label="Período" id="period114">${[7,14,30].map(n=>'<option value="'+n+'" '+(n===period?'selected':'')+'>'+n+' dias</option>').join('')}</select></div>
+  <p>Média diária <b>${mean}</b> · ${valid.length} de ${period} dias com dados</p>
+  <div class="bars114" style="--tone:${fields[metric][2]}">${vals.map((v,i)=>'<div style="height:'+(v==null?0:Math.max(2,100*v/cap))+'%" title="'+date14(points[i])+' · '+value({[metric]:v},metric)+'"></div>').join('')}${goal[metric]?'<span style="bottom:'+100*goal[metric]/cap+'%"></span>':''}</div>
+  <div class="row114"><small>${date14(points[0])}</small><small>${date14(date)}</small></div>
+  ${goal[metric]?'<small>Linha tracejada · meta atual de '+value(goal,metric)+'</small>':''}
+  <p>Toque em uma data para consultar ou alterar o dia.</p>
+  ${points.reverse().filter(d=>map.has(d)).map(d=>'<button class="day114" data-day="'+esc(d)+'"><b>'+date14(d)+'</b><span>'+value(map.get(d),metric)+'</span></button>').join('')||'Nenhum registro neste período.'}`
+ }
+ function render(){
+  const box=byId('food114')
+  if(!box||!entitled())return
+  if(uid!==member.id){reset();uid=member.id;date=day15()}
+  if(date===lastDay&&!dialog.open)date=day15()
+  lastDay=day15()
+  const items=read(),map=days(items,getDiaryEntries()),row=map.get(date)||{meals:[]},goal=items.find(x=>x.kind==='goals')||{}
+  const bar=k=>'<progress aria-label="'+fields[k][0]+'" style="--tone:'+fields[k][2]+'" max="'+(goal[k]||1)+'" value="'+(goal[k]?row[k]||0:0)+'"></progress>'
+  const target=k=>goal[k]?'<small> de '+value(goal,k)+'</small>':''
+  box.innerHTML=`<div class="row114"><h3>Alimentação e água</h3><button data-act="goals">Metas</button></div>
+  <div class="nav114"><button data-act="prev" aria-label="Dia anterior">‹</button><input type="date" id="date114" aria-label="Data da alimentação" value="${date}" max="${day15()}"><button data-act="next" aria-label="Próximo dia" ${date>=day15()?'disabled':''}>›</button>${date!==day15()?'<button data-act="today">Hoje</button>':''}</div>
+  <section class="energy114"><div class="row114"><span>Energia registrada</span><span>${row.meals.length} ${row.meals.length===1?'refeição':'refeições'}</span></div><strong>${value(row,'kcal')}</strong>${target('kcal')}${goal.kcal?bar('kcal'):''}</section>
+  <div class="macros114">${macros.slice(1).map(k=>'<div><small>'+fields[k][0]+'</small><b>'+value(row,k)+'</b>'+bar(k)+(goal[k]?'<small>Meta '+value(goal,k)+'</small>':'')+'</div>').join('')}</div>
+  <div class="water114"><div class="row114"><span><b>Água · ${value(row,'water')}</b>${target('water')}</span><button data-act="water">Ajustar</button></div>${goal.water?bar('water'):''}
+  <div class="row114">${[150,250,500].map(n=>'<button data-ml="'+n+'">+ '+n+' ml</button>').join('')}</div></div>
+  <p id="status114" role="status"></p>
+  ${row.meals.map(x=>'<button class="meal114" data-meal="'+esc(x.id)+'"><b>'+esc(x.type)+' · '+esc(x.title)+'</b><small>'+detail(x)+'</small><span>Editar ›</span></button>').join('')}
+  <button class="dc-button" data-act="meal">＋ Adicionar refeição</button>
+  <p>Totais dos valores preenchidos. O traço indica dado ausente.</p>
+  <details id="history114" ${historyOpen?'open':''}><summary>Histórico e gráficos</summary>${chart(map,goal)}</details>`
+  byId('history114').ontoggle=e=>{if(e.target.isConnected)historyOpen=e.target.open}
+  byId('date114').onchange=e=>{if(e.target.value&&e.target.validity.valid){date=e.target.value;render()}else e.target.value=date}
+  byId('metric114').onchange=e=>{metric=e.target.value;historyOpen=true;render()}
+  byId('period114').onchange=e=>{period=+e.target.value;historyOpen=true;render()}
+  box.onclick=e=>{
+   const b=e.target.closest('button')
+   if(!b||!entitled()||uid!==member.id)return
+   const {act,day,ml,meal}=b.dataset
+   if(day||['prev','next','today'].includes(act)){
+    date=day||(act==='today'?day15():shift(date,act==='prev'?-1:1));if(day)historyOpen=false
+    render();if(day)box.scrollIntoView({block:'start'});return
+   }
+   if(ml){
+    const total=(days(read(),getDiaryEntries()).get(date)?.water||0)+Number(ml)
+    save({kind:'water',date,water:total},false,byId('status114'))
+   }else if(meal)edit('meal',items.find(x=>x.id===meal))
+   else if(act==='water')edit('water',{water:row.water})
+   else if(act==='goals')edit('goals',goal)
+   else if(act==='meal')edit('meal',{})
+  }
+ }
+ function save(item,remove,out){
+  if(!entitled()||member.id!==uid)return
+  const list=read().filter(x=>item.kind==='meal'?x.id!==item.id:item.kind==='water'?x.kind!=='water'||x.date!==item.date:x.kind!=='goals')
+  if(!remove)list.push(item)
+  try{persist(key(),list)}catch{out.textContent='Sem espaço para salvar neste aparelho.';return}
+  if(item.date)date=item.date
+  dialog.close();dialog.replaceChildren();render()
+  byId('status114').textContent=remove?'Registro excluído.':item.kind==='water'?'Água atualizada.':'Alterações salvas.'
+ }
+ function edit(kind,x){
+  const meal=kind==='meal',water=kind==='water',goal=kind==='goals'
+  const title=meal?(x.id?'Editar refeição':'Adicionar refeição'):water?'Ajustar água':'Metas diárias'
+  const ids=meal?macros:water?['water']:keys
+  dialog.innerHTML=`<div class="dc-card"><div class="dc-sheet-head"><h2>${title}</h2><button aria-label="Fechar">×</button></div>
+   <form><p>${goal?'Preencha as metas que você definiu. Deixe em branco para retirar uma meta.':water?'Informe o total do dia em ml. Ele substitui o valor anterior.':'Use os valores da porção consumida. Deixe em branco o que você não souber.'}</p>
+   ${!goal?'<label>Data<input type="date" required name="day" max="'+day15()+'" value="'+date+'" '+(water?'readonly':'')+'></label>':''}
+   ${meal?'<label>Refeição<select name="type">'+types.map(t=>'<option '+(x.type===t?'selected':'')+'>'+t+'</option>').join('')+'</select></label><label>O que você comeu?<input name="food" required maxlength="120" value="'+esc(x.title)+'" placeholder="Ex. Arroz, feijão e frango"></label>':''}
+   <div class="inputs114">${ids.map(k=>'<label>'+fields[k][0]+' ('+fields[k][1]+')<input inputmode="'+(k==='water'?'numeric':'decimal')+'" name="'+k+'" maxlength="10" '+(water?'required':'')+' placeholder="—" value="'+(x[k]!=null?esc(String(x[k]).replace('.',',')):'')+'"></label>').join('')}</div>
+   <p role="alert"></p><button class="dc-button">Salvar</button>${meal&&x.id?'<button type="button" class="dc-button dc-secondary">Excluir refeição</button>':''}</form></div>`
+  dialog.querySelector('button').onclick=()=>dialog.close()
+  const f=dialog.querySelector('form'),a=f.elements,out=f.querySelector('[role=alert]')
+  if(meal&&x.id)f.querySelector('[type=button]').onclick=async()=>{if(await ask23('Excluir esta refeição?','Excluir')&&f.isConnected&&dialog.open)save(x,true,out)}
+  f.onsubmit=e=>{
+   e.preventDefault()
+   const item={kind}
+   if(!goal)item.date=a.day.value
+   if(meal){
+    item.id=x.id||crypto.randomUUID();item.type=a.type.value;item.title=a.food.value.trim()
+    if(!item.title){out.textContent='Descreva a refeição.';return}
+   }
+   for(const k of ids){
+    const v=a[k].value.trim().replace(',','.')
+    if(!v)continue
+    if(!/^\d{1,7}(?:\.\d{1,2})?$/.test(v)||goal&&+v===0||k==='water'&&!Number.isInteger(+v)){
+     out.textContent='Confira o valor de '+fields[k][0].toLowerCase()+'.';a[k].focus();return
+    }
+    item[k]=Number(v)
+   }
+   save(item,false,out)
+  }
+  dialog.showModal();dialog.scrollTop=0
+ }
+ function waterOn(d){if(!entitled())return;date=d&&d<=day15()?d:day15();render();edit('water',days(read(),getDiaryEntries()).get(date)||{})}
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&entitled()&&!dialog.open&&lastDay!==day15())render()})
+ return {render,reset,rows,report,line,waterOn}
+})();
+
