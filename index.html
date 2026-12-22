@@ -1,0 +1,1654 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Dose Certa — Informação, orientação e cuidado</title>
+  <meta name="theme-color" content="#351358" />
+  <meta name="description" content="Dose Certa: informação, orientação e cuidado sobre medicamentos para controle de peso." />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="./v21-logo-dose-certa.svg" type="image/svg+xml"><link rel="stylesheet" href="./king.css?v=22"><link rel="preload" href="./v21-king-poses.webp" as="image">
+  <link rel="apple-touch-icon" href="dose-v21-192.png" />
+
+  <style>@font-face{font-family:Poppins;font-style:normal;font-weight:400;font-display:swap;src:url("./poppins-latin-400-normal.woff2") format("woff2")}@font-face{font-family:Poppins;font-style:normal;font-weight:500;font-display:swap;src:url("./poppins-latin-500-normal.woff2") format("woff2")}@font-face{font-family:Poppins;font-style:normal;font-weight:600;font-display:swap;src:url("./poppins-latin-600-normal.woff2") format("woff2")}@font-face{font-family:Poppins;font-style:normal;font-weight:700;font-display:swap;src:url("./poppins-latin-700-normal.woff2") format("woff2")}@font-face{font-family:Poppins;font-style:normal;font-weight:800;font-display:swap;src:url("./poppins-latin-800-normal.woff2") format("woff2")}</style>
+  <link rel="preload" href="./poppins-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <script>if(matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone || new URLSearchParams(location.search).get('capa')==='1')document.documentElement.classList.add('starting21')</script>
+  <style>html.starting21,html.starting21 body{background:#351358!important;overflow:hidden}</style>
+  <link href="./ui.css" rel="stylesheet">
+  <style>
+    /* Estilos base e ajustes mobile-first */
+    * { -webkit-tap-highlight-color: transparent; }
+    body {
+      background-color: #EDE7F4;
+      font-family: 'Poppins', system-ui, sans-serif;
+      color: #0F172A;
+    }
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Poppins', system-ui, sans-serif;
+    }
+    .app-shell {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background-color: #FAF7FC;
+      position: relative;
+      padding-bottom: 88px;
+      box-shadow: 0 0 40px rgba(15, 23, 42, 0.08);
+    }
+    /* Animação suave de troca de abas */
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.25s ease-out;
+    }
+    .tab-panel.active {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Custom slider */
+    input[type="range"].dose-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: #CBD5E1;
+      outline: none;
+    }
+    input[type="range"].dose-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #6830A8;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 8px rgba(104, 48, 168, 0.45);
+      cursor: pointer;
+    }
+    input[type="range"].dose-slider::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #6830A8;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 8px rgba(104, 48, 168, 0.45);
+      cursor: pointer;
+    }
+    input[type="range"].dose-slider::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #0F766E;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 8px rgba(15, 118, 110, 0.4);
+      cursor: pointer;
+    }
+    /* Esconder scrollbar horizontal nas tabelas mas manter scroll */
+    .nice-scroll::-webkit-scrollbar { height: 6px; width: 6px; }
+    .nice-scroll::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 999px; }
+    /* Modal backdrop */
+    .modal-backdrop {
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(4px);
+    }
+    .hidden {display:none!important}
+    .dc-card{background:#fff;border:1px solid #eae3f2;border-radius:24px;padding:18px;box-shadow:0 6px 24px -9px #28115425;margin:12px 0;color:#281154}
+    .dc-card h3{font-size:16px;font-weight:800;margin:0 0 8px}
+    .dc-card p,.dc-card li{font-size:13px;line-height:1.65}
+    .dc-card label{display:block;font-size:12px;font-weight:600;margin:8px 0}
+    .dc-card input:not([type=checkbox]),.dc-card select{display:block;width:100%;box-sizing:border-box;border:1px solid #ddd2e9;border-radius:12px;padding:11px;background:#fff;font-size:14px;margin-top:5px;min-width:0;color:#281154}
+    .dc-card input[type=checkbox]{accent-color:#6830A8}
+    .dc-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .dc-button{display:block;width:100%;border:0;border-radius:13px;padding:12px;background:#6830A8;color:white;font-weight:700;font-size:13px;cursor:pointer;margin:10px 0}
+    .dc-secondary{background:#f4eef9;color:#6830a8}
+    .dc-note{background:#f4eef9;padding:12px;border-radius:14px;font-size:12px;line-height:1.6;margin:10px 0}
+    .dc-alert{background:#fff5db;color:#664000;border:1px solid #f5dc9e}
+    .dc-source{display:block;color:#6830a8;text-decoration:underline;font-size:12px;overflow-wrap:anywhere;margin:7px 0}
+    .dc-result{padding:14px;border-radius:16px;background:#f4eef9;margin-top:12px}
+    .dc-card :focus-visible{outline:2px solid #6830a8;outline-offset:2px}
+    .dc-profile{border:1px solid #eae3f2;border-radius:14px;padding:12px;margin:8px 0;overflow-wrap:anywhere}
+    .dc-shortcuts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .dc-shortcuts button{border:1px solid #eae3f2;border-radius:18px;background:#fff;text-align:left;color:#281154;padding:14px;font-size:13px;font-weight:700;cursor:pointer}
+    .dc-shortcuts small{display:block;font-size:11px;font-weight:400;color:#655776;margin-top:4px}
+    @media(max-width:330px){.dc-row,.dc-shortcuts{grid-template-columns:1fr}}
+    .no-tailwind body{margin:0}
+    .no-tailwind *{box-sizing:border-box}
+    .no-tailwind button,.no-tailwind input,.no-tailwind select,.no-tailwind textarea{font:inherit}
+    .no-tailwind button{cursor:pointer}
+    .no-tailwind main{padding:16px 16px 100px}
+    .no-tailwind header{padding:12px;background:white}
+    .no-tailwind nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,480px);display:flex;justify-content:space-around;background:white;box-shadow:0 -4px 24px #28115420;padding:8px;z-index:40}
+    .no-tailwind nav button{min-width:0;font-size:10px;border:0;background:transparent;color:#6830a8;display:flex;flex-direction:column;align-items:center;padding:4px}
+    .no-tailwind svg{max-width:100%;height:auto}
+    .no-tailwind nav svg{width:20px;height:20px}
+    .no-tailwind .w-4{width:16px}.no-tailwind .w-5{width:20px}.no-tailwind .w-6{width:24px}.no-tailwind .w-8{width:32px}.no-tailwind .w-10{width:40px}.no-tailwind .w-12{width:48px}
+    .no-tailwind .w-full{width:100%}.no-tailwind .block{display:block}.no-tailwind .flex{display:flex}.no-tailwind .flex-col{flex-direction:column}.no-tailwind .items-center{align-items:center}.no-tailwind .justify-between{justify-content:space-between}.no-tailwind .gap-2{gap:8px}.no-tailwind .gap-3{gap:12px}
+    .no-tailwind .grid{display:grid;gap:8px}.no-tailwind .grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.no-tailwind .grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .no-tailwind .bg-white{background:white}.no-tailwind .rounded-3xl{border-radius:24px}.no-tailwind .rounded-2xl{border-radius:16px}.no-tailwind .rounded-xl{border-radius:12px}
+    .no-tailwind .text-xs{font-size:12px}.no-tailwind .text-sm{font-size:14px}.no-tailwind .text-lg{font-size:18px}.no-tailwind .text-xl{font-size:20px}.no-tailwind .font-bold,.no-tailwind .font-extrabold{font-weight:700}
+    .no-tailwind .p-4,.no-tailwind .p-5{padding:16px}.no-tailwind .p-3{padding:12px}.no-tailwind .bg-brand,.no-tailwind .bg-violet-700,.no-tailwind .bg-emerald-700{background:#6830a8;color:white}
+    .no-tailwind .bg-gradient-to-br,.no-tailwind .bg-gradient-to-r{background:linear-gradient(135deg,#281154,#6830a8);color:white}
+    .no-tailwind .text-white{color:white}.no-tailwind .text-brand{color:#6830a8}.no-tailwind .border{border:1px solid #ded6e8}
+    .no-tailwind .space-y-4>*+*,.no-tailwind .space-y-3>*+*{margin-top:12px}
+    .no-tailwind .pointer-events-none{pointer-events:none;opacity:.4}
+    .no-tailwind input:not([type=checkbox]),.no-tailwind select,.no-tailwind textarea{max-width:100%;border:1px solid #ded6e8;border-radius:10px;padding:8px}
+    .no-tailwind .fixed.inset-0{position:fixed;inset:0;z-index:100;background:#281154aa;display:flex;align-items:center;justify-content:center;padding:16px}
+
+    .dc-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,480px);display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:end;background:#fff;padding:7px 3px calc(7px + env(safe-area-inset-bottom));border-top:1px solid #e9e2f2;box-shadow:0 -5px 24px #28115414;z-index:40}
+    .dc-nav button{box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;padding:5px 1px;min-width:0;min-height:53px;border:0;background:transparent;color:#797087;cursor:pointer;line-height:1.1;font-size:10px;font-weight:700}
+    .dc-nav button span:not(.dc-diary-icon){max-width:100%;overflow-wrap:normal;white-space:nowrap;font-size:clamp(7px,2.05vw,10px)}
+    .dc-nav button svg{width:22px;height:22px;flex-shrink:0}
+    .dc-nav button.text-brand,.dc-nav button[aria-current="page"]{color:#6830a8}
+    .dc-nav button .dc-diary-icon{display:grid;place-items:center;width:43px;height:43px;border-radius:15px;margin-top:-16px;color:white;background:linear-gradient(145deg,#8753c8,#552599);box-shadow:0 4px 10px #6830a84a}
+    .dc-nav button[data-tab="medidor"] span{font-size:clamp(8px,2.35vw,10px)}
+    .dc-nav button[data-tab="diario"]{color:#6830a8}
+    .dc-nav button[data-tab="diario"][aria-current="page"] .dc-diary-icon{outline:3px solid #e5d8f7;outline-offset:2px}
+    .dc-menu-overlay{position:fixed;inset:0;z-index:120;display:flex;justify-content:center;align-items:flex-end;background:#25134390}
+    .dc-menu-sheet{width:min(100%,480px);max-height:min(84dvh,760px);overflow:auto;background:#fff;border-radius:26px 26px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -14px 40px #28115435;color:#281154}
+    .dc-menu-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+    .dc-menu-top h2{font-size:20px;font-weight:800;margin:0}.dc-menu-top button{background:#f4eef9;border:0;border-radius:50%;height:40px;width:40px;font-size:22px;color:#6830a8}
+    .dc-menu-profile{padding:14px;border-radius:16px;background:#f4eef9;display:flex;flex-direction:column;gap:5px}
+    .dc-menu-profile strong{font-size:15px}.dc-menu-profile p{font-size:12px;margin:0;color:#655776}
+    .dc-menu-group{margin-top:14px}.dc-menu-group h3{margin:0 0 6px;font-size:11px;font-weight:800;color:#756983;text-transform:uppercase;letter-spacing:.04em}
+    .dc-menu-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:11px 7px;border:0;background:#fff;border-bottom:1px solid #f0ebf6;color:#281154;font-size:13px;font-weight:700;cursor:pointer;min-height:44px}
+    .dc-menu-row svg{width:20px;height:20px;color:#6830a8;flex-shrink:0}
+    .dc-menu-row .dc-arrow{margin-left:auto;color:#9283a6;font-size:17px}.dc-pro-tag{font-size:9px;font-weight:800;border-radius:6px;padding:3px 5px;color:#854b00;background:#fff0c9;white-space:nowrap}
+    .dc-lock-card{padding:18px;border-radius:20px;background:#fff;border:1px solid #e2d3f0;box-shadow:0 4px 16px #2811540a;color:#281154}
+    .dc-lock-card h3{font-size:16px;font-weight:800;margin:7px 0}.dc-lock-card p{font-size:12px;line-height:1.55;margin:8px 0}
+    .dc-topic-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+    .dc-topic-grid button{background:#f6f1fa;color:#552599;border:1px solid #e6d8f1;border-radius:12px;padding:11px;text-align:left;font-size:12px;font-weight:700;cursor:pointer;min-height:46px}
+    .dc-topic-grid button[aria-pressed="true"]{background:#6830a8;color:white;border-color:#6830a8}
+    .dc-quiz-card{background:#fff;border:1px solid #eae3f2;border-radius:20px;padding:16px;box-shadow:0 3px 14px #28115410;color:#281154}
+    .dc-quiz-card h3{font-size:15px;font-weight:800;margin:8px 0}.dc-quiz-card p{font-size:12px;line-height:1.65}
+    .dc-quiz-answers{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+    .dc-quiz-answers button{border:1px solid #ddd2ee;background:#f4eef9;color:#6830a8;border-radius:12px;padding:11px;cursor:pointer;font-size:13px;font-weight:700}
+    .dc-quiz-answers button[aria-pressed="true"]{background:#6830a8;color:#fff}
+    .dc-quiz-answer{margin-top:12px;padding:12px;background:#f4eef9;border-radius:12px;color:#281154;font-size:12px;line-height:1.6}
+    .dc-quiz-answer strong{display:block;margin-bottom:5px;font-size:13px}
+    .dc-menu-sheet button:focus-visible,.dc-nav button:focus-visible,.dc-topic-grid button:focus-visible,.dc-quiz-card button:focus-visible{outline:2px solid #6830a8;outline-offset:2px}
+    .app-shell{padding-bottom:calc(108px + env(safe-area-inset-bottom))}
+    .no-tailwind nav.dc-nav{display:grid;padding:7px 3px calc(7px + env(safe-area-inset-bottom))}
+    .no-tailwind nav.dc-nav button .dc-diary-icon svg{height:24px;width:24px}
+
+
+    .dc-med-hero{background:linear-gradient(135deg,#281154,#6830a8);border-radius:24px;padding:20px;color:#fff}
+    .dc-med-hero h2{font-size:21px;line-height:1.3;font-weight:800;margin:0 0 6px}
+    .dc-med-hero p{font-size:13px;line-height:1.55;margin:0;color:#eadff9}
+    .dc-med-pill{display:inline-block;background:#ffffff22;color:#fff;font-size:10px;font-weight:700;border-radius:8px;padding:4px 8px;margin-bottom:10px}
+    .dc-med-result{background:#f4eef9;border-radius:16px;padding:14px;margin-top:12px}
+    .dc-med-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+    .dc-med-stat{background:#fff;border:1px solid #eae3f2;padding:12px;border-radius:14px;min-width:0}
+    .dc-med-stat span{display:block;color:#70647f;font-size:11px;line-height:1.3}
+    .dc-med-stat strong{display:block;margin-top:4px;font-size:19px;font-weight:800;overflow-wrap:anywhere;color:#6830a8;font-variant-numeric:tabular-nums}
+    .dc-volume-track{height:24px;border:2px solid #6830a8;border-radius:12px;overflow:hidden;position:relative;margin-top:12px;background:#fff}
+    .dc-volume-fill{height:100%;width:0;background:linear-gradient(90deg,#a276d7,#6830a8);transition:width .2s ease-out;border-radius:9px}
+    .dc-volume-labels{display:flex;justify-content:space-between;gap:8px;margin:4px 0;color:#70647f;font-size:11px}
+    .dc-med-check{display:flex!important;align-items:flex-start;gap:9px;line-height:1.55;font-size:12px!important}
+    .dc-med-check input{width:18px;height:18px;flex-shrink:0;margin-top:2px}
+    .dc-med-help{font-size:11px!important;line-height:1.55!important;color:#746781;margin-top:6px}
+    @media(max-width:350px){.dc-med-grid{grid-template-columns:1fr}.dc-med-stat strong{font-size:18px}}
+    @media(prefers-reduced-motion:reduce){.dc-volume-fill{transition:none}}
+
+
+    .dc-meter-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:#eee6f6;border-radius:15px;padding:5px;margin:12px 0}
+    .dc-meter-tabs button{border:0;background:transparent;border-radius:11px;color:#665379;font-size:11px;font-weight:700;line-height:1.3;padding:10px 4px;min-height:44px;cursor:pointer}
+    .dc-meter-tabs button[aria-pressed="true"]{background:#6830a8;color:white;box-shadow:0 3px 8px #6830a82d}
+    .dc-med-dose-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0}
+    .dc-med-dose-grid button{font-size:13px;font-weight:800;color:#6830a8;border:1px solid #ded1ea;border-radius:11px;background:#f7f3fb;padding:11px 4px;min-height:43px;cursor:pointer}
+    .dc-med-dose-grid button[aria-pressed="true"]{background:#6830a8;color:white;border-color:#6830a8}
+    .dc-device-stage{display:flex;flex-direction:column;justify-content:center;gap:10px;min-height:150px;border:1px solid #eae3f2;background:linear-gradient(155deg,#faf7fc,#f0e8f7);border-radius:18px;padding:18px 12px;text-align:center;overflow:hidden}
+    .dc-device-stage figcaption{font-size:11px;color:#746781;line-height:1.5}
+    .dc-pen{width:min(100%,316px);height:62px;margin:12px auto;position:relative;display:flex;align-items:center;filter:drop-shadow(0 5px 5px #28115424)}
+    .dc-pen-cap{width:18%;height:100%;border-radius:21px 6px 6px 21px;background:linear-gradient(180deg,#a18bbb,#684498,#4c2b79);border:1.5px solid #4b3269;flex-shrink:0}
+    .dc-pen-body{height:100%;flex:1;border:1.5px solid #a99ab9;background:linear-gradient(180deg,#fff 0%,#f7f4fa 45%,#d5ccdf 100%);display:flex;align-items:center;justify-content:space-between;gap:5px;padding:6px;min-width:0}
+    .dc-pen-tail{height:80%;width:12%;border-radius:0 12px 12px 0;background:linear-gradient(180deg,#a18bbb,#684498,#4c2b79);border:1.5px solid #4b3269;flex-shrink:0}
+    .dc-pen-name{font-size:10px;font-weight:800;color:#281154;text-align:left;line-height:1.25;min-width:0;overflow-wrap:anywhere}
+    .dc-pen-display{background:#fff;border:2px solid #6830a8;border-radius:8px;color:#281154;padding:6px 5px;font-size:15px;font-weight:800;white-space:nowrap;flex-shrink:0}
+    .dc-vial-stage{display:flex;align-items:center;justify-content:center;gap:20px;padding:8px 0}
+    .dc-vial{width:82px;height:132px;display:flex;align-items:center;flex-direction:column;filter:drop-shadow(0 5px 4px #28115429);flex-shrink:0}
+    .dc-vial-cap{height:23px;width:73px;background:linear-gradient(180deg,#b6a0d1,#6830a8);border-radius:8px 8px 2px 2px;border:1.5px solid #52317e}
+    .dc-vial-body{flex:1;width:82px;border:2px solid #9b8bae;border-radius:10px;background:linear-gradient(100deg,#d9cfe9 0%,#fff 28%,#fff 65%,#d3c3e3 100%);display:flex;align-items:center;justify-content:center}
+    .dc-vial-label{background:#fff;border-top:4px solid #6830a8;border-bottom:3px solid #ddd1ec;width:100%;font-weight:800;font-size:10px;color:#281154;padding:5px 2px;line-height:1.35;overflow-wrap:anywhere}
+    .dc-syringe-sketch{display:flex;align-items:center;width: min(55%,178px);height:35px}
+    .dc-syringe-tip{width:22%;height:4px;background:#a291b7;border-radius:8px}
+    .dc-syringe-barrel{height:35px;width:53%;background:linear-gradient(180deg,white,#f4edf9);border:2px solid #817091;border-radius:6px;position:relative}
+    .dc-syringe-barrel:after{content:"";position:absolute;height:4px;background:#c8bdd5;right:0;width:42%;top:50%;transform:translateY(-50%)}
+    .dc-syringe-rod{height:7px;width:22%;background:#aaa0b6}
+    .dc-syringe-end{height:25px;width:4%;background:#847296;border-radius:3px;flex-shrink:0}
+    .dc-meter-tabs button:focus-visible,.dc-med-dose-grid button:focus-visible{outline:2px solid #6830a8;outline-offset:2px}
+    @media(max-width:330px){.dc-pen-display{font-size:12px}.dc-pen-name{font-size:9px}.dc-med-dose-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+    .dc-dose-presentation{border:1.5px solid #e0d3ef;text-align:left;background:#f7f3fb;border-radius:15px;min-width:0;padding:10px 8px;cursor:pointer;color:#281154}
+    .dc-dose-presentation span,.dc-dose-presentation small{display:block;font-size:10px;color:#736187;line-height:1.4}
+    .dc-dose-presentation strong{display:block;font-size:15px;line-height:1.4;color:#6830a8;margin:6px 0;font-weight:800;overflow-wrap:anywhere}
+    .dc-dose-presentation[aria-pressed="true"]{border-color:#6830a8;background:#e9dcfa;box-shadow:0 0 0 1px #6830a8}
+    .dc-med-stat small{font-size:11px;line-height:1.5;color:#746781;display:block;margin-top:6px}
+    .dc-syringe-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:2px 0}
+    .dc-syringe-choices button{border:1px solid #ddd1e8;background:white;border-radius:10px;padding:9px 4px;color:#6830a8;font-size:12px;font-weight:700;cursor:pointer}
+    .dc-syringe-choices button[aria-pressed="true"]{background:#6830a8;color:white;border-color:#6830a8}
+    .dc-syringe-sketch.compact{width:min(43%,125px);transform:scaleY(.8)}
+    .dc-syringe-visual{display:flex;align-items:center;justify-content:center;width:100%;height:100px;position:relative;margin:8px auto}
+    .dc-syringe-visual .needle{height:3px;width:30px;background:#9183a2}
+    .dc-syringe-visual .barrel{width:210px;height:48px;border:3px solid #4f287d;border-radius:8px;background:#fff;position:relative;display:flex;align-items:center;justify-content:space-evenly;box-shadow:0 4px 8px #28115420}
+    .dc-syringe-visual .tick{height:15px;width:2px;background:#302044}
+    .dc-syringe-visual .tick:nth-child(even){height:9px}
+    .dc-syringe-visual .plunger{height:10px;width:48px;background:#aaa0b6}
+    .dc-syringe-visual .thumb{height:62px;width:7px;border-radius:4px;background:#6830a8}
+    .dc-syringe-visual.compact .barrel{width:145px;height:42px}
+
+  </style>
+  <link href="./account.css?v=22" rel="stylesheet">
+  <script src="./config.js?v=22"></script>
+<link rel="stylesheet" href="./tracking.css"><link rel="stylesheet" href="./journey.css">
+<style>.brand-symbol.brand19 img{position:static;width:100%;height:100%;object-fit:contain}</style></head>
+<body>
+  <div id="kingCover" role="status" aria-label="Dose Certa, versão 22">
+    <img src="./dose-v21-192.png" alt="" width="86" height="86" fetchpriority="high">
+    <strong>Dose Certa</strong><span>Seu cuidado, no seu ritmo.</span>
+    <i class="king-pose" data-pose="1" aria-hidden="true"></i>
+    <small>Versão 22</small>
+  </div>
+  <script>
+  (()=>{
+    const el=document.getElementById('kingCover'),html=document.documentElement;
+    if(!html.classList.contains('starting21')){el.remove();return}
+    const art=new Image();art.src='./v21-king-poses.webp';
+    const wait=ms=>new Promise(done=>setTimeout(done,ms));
+    const ready=Promise.allSettled([art.decode(),el.querySelector('img').decode(),document.fonts.load('800 36px Poppins')]);
+    Promise.race([ready,wait(1600)]).then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      setTimeout(()=>{
+        el.classList.add('out21');
+        setTimeout(()=>{html.classList.remove('starting21');el.remove()},150)
+      },2000)
+    })));
+  })();
+  </script>
+  <!-- Acesso opcional: o app abre diretamente em modo visitante -->
+  <dialog class="dc-sheet" id="accountModal" aria-labelledby="accountModalTitle">
+    <div class="dc-card">
+      <div class="dc-sheet-head"><h2 id="accountModalTitle">Entrar no Dose Certa</h2><button type="button" onclick="closeAccountModal()" aria-label="Fechar">×</button></div>
+      <div class="dc-segment"><button id="accountLoginTab" onclick="setAccountMode('login')">Entrar</button><button id="accountRegisterTab" onclick="setAccountMode('register')">Criar perfil PRO</button></div>
+      <p id="accountIntro"></p>
+      <form id="accountForm" onsubmit="handleOptionalAccount(event)">
+        <label id="accountNameWrap">Nome completo<input id="accountName" minlength="2" maxlength="80" autocomplete="name" placeholder="Nome e sobrenome"></label>
+        <label>E-mail<input id="accountEmail" type="email" required maxlength="150" autocomplete="username" placeholder="voce@email.com"></label>
+        <label>Senha<input id="accountPassword" type="password" required minlength="8" maxlength="128" autocomplete="current-password" placeholder="Mínimo de 8 caracteres"></label>
+        <label id="confirmWrap">Confirmar senha<input id="accountConfirm" type="password" autocomplete="new-password" maxlength="128"></label>
+        <div id="personalFields">
+          <div class="dc-row"><label>Nascimento<input type="date" id="birth" min="1900-01-01"></label><label>Telefone<input id="phone" type="tel" maxlength="22" placeholder="Com DDD"></label></div>
+          <div class="dc-row"><label>Estado<select id="state"></select></label><label>Cidade<input id="city" maxlength="80"></label></div>
+          <label>Objetivo principal<select id="mainGoal"><option value="">Escolher depois</option><option>Controle de peso</option><option>Ganho de massa muscular</option><option>Manutenção do peso</option><option>Controle glicêmico</option><option>Organizar o tratamento</option><option>Bem-estar e hábitos</option><option>Outro</option></select></label>
+          <details id="healthDetails"><summary>Dados de acompanhamento · opcionais</summary>
+            <div class="dc-row"><label>Altura (cm)<input id="height" type="number" step="0.1" min="1" max="300" inputmode="decimal"></label><label>Peso inicial (kg)<input id="startWeight" type="number" min="1" max="1000" step="0.1" inputmode="decimal"></label></div>
+            <label>Medicamento em uso<select id="treatment"><option value="">Prefiro não informar</option><option>Tirzepatida</option><option>Semaglutida</option><option>Liraglutida</option><option>Outro</option><option>Nenhum</option></select></label>
+            <label>Início do acompanhamento<input id="started" type="date" min="1900-01-01"></label>
+            <label>Profissional responsável<input id="clinician" maxlength="100"></label>
+            <label>Alergias, condições de saúde e outros medicamentos<textarea id="conditions" rows="3" maxlength="500"></textarea></label>
+          </details>
+          <p class="fine">Os dados de acompanhamento ficam neste navegador. Quem usa o aparelho pode ter acesso a eles.</p>
+          <label class="dc-accept"><input id="healthConsent" type="checkbox">Autorizo guardar os dados de saúde que preenchi neste aparelho para acompanhar minha evolução.</label>
+        </div>
+        <p id="accountStatus" role="status"></p>
+        <button id="accountSubmit" type="submit" class="dc-button">Entrar</button>
+      </form>
+      <button class="dc-button dc-secondary" id="accountAlternate" type="button" onclick="switchAccountKind()">Sou médico ou nutricionista</button>
+      <button class="dc-link" id="backPlans" type="button" onclick="openProModal()">Ver planos</button>
+      <p class="fine">Teste online · Use um e-mail válido e dados fictícios. O Diário fica neste aparelho.</p>
+    </div>
+  </dialog>
+  <dialog id="proModal" class="dc-sheet" aria-labelledby="planHeading">
+    <div class="dc-card">
+      <div class="dc-sheet-head"><h2 id="planHeading">Dose Certa PRO</h2><button type="button" onclick="closeProModal()" aria-label="Fechar">×</button></div>
+      <div class="dc-segment"><button id="personalTab" onclick="planView(false)">Pessoal</button><button id="businessTab" onclick="planView(true)">Profissional</button></div>
+      <div id="personalOffer">
+        <div class="offer-top"><b id="trialHeadline">7 dias grátis</b><p>Compare exames de bioimpedância, acompanhe metas e registre doses e sintomas no Diário.</p></div>
+        <div class="prices" role="group" aria-label="Período de assinatura">
+          <button id="monthly" onclick="pickPlan('monthly')"><span>Mensal</span><b>R$ 10<small>/mês</small></b><small>Cobrança mensal</small></button>
+          <button id="annual" onclick="pickPlan('annual')"><span>Anual <em>−20%</em></span><b>R$ 8<small>/mês</small></b><small>R$ 96 por ano</small></button>
+        </div>
+        <p class="fine" id="planNote"></p>
+        <p class="fine">O Medidor, o IMC, os guias e a busca na Rede continuam gratuitos e sem cadastro.</p>
+      </div>
+      <div id="businessOffer" hidden>
+        <div class="offer-top"><b>R$ 10 por mês</b><p>Divulgue seu atendimento na Rede. Pacientes encontram sua especialidade, localização e contatos.</p></div>
+        <p>Exclusivo para médicos e nutricionistas. A divulgação exige registro conferido, autorização e mensalidade em dia. Sem período gratuito.</p>
+      </div>
+      <p id="proModalStatus" role="status"></p>
+      <button id="activateProBtn" class="dc-button" onclick="planAction()">Começar 7 dias grátis</button>
+      <button id="planLogin" class="dc-link" onclick="openAccountModal('login',offerBusiness)">Já tenho uma conta</button>
+      <p class="fine">Cobranças desativadas durante os testes.</p>
+    </div>
+  </dialog>
+<div id="reportModal" hidden role="dialog" aria-modal="true" aria-label="Relatório">
+<section><div class="row15"><b>Relatório de acompanhamento</b><button onclick="closeReportModal()" aria-label="Fechar">×</button></div>
+<div class="filters16"><select id="days16" aria-label="Período" onchange="render16()"><option value="0">Todo o histórico</option><option value="7">7 dias</option><option value="30">30 dias</option><option value="90">90 dias</option></select>
+<label><input type="checkbox" id="notes16" onchange="render16()"> Incluir notas</label></div>
+<article id="paper16"></article><textarea hidden id="medicalReportText"></textarea>
+<footer><button id="copy16" onclick="copyMedicalReport()">Copiar texto</button><button onclick="window.print()">Imprimir / PDF</button></footer></section></div>
+  <!-- MODAL DE EMERGÊNCIA MÉDICA -->
+  <div id="emergencyModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl border-2 border-risk-red">
+      <div class="flex items-center gap-3 mb-3 text-risk-red">
+        <div class="w-11 h-11 rounded-2xl bg-red-100 flex items-center justify-center">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+          </svg>
+        </div>
+        <h3 class="text-lg font-extrabold">Alerta de Emergência</h3>
+      </div>
+      <p id="emergencyText" class="text-sm text-slate-700 leading-relaxed mb-4">
+        Dor abdominal forte que irradia para as costas, vômitos que não param, tontura intensa ou pele/olhos amarelados <strong>não são efeitos normais</strong>.
+      </p>
+      <div class="bg-red-50 rounded-2xl p-3 text-xs text-red-900 font-medium mb-5">
+        Procure um pronto-socorro imediatamente e informe qual medicamento e dose você utilizou. Em caso de urgência grave no Brasil, ligue <strong>192 (SAMU)</strong>.
+      </div>
+      <button onclick="closeEmergencyModal()" class="w-full py-3 rounded-2xl bg-risk-red text-white font-bold text-sm">
+        Entendi, vou procurar atendimento
+      </button>
+    </div>
+  </div>
+
+  <!-- APP SHELL -->
+  <div class="app-shell">
+
+    <!-- CABEÇALHO FIXO -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200/70 px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="brand-symbol brand19" aria-hidden="true"><img src="./v21-logo-dose-certa.svg" width="36" height="36" alt=""></div>
+        <svg id="headerLogoFallback" class="hidden w-9 h-9 rounded-xl shrink-0 shadow-sm" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ícone Dose Certa">
+          <defs>
+            <linearGradient id="dcIconGrad" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#6830A8" />
+              <stop offset="100%" stop-color="#281154" />
+            </linearGradient>
+          </defs>
+          <rect width="120" height="120" rx="28" fill="url(#dcIconGrad)" />
+          <path d="M32 24H60C83.196 24 102 42.804 102 66V74H32V24Z" fill="#FFFFFF" />
+          <path d="M16 88C36 106 78 104 110 66C94 90 66 112 32 108C20 107 14 98 16 88Z" fill="#FBB026" />
+          <g transform="translate(64 62) rotate(45)">
+            <rect x="-7" y="-28" width="14" height="48" rx="2" fill="#281154" />
+            <line x1="-2.5" y1="-18" x2="2.5" y2="-18" stroke="#FFFFFF" stroke-width="2.2" />
+            <line x1="-2.5" y1="-10" x2="2.5" y2="-10" stroke="#FFFFFF" stroke-width="2.2" />
+            <line x1="-2.5" y1="-2" x2="2.5" y2="-2" stroke="#FFFFFF" stroke-width="2.2" />
+            <rect x="-10" y="20" width="20" height="4.5" rx="1" fill="#281154" />
+            <rect x="-2.5" y="24.5" width="5" height="13" fill="#281154" />
+            <line x1="0" y1="-28" x2="0" y2="-42" stroke="#281154" stroke-width="3" stroke-linecap="round" />
+          </g>
+        </svg>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <h1 class="text-base font-extrabold text-slate-900 leading-none">Dose Certa</h1>
+            <span id="proHeaderBadge" class="hidden px-1.5 py-0.5 rounded-md bg-amber-500 text-white text-[9px] font-extrabold uppercase">PRO</span>
+          </div>
+          <p id="userGreeting" class="text-[11px] text-slate-500 font-medium mt-0.5">Acesso gratuito</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button id="headerPlan" onclick="openProModal()" class="px-2.5 py-1.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-800 text-[11px] font-extrabold hover:bg-amber-100 transition">
+          PRO
+        </button>
+        <button onclick="openEmergencyModal('Sinais de alerta exigem avaliação médica imediata com pronto-socorro, endocrinologista ou gastroenterologista.')" class="px-2.5 py-1.5 rounded-xl bg-red-50 border border-red-200 text-risk-red text-[11px] font-bold flex items-center gap-1 hover:bg-red-100 transition">
+          <span>SOS</span>
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m0 3.75h.008M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        </button>
+      </div>
+          
+    </header>
+
+    <!-- BANNER MÉDICO CONSTANTE -->
+    <div class="mx-4 mt-3 px-3.5 py-2.5 rounded-2xl bg-brand-soft border border-brand-light flex items-center gap-2.5">
+      <svg class="w-4 h-4 text-brand shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z" />
+      </svg>
+      <p class="text-[11px] text-brand-dark leading-snug">
+        <strong>Informação educativa.</strong> Siga a orientação do seu médico e consulte a bula do medicamento.
+      </p>
+    </div>
+
+    <!-- CONTEÚDO DAS ABAS -->
+    <main class="px-4 pt-4">
+
+      <!-- ==================== ABA 1: INÍCIO ==================== -->
+      <section id="tab-feed" class="tab-panel"></section><section id="tab-home" class="tab-panel active space-y-4">
+        <!-- PAINEL PESSOAL — visão geral do usuário -->
+        <div class="rounded-3xl p-5 text-white shadow-card" style="background:linear-gradient(135deg,#24104d,#5634a1 62%,#7659c8)">
+          <div class="flex items-center justify-between gap-3"><div><p class="text-[10px] uppercase tracking-widest text-purple-200 font-bold">Dose Certa • seu espaço</p><h2 id="homeHeading" class="text-2xl font-extrabold mt-1">Seu cuidado, no seu ritmo.</h2><p id="homeCaption" class="text-xs text-purple-100 mt-1">Informação, acompanhamento e escolhas conscientes.</p></div><button id="king" type="button" aria-expanded="false" aria-label="Ver próxima dica do King" aria-controls="kingTips"><span class="king-pose" data-pose="0" aria-hidden="true"></span><small>Dicas do King</small></button></div>
+          <div id="kingTips" hidden>
+            <p id="kingText" role="status" aria-live="polite" aria-atomic="true"></p>
+            <div><small id="kingCount"></small><button type="button" id="kingNext">Próxima dica →</button><button type="button" id="kingClose" aria-label="Fechar dicas">×</button></div>
+          </div>
+          <style>
+            #king,#kingTips button{touch-action:manipulation;cursor:pointer}
+            #king>*{pointer-events:none}
+            #kingTips{margin:12px 0 0;padding:12px 14px 6px;background:#ffffff1c;border:1px solid #ffffff29;border-radius:16px;color:white}
+            #kingTips #kingText{margin:0;padding:0;background:none;font-size:14px;line-height:1.5}
+            #kingTips>div{display:flex;align-items:center;gap:6px;margin-top:4px}
+            #kingTips small{margin-right:auto;color:#f0defb;font-size:11px}
+            #kingTips button{min-height:42px;font-size:13px;font-weight:700;color:white}
+            #kingTips #kingClose{font-size:22px;width:38px}
+          </style>
+          <script>
+          (()=>{
+            const get=id=>document.getElementById(id),king=get('king'),box=get('kingTips');
+            const tips=[
+              'Toque no Diário, no centro da barra, para registrar como foi seu dia.',
+              'No Diário PRO, toque em + Exame para importar uma foto da bioimpedância. Confira os valores antes de salvar.',
+              'O calendário do Diário reúne registros e lembretes. Toque em uma data para ver os detalhes.',
+              'Em Mais, abra o Papo Reto para testar seus conhecimentos.',
+              'Na Rede, filtre por cidade e especialidade para encontrar profissionais.',
+              'No relatório do Diário, escolha o período e confira a prévia antes de gerar o PDF.',
+              'Em Fotos, selecione duas datas para comparar seus registros no aparelho.',
+              'Em Mais, você encontra o Guia e a calculadora gratuita de IMC.'
+            ];
+            let pos=-1;
+            function next(){
+              pos=(pos+1)%tips.length;
+              box.hidden=false;
+              king.setAttribute('aria-expanded','true');
+              get('kingText').hidden=false;
+              get('kingText').textContent=tips[pos];
+              get('kingCount').textContent=(pos+1)+' de '+tips.length;
+              king.querySelector('.king-pose').dataset.pose=String((pos+1)%4);
+            }
+            king.addEventListener('click',next);
+            get('kingNext').addEventListener('click',next);
+            get('kingClose').addEventListener('click',()=>{box.hidden=true;king.setAttribute('aria-expanded','false');king.focus({preventScroll:true})});
+          })();
+          </script>
+<div id="homeStats" hidden class="grid grid-cols-3 gap-2 mt-5"><div class="rounded-2xl bg-white/10 p-3"><span class="text-[10px] text-purple-100">Registros</span><b id="homeDiaryCount" class="block text-xl">0</b></div><div class="rounded-2xl bg-white/10 p-3"><span class="text-[10px] text-purple-100">Metas ativas</span><b id="homeGoalCount" class="block text-xl">0</b></div><div class="rounded-2xl bg-white/10 p-3"><span class="text-[10px] text-purple-100">Lembretes</span><b id="homeReminderCount" class="block text-xl">0</b></div></div>
+          <button id="homeMain" onclick="switchTab('diario')" class="mt-4 w-full rounded-xl bg-white text-violet-900 font-extrabold text-sm py-3">Abrir meu Diário de acompanhamento →</button>
+          <button id="homeAccountCTA" onclick="handleHomeAccount()" class="mt-2 w-full rounded-xl border border-white/30 bg-white/10 text-white font-bold text-xs py-2.5">Entrar ou criar perfil PRO</button>
+        </div>
+        <div id="homeAccess"><span id="homeAccessText">Navegue gratuitamente sem cadastro.</span><button id="homePlans" type="button" onclick="openProModal()"></button></div>
+        <button id="installAppBtn" type="button" class="hidden w-full shrink-0 rounded-xl bg-brand px-3 py-2 text-[11px] font-extrabold text-white shadow-sm" aria-label="Instalar Dose Certa">Instalar</button>
+        <!-- Hero Card -->
+        <div class="bg-gradient-to-br from-brand to-brand-dark text-white rounded-3xl p-5 shadow-card">
+          <span class="inline-block px-2.5 py-1 rounded-full bg-brand-accent/20 text-brand-accent text-[11px] font-semibold mb-2">Seu painel de calma</span>
+          <h2 class="text-xl font-extrabold leading-snug mb-1.5">Na dúvida de unidade ou pressa? Trava aqui antes.</h2>
+          <p class="text-xs text-purple-100 leading-relaxed mb-4">
+            Consulte apresentações verificadas, visualize canetas e frascos e entenda as unidades de medida.
+          </p>
+          <button onclick="switchTab('medidor')" class="w-full py-3 rounded-2xl bg-white text-brand font-display font-bold text-sm shadow-sm active:scale-[0.98] transition flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z"/></svg>
+            Abrir Medidor Interativo
+          </button>
+        </div>
+
+        <!-- Semáforo de Risco por Origem -->
+        <div class="bg-white rounded-3xl p-4 shadow-card border border-slate-100">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-extrabold text-slate-900">Semáforo de Risco por Origem</h3>
+            <span class="text-[11px] font-semibold text-slate-400">De onde veio?</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2 mb-3">
+            <button onclick="selectOrigin('green')" id="orig-green" class="origin-btn p-2.5 rounded-2xl border-2 border-risk-green bg-green-50 text-center transition">
+              <div class="w-3.5 h-3.5 rounded-full bg-risk-green mx-auto mb-1.5"></div>
+              <p class="text-[11px] font-bold text-green-900 leading-tight">Farmácia + Anvisa</p>
+            </button>
+            <button onclick="selectOrigin('amber')" id="orig-amber" class="origin-btn p-2.5 rounded-2xl border border-slate-200 bg-slate-50 text-center transition">
+              <div class="w-3.5 h-3.5 rounded-full bg-risk-amber mx-auto mb-1.5"></div>
+              <p class="text-[11px] font-bold text-slate-700 leading-tight">Manipulado</p>
+            </button>
+            <button onclick="selectOrigin('red')" id="orig-red" class="origin-btn p-2.5 rounded-2xl border border-slate-200 bg-slate-50 text-center transition">
+              <div class="w-3.5 h-3.5 rounded-full bg-risk-red mx-auto mb-1.5"></div>
+              <p class="text-[11px] font-bold text-slate-700 leading-tight">Sem receita / sem registro</p>
+            </button>
+          </div>
+          <div id="originMessage" class="text-xs rounded-2xl p-3 bg-green-50 border border-green-200 text-green-900 leading-relaxed">
+            <strong>Procedência rastreável não garante adequação ao paciente:</strong> Confirme o registro, a embalagem, a farmácia e a bula da apresentação. Mesmo um produto regular exige prescrição e acompanhamento.
+          </div>
+        </div>
+
+        <div id="safetyCard" class="dc-card">
+          <h3>Precisa de orientação?</h3><p>Escolha uma dúvida para encontrar informações e próximos passos. Não é uma avaliação clínica nem uma recomendação de dose.</p>
+          <div class="dc-topic-grid" id="safetyTopics">
+            <button type="button" onclick="showSafetyTopic('missed',this)" aria-pressed="false">Esqueci uma dose</button>
+            <button type="button" onclick="showSafetyTopic('symptoms',this)" aria-pressed="false">Efeitos adversos</button>
+            <button type="button" onclick="showSafetyTopic('pregnancy',this)" aria-pressed="false">Gravidez e pílula</button>
+            <button type="button" onclick="showSafetyTopic('origin',this)" aria-pressed="false">Procedência do produto</button>
+          </div>
+          <div id="safetyAnswer" class="dc-note" role="status">Selecione um tema para consultar a orientação e a fonte.</div>
+        </div>
+
+        <div class="dc-shortcuts">
+          <button onclick="switchTab('imc')">Calculadora de IMC<small>Faixa de referência para adultos</small></button>
+          <button onclick="openPart('guia','pregnancyCard')">Gravidez e contracepção<small>Cuidados durante o tratamento</small></button>
+        </div>
+        <button type="button" onclick="switchTab('papo')" class="w-full text-left rounded-3xl p-4 bg-gradient-to-r from-violet-800 to-purple-600 text-white shadow-card"><span class="block text-sm font-extrabold">Papo Reto · Mito ou verdade?</span><span class="block text-xs text-purple-100 mt-1">Teste o que você sabe e descubra a resposta com fontes confiáveis.</span></button>
+        <!-- Atalhos rápidos -->
+        <div class="grid grid-cols-2 gap-3">
+          <button onclick="switchTab('guia')" class="bg-white p-4 rounded-3xl shadow-card border border-slate-100 text-left active:scale-[0.98] transition">
+            <span class="text-lg">📊</span>
+            <h4 class="text-xs font-extrabold text-slate-900 mt-1.5">Central de conhecimento</h4>
+            <p class="text-[11px] text-slate-500 mt-0.5">Segurança e evidências</p>
+          </button>
+          <button onclick="switchTab('diario')" class="bg-white p-4 rounded-3xl shadow-card border border-slate-100 text-left active:scale-[0.98] transition">
+            <span class="text-lg">📝</span>
+            <h4 class="text-xs font-extrabold text-slate-900 mt-1.5">Diário Completo</h4>
+            <p class="text-[11px] text-slate-500 mt-0.5">Peso, músculo, dieta e água</p>
+          </button>
+        </div>
+        <div class="space-y-3">
+          <button onclick="switchTab('lembretes')" class="w-full text-left rounded-3xl p-4 bg-gradient-to-r from-emerald-700 to-green-600 text-white shadow-card">🔔 <strong>Meus lembretes</strong> <span class="dc-pro-tag">PRO</span><span class="block text-xs text-green-50">Horários e compromissos pessoais</span></button>
+          <button onclick="openPart('diario','diary-goals')" class="w-full text-left rounded-3xl p-4 bg-gradient-to-r from-violet-700 to-purple-600 text-white shadow-card">🎯 <strong>Minha Jornada</strong> <span class="dc-pro-tag">PRO</span><span class="block text-xs text-purple-100">Metas e objetivos dentro do diário</span></button>
+          <button onclick="switchTab('profissionais')" class="w-full text-left rounded-3xl p-4 bg-gradient-to-r from-sky-700 to-blue-600 text-white shadow-card">🩺 <strong>Encontre um profissional</strong><span class="block text-xs text-blue-100">Rede de profissionais de saúde</span></button>
+        </div>
+      </section>
+
+      <!-- ==================== ABA 2: MEDIDOR INTERATIVO ==================== -->
+
+
+      <section id="tab-medidor" class="tab-panel space-y-4">
+        <div class="dc-med-hero"><span class="dc-med-pill">Gratuito</span><h2>Medidor Virtual Interativo</h2><p>Referências de tirzepatida, semaglutida e liraglutida, organizadas por princípio ativo e apresentação.</p></div>
+        <div class="dc-meter-tabs" aria-label="Selecionar tipo de Medidor">
+          <button type="button" id="meterModeVial" onclick="setMedidorMode('vial')" aria-pressed="true">Tirzepatida / frascos</button>
+          <button type="button" id="meterModePen" onclick="setMedidorMode('pen')" aria-pressed="false">Canetas</button>
+          <button type="button" id="meterModeMath" onclick="setMedidorMode('math')" aria-pressed="false">Conversor</button>
+        </div>
+
+        <div id="meterPenPanel" class="hidden">
+          <div class="dc-card">
+            <h3>Canetas · apresentações de bula</h3>
+            <p>Escolha a apresentação para visualizar o valor de rótulo. Isso não indica a dose adequada ao seu caso.</p>
+            <label>Medicamento / apresentação brasileira
+              <select id="meterDrug" onchange="updateMeterDrug()">
+                <option value="">Selecione o medicamento</option>
+                <option value="tirzepatida">Tirzepatida — caneta de dose fixa</option>
+                <option value="semaglutida_fixa">Semaglutida — canetas de dose fixa</option>
+                <option value="semaglutida_seletora">Semaglutida — caneta seletora de 0,25 / 0,5 mg</option>
+                <option value="semaglutida_1mg">Semaglutida — caneta de 1 mg</option>
+                <option value="liraglutida">Liraglutida — caneta seletora</option>
+              </select>
+            </label>
+            <div id="penChoiceArea" class="hidden">
+              <div id="penMeta" class="dc-note" role="status"></div>
+              <label id="penChoiceLabel">Selecione um valor de rótulo</label>
+              <div id="penDoseOptions" class="dc-med-dose-grid"></div>
+              <figure class="dc-device-stage" aria-label="Ilustração original de caneta">
+                <div class="dc-pen" aria-hidden="true"><div class="dc-pen-cap"></div><div class="dc-pen-body"><span id="penBrand" class="dc-pen-name">Caneta educativa</span><span id="penDisplay" class="dc-pen-display">— mg</span></div><div class="dc-pen-tail"></div></div>
+                <figcaption>Ilustração genérica; não reproduz o dispositivo real nem sua operação.</figcaption>
+              </figure>
+              <p id="penSelection" class="dc-med-help" role="status" aria-live="polite">Nenhuma opção selecionada.</p>
+              <a id="penSource" class="dc-source" target="_blank" rel="noopener noreferrer">Abrir bula do fabricante</a>
+            </div>
+            <a class="dc-source" href="https://consultas.anvisa.gov.br/#/bulario/" target="_blank" rel="noopener noreferrer">Conferir Bulário Eletrônico da Anvisa</a>
+          </div>
+          <div class="dc-note dc-alert">O valor no visor representa apenas uma apresentação documentada, ou um valor permitido no seletor do modelo indicado. Não há contagem de cliques, fracionamento, aumento de dose automático ou indicação de tratamento.</div>
+        </div>
+
+        <div id="meterVialPanel">
+          <div class="dc-card">
+            <h3>Seringa de insulina U-100 · ilustração</h3>
+            <p>Selecione o tamanho para comparar o desenho do dispositivo.</p>
+            <div class="dc-syringe-choices" aria-label="Selecionar capacidade ilustrada">
+              <button type="button" aria-pressed="false" id="syringeSmall" onclick="setSyringeIllustration('small')">50 UI · 0,5 mL</button>
+              <button type="button" aria-pressed="true" id="syringeLarge" onclick="setSyringeIllustration('large')">100 UI · 1 mL</button>
+            </div>
+            <figure class="dc-device-stage" aria-label="Desenho esquemático de seringa de insulina">
+              <div class="dc-syringe-visual" id="vialSyringeSketch" role="img" aria-label="Ilustração de seringa U-100 de 100 UI">
+                <span class="needle"></span><span class="plunger"></span><span class="barrel" aria-hidden="true"><i class="tick"></i><i class="tick"></i><i class="tick"></i><i class="tick"></i><i class="tick"></i><i class="tick"></i><i class="tick"></i><i class="tick"></i></span><span class="thumb"></span>
+              </div>
+              <figcaption id="syringeIllustrationNote">Modelo ilustrativo: 100 UI (1 mL), seringa U-100. As marcações não são conversão de tirzepatida.</figcaption>
+            </figure>
+            <div class="dc-note dc-alert">UI nessa seringa correspondem à escala de insulina U-100. O desenho não informa quanto aspirar de tirzepatida. Siga a apresentação e a medida prescritas pelo profissional.</div>
+          </div>
+          <div class="dc-card"><h3>Tirzepatida · frascos e seringas</h3>
+            <p>Consulte as apresentações documentadas e a dose nominal fixa declarada na bula da apresentação. Os dois rótulos abaixo são atalhos para referências dos Estados Unidos.</p>
+            <div class="dc-med-grid" aria-label="Atalhos para apresentações de tirzepatida">
+              <button type="button" class="dc-dose-presentation" data-vial-key="single" onclick="openVialReference('single','15 mg / 0,5 mL')" aria-pressed="false"><span>Dose única · EUA</span><strong>15 mg / 0,5 mL</strong><small>Ver rótulo de referência</small></button>
+              <button type="button" class="dc-dose-presentation" data-vial-key="multi" onclick="openVialReference('multi','60 mg / 2,4 mL')" aria-pressed="false"><span>Multidose · EUA</span><strong>60 mg / 2,4 mL</strong><small>Ver rótulo de referência</small></button>
+            </div>
+            <label>Apresentação documentada
+              <select id="meterVialType" onchange="updateMeterVial()">
+                <option value="">Selecione</option>
+                <option value="single">Tirzepatida — frasco de dose única (EUA)</option>
+                <option value="multi">Tirzepatida — frasco multidose (EUA)</option>
+              </select>
+            </label>
+            <div id="vialChoiceArea" class="hidden">
+              <div id="vialMeta" class="dc-note"></div>
+              <label>Conteúdo indicado na embalagem</label>
+              <div id="vialOptions" class="dc-med-dose-grid"></div>
+              <div id="vialNominal" class="dc-med-result hidden" aria-live="polite">
+                <div class="dc-med-stat"><span>Dose nominal da apresentação, conforme bula</span><strong id="vialNominalMass">—</strong><small id="vialNominalNote">Não é uma recomendação individual.</small></div>
+                <p class="dc-med-help">A dose nominal identifica o produto documentado; ela não é uma indicação para fracionar, aspirar ou administrar.</p>
+              </div>
+              <figure class="dc-device-stage">
+                <div class="dc-vial-stage" aria-hidden="true">
+                  <div class="dc-vial"><div class="dc-vial-cap"></div><div class="dc-vial-body"><div class="dc-vial-label">Tirzepatida<br>Conteúdo total<br><span id="vialDisplay">—</span></div></div></div>
+                <div class="dc-syringe-sketch" aria-hidden="true"><div class="dc-syringe-tip"></div><div class="dc-syringe-barrel"></div><div class="dc-syringe-rod"></div><div class="dc-syringe-end"></div></div>
+                </div>
+                <figcaption>Frasco e seringa ilustrativos, sem graduação. O rótulo descreve o conteúdo da embalagem, não a quantidade a aspirar.</figcaption>
+              </figure>
+              <p id="vialSelection" role="status" class="dc-med-help">Selecione um rótulo.</p>
+              <a class="dc-source" href="https://pi.lilly.com/us/mounjaro-uspi.pdf" target="_blank" rel="noopener noreferrer">FDA — bula da tirzepatida, seções 3 e 16 (EUA)</a>
+            </div>
+            <div class="dc-note dc-alert">Referência estrangeira: a autorização de uma apresentação nos EUA não confirma registro ou comercialização no Brasil. Não utilize frascos para fracionar canetas ou decidir a marcação de uma seringa.</div>
+            <a class="dc-source" href="https://www.lilly.com/hcp/medical-information/answers/can-a-dose-of-mounjaro-tirzepatide-be-split-into-smaller-doses-404573" target="_blank" rel="noopener noreferrer">Fabricante — posicionamento sobre fracionamento de tirzepatida</a>
+            <a class="dc-source" href="https://www.fda.gov/drugs/human-drug-compounding/fda-alerts-health-care-providers-compounders-and-patients-dosing-errors-associated-compounded" target="_blank" rel="noopener noreferrer">FDA — erros com conversões de unidades e concentrações</a>
+            <button class="dc-button dc-secondary" onclick="setMedidorMode('math')">Abrir conversor matemático independente</button>
+          </div>
+        </div>
+
+        <div id="meterMathPanel" class="hidden">
+                <div class="dc-card">
+          <h3>Calculadora de unidades</h3>
+          <p>Simule uma proporção matemática com números de estudo. Este cálculo não recebe valores do catálogo de medicamentos e não é associado à seringa ou caneta ilustradas.</p>
+          <form id="meterForm" onsubmit="calculateMeter(event)" novalidate>
+            <div class="dc-row">
+              <label>Massa de referência (mg)<input type="text" id="meterRefMass" inputmode="decimal" maxlength="20" autocomplete="off" required placeholder="Valor em mg" oninput="clearMeterResult()"></label>
+              <label>Volume de referência (mL)<input type="text" id="meterRefVolume" inputmode="decimal" maxlength="20" autocomplete="off" required placeholder="Valor em mL" oninput="clearMeterResult()"></label>
+            </div>
+            <label>Massa de comparação (mg)<input type="text" id="meterCompareMass" inputmode="decimal" maxlength="20" autocomplete="off" required placeholder="Valor em mg" oninput="clearMeterResult()"></label>
+            <div class="dc-note"><strong>Concentração de referência:</strong> massa dividida pelo volume. A equivalência de volume depende dessa concentração, não do nome do medicamento.</div>
+            <label class="dc-med-check"><input id="meterConfirm" type="checkbox" required onchange="clearMeterResult()"><span>Entendo que é uma simulação matemática, não uma medida de aplicação, nem uma recomendação clínica.</span></label>
+            <button class="dc-button" type="submit">Calcular equivalência</button>
+            <button class="dc-button dc-secondary" type="button" onclick="resetMeter()">Limpar dados</button>
+            <p id="meterError" role="alert" class="text-xs text-risk-red font-bold"></p>
+          </form>
+          <div id="meterResult" class="dc-med-result hidden" role="status" aria-live="polite">
+            <h3>Resultado matemático</h3>
+            <div class="dc-med-grid">
+              <div class="dc-med-stat"><span>Concentração de referência</span><strong id="meterConcentration">—</strong></div>
+              <div class="dc-med-stat"><span>Volume teórico equivalente</span><strong id="meterEquivalent">—</strong></div>
+            </div>
+            <div style="margin-top:14px"><strong style="font-size:13px">Representação proporcional</strong><p class="dc-med-help">Comparação com o volume de referência, não uma escala de seringa.</p></div>
+            <div id="meterTrack" class="dc-volume-track" role="img" aria-label="Representação proporcional do volume de referência"><div id="meterFill" class="dc-volume-fill"></div></div>
+            <div class="dc-volume-labels"><span>0%</span><span>100% da referência</span></div>
+            <p id="meterRatio" class="dc-med-help"></p>
+            <p class="dc-note dc-alert">Equivalência aproximada para estudo. Não indica capacidade de caneta, quantidade disponível no frasco, marca na seringa ou dose adequada. Não utilize o resultado para aplicar medicamentos.</p>
+          </div>
+        </div>
+
+        </div>
+        
+        <div class="dc-card"><h3>Alertas regulatórios</h3>
+          <div class="dc-note dc-alert"><strong>Produtos sem registro:</strong> A Anvisa determinou medidas de apreensão para produtos sem registro sanitário. O Medidor não inclui esses produtos. A retatrutida permanece em investigação e não tem indicação de uso aprovada.</div>
+          <a class="dc-source" href="https://www.gov.br/anvisa/pt-br/assuntos/noticias-anvisa/2026/anvisa-determina-apreensao-de-canetas-emagrecedoras-sem-registro-sanitario" target="_blank" rel="noopener noreferrer">Anvisa — fiscalização e apreensão (23/02/2026)</a>
+          <a class="dc-source" href="https://www.gov.br/anvisa/pt-br/assuntos/noticias-anvisa/2025/anvisa-esclarece-sobre-proibicao-de-ingresso-de-canetas-emagrecedoras" target="_blank" rel="noopener noreferrer">Anvisa — proibição de ingresso de produtos irregulares</a>
+          <a class="dc-source" href="https://www.gov.br/anvisa/pt-br/assuntos/noticias-anvisa/2026/retatrutida-ainda-nao-esta-aprovada-para-uso-em-nenhum-lugar-do-mundo" target="_blank" rel="noopener noreferrer">Anvisa — situação regulatória da retatrutida</a>
+          <a class="dc-source" href="https://www.lilly.com/news/stories/what-to-know-about-retatrutide" target="_blank" rel="noopener noreferrer">Fabricante — informações sobre retatrutida</a>
+          <button class="dc-button dc-secondary" onclick="switchTab('medicamentos')">Medicamentos e dispositivos</button>
+          <button class="dc-button dc-secondary" onclick="switchTab('informacoes')">Biblioteca de fontes</button>
+        </div>
+
+      </section>
+
+      <section id="tab-medicamentos" class="tab-panel space-y-4">
+        <h2 class="text-xl font-extrabold text-slate-900">Medicamentos e dispositivos</h2>
+        <button class="dc-button dc-secondary" onclick="switchTab('medidor')">Abrir Medidor Interativo</button>
+        <div class="dc-card">
+          <h3>Entenda o seu medicamento</h3>
+          <p>As apresentações e dispositivos de administração podem ser diferentes. A quantidade prescrita em mg não é igual ao volume em mL nem à marcação de uma seringa.</p>
+          <div class="dc-note dc-alert"><strong>Segurança:</strong> não conte cliques, não converta unidades e não ajuste a dose por conta própria. O guia não calcula doses nem indica esquemas de tratamento.</div>
+          <p>Confira o princípio ativo, a apresentação, a concentração, as condições de armazenamento e as instruções da bula do seu produto. Em caso de dúvida, confirme com o médico ou farmacêutico antes de utilizar.</p>
+          <a class="dc-source" href="https://consultas.anvisa.gov.br/#/bulario/" target="_blank" rel="noopener noreferrer">Bulário Eletrônico da Anvisa</a>
+          <button class="dc-button" onclick="openPart('guia','pregnancyCard')">Gravidez e anticoncepcionais</button>
+          <button class="dc-button dc-secondary" onclick="switchTab('informacoes')">Bulas e fontes oficiais</button>
+        </div>
+      </section>
+
+      <!-- ==================== ABA 3: GUIA REGULATÓRIO & FASE 3 ==================== -->
+      <section id="tab-guia" class="tab-panel space-y-4">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">Central de Conhecimento</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Conteúdos educativos, medicamentos, segurança, evidências e fontes confiáveis.</p>
+        </div>
+
+        <button onclick="switchTab('informacoes')" class="w-full text-left rounded-2xl p-4 bg-gradient-to-r from-emerald-800 to-green-700 text-white"><b>📚 Biblioteca de fontes oficiais</b><span class="block text-xs text-emerald-100 mt-1">Bulas, ANVISA, diretrizes e estudos científicos →</span></button>
+        <div class="rounded-2xl border border-violet-100 bg-violet-50 p-3 text-xs text-violet-900"><b>Como usar esta central:</b> comece pelas orientações de segurança, confira a bula específica do produto e converse com um profissional habilitado antes de qualquer decisão clínica.</div>
+        <!-- NOVA SEÇÃO REGULATÓRIA (ANVISA & IMPORTADOS) -->
+        <div class="bg-white rounded-3xl p-4 shadow-card border border-slate-100 space-y-3">
+          <div class="flex items-center gap-2">
+            <span class="text-lg">🛡️</span>
+            <div>
+              <h3 class="text-sm font-extrabold text-slate-900">Guia Regulatório: ANVISA & Importados</h3>
+              <p class="text-[11px] text-slate-500">Como checar se a procedência é minimamente segura</p>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-2xl bg-green-50 border border-green-200">
+            <h4 class="text-xs font-extrabold text-green-900 mb-1">No Brasil (Prioridade máxima)</h4>
+            <p class="text-xs text-green-900 leading-relaxed">
+              Priorize sempre medicamentos <strong>aprovados pela ANVISA</strong>, comprados com receita médica e procedência verificada em farmácia regular.
+            </p>
+          </div>
+
+          <div class="p-3 rounded-2xl bg-blue-50 border border-blue-200">
+            <h4 class="text-xs font-extrabold text-blue-900 mb-1">Medicamentos Importados</h4>
+            <p class="text-xs text-blue-900 leading-relaxed">
+              Caso utilize algum importado sob orientação médica, confira se ele é <strong>aprovado pelo órgão regulador oficial do país de origem</strong> — ex.: <strong>DINAVISA</strong> (Paraguai), <strong>FDA</strong> (EUA) ou <strong>EMA</strong> (Europa).
+            </p>
+          </div>
+
+          <div class="p-3 rounded-2xl bg-red-50 border border-red-200">
+            <h4 class="text-xs font-extrabold text-risk-red mb-1">Alerta Vermelho</h4>
+            <p class="text-xs text-red-900 leading-relaxed">
+              Evite totalmente produtos sem registro sanitário, sem bula, com lacre violado ou de procedência desconhecida. Sem controle oficial, não há garantia de dose nem de segurança.
+            </p>
+          </div>
+        </div>
+
+<article id="pregnancyCard" class="dc-card">
+<h3>Gravidez, planejamento e anticoncepção</h3>
+<p>Medicamentos para controle de peso não são recomendados durante a gravidez. Se suspeitar de gravidez ou estiver planejando engravidar, procure seu médico prontamente. Quando o tratamento é para diabetes, o controle glicêmico também precisa de acompanhamento e de um plano seguro de substituição.</p>
+<div class="dc-note dc-alert"><strong>Tirzepatida e pílula:</strong> a bula dos EUA e a MHRA orientam trocar para método não oral ou acrescentar método de barreira (como preservativo) por 4 semanas após iniciar o tratamento e 4 semanas após cada aumento de dose. Converse com seu médico sobre o método adequado.</div>
+<p><strong>Semaglutida e liraglutida:</strong> as informações europeias não indicam redução clinicamente relevante da exposição aos contraceptivos orais estudados. A orientação da tirzepatida não deve ser estendida automaticamente a esses medicamentos.</p>
+<p><strong>Vômitos e diarreia:</strong> podem prejudicar a absorção da pílula, independentemente do medicamento. Confira a bula do anticoncepcional, busque orientação profissional e considere proteção adicional. Após relação desprotegida, procure orientação rapidamente sobre contracepção de emergência.</p>
+<h3>Planejando engravidar</h3>
+<ul style="padding-left:20px;list-style:disc">
+<li><strong>Tirzepatida:</strong> a MHRA recomenda interromper pelo menos 1 mês antes de tentar engravidar.</li>
+<li><strong>Semaglutida:</strong> pelo menos 2 meses antes, segundo MHRA e bula europeia.</li>
+<li><strong>Liraglutida:</strong> interromper antes de tentar engravidar; a MHRA não estabelece período fixo de espera.</li>
+</ul>
+<p>Planeje a interrupção com o prescritor. Se houver suspeita de gestação, procure atendimento prontamente; não substitua tratamento por conta própria. Converse também sobre amamentação.</p>
+<div class="dc-note">As orientações regulatórias podem variar entre países. A EMA, por exemplo, não considera clinicamente relevante a alteração de exposição aos contraceptivos orais causada pela tirzepatida; FDA e MHRA recomendam precaução adicional. No Brasil, confirme a bula Anvisa da apresentação exata e a orientação clínica individual. A bula brasileira específica não foi validada nesta atualização.</div>
+<p><strong>Fontes consultadas em 21/12/2026</strong></p><a class="dc-source" href="https://consultas.anvisa.gov.br/#/bulario/" target="_blank" rel="noopener noreferrer">Anvisa — Bulário Eletrônico</a><a class="dc-source" href="https://pi.lilly.com/us/mounjaro-uspi.pdf" target="_blank" rel="noopener noreferrer">FDA — bula de tirzepatida, seções 7 e 8.3 (EUA)</a><a class="dc-source" href="https://www.gov.uk/government/publications/glp-1-medicines-for-weight-loss-and-diabetes-what-you-need-to-know/glp-1-medicines-for-weight-loss-and-diabetes-what-you-need-to-know" target="_blank" rel="noopener noreferrer">MHRA — segurança reprodutiva dos medicamentos GLP-1 (Reino Unido)</a><a class="dc-source" href="https://www.ema.europa.eu/pt/documents/product-information/mounjaro-epar-product-information_pt.pdf" target="_blank" rel="noopener noreferrer">EMA — informação de tirzepatida (União Europeia)</a><a class="dc-source" href="https://www.ema.europa.eu/pt/documents/product-information/wegovy-epar-product-information_pt.pdf" target="_blank" rel="noopener noreferrer">EMA — informação de semaglutida (União Europeia)</a><a class="dc-source" href="https://www.ema.europa.eu/pt/documents/product-information/saxenda-epar-product-information_pt.pdf" target="_blank" rel="noopener noreferrer">EMA — informação de liraglutida (União Europeia)</a><a class="dc-source" href="https://www.fsrh.org/Common/Uploaded%20files/documents/CEU-statement-GLP-1-agonists-and-contraception.pdf" target="_blank" rel="noopener noreferrer">FSRH — GLP-1 e contracepção (Reino Unido)</a></article><div class="dc-card"><h3>Estudos e evidências</h3><p>Resultados de ensaios clínicos não são metas individuais e não devem ser comparados diretamente entre estudos com populações e protocolos diferentes. Consulte as fontes originais e a situação regulatória do medicamento.</p><button class="dc-button dc-secondary" onclick="switchTab('informacoes')">Biblioteca científica</button><button class="dc-button dc-secondary" onclick="switchTab('papo')">Perguntas frequentes</button></div>
+      </section>
+
+      <section id="tab-imc" class="tab-panel space-y-4">
+        <div><h2 class="text-xl font-extrabold text-slate-900">IMC <span class="text-xs font-bold text-violet-700">Gratuito</span></h2><p class="text-xs text-slate-500 mt-1">Uma referência de saúde, não uma meta individual.</p></div>
+        <div id="bmiCard" class="dc-card">
+<h3>Calculadora de IMC</h3><p>Uma referência geral para adultos de 20 a 59 anos, não gestantes. Não é diagnóstico nem uma indicação de emagrecimento. O IMC não distingue massa muscular, gordura ou outras condições.</p>
+<form onsubmit="calculateBMI(event)">
+<label>Perfil<select id="bmiProfile" required><option value="">Selecione</option><option value="adult">Adulto de 20 a 59 anos, não gestante</option><option value="other">Outra faixa etária ou gestação</option></select></label>
+<div class="dc-row"><label>Peso (kg)<input id="bmiWeight" type="number" min="1" max="500" step="0.1" inputmode="decimal" required placeholder="Ex.: 70"></label><label>Altura (cm)<input id="bmiHeight" type="number" min="50" max="250" step="0.1" inputmode="decimal" required placeholder="Ex.: 175"></label></div>
+<button class="dc-button" type="submit">Calcular IMC</button>
+</form>
+<div id="bmiResult" role="status" aria-live="polite"></div>
+<p class="dc-note">A faixa de referência é informativa e não representa um peso ideal individual. Metas devem considerar bem-estar, composição corporal e avaliação profissional. Os valores desta calculadora não são armazenados.</p>
+<a class="dc-source" href="https://bvsms.saude.gov.br/bvs/publicacoes/orientacoes_coleta_analise_dados_antropometricos.pdf" target="_blank" rel="noopener noreferrer">Ministério da Saúde / SISVAN — avaliação antropométrica</a><a class="dc-source" href="https://linhasdecuidado.saude.gov.br/portal/obesidade-no-adulto/atencao-especializada/planejamento-terapeutico/" target="_blank" rel="noopener noreferrer">Ministério da Saúde — linha de cuidado da obesidade</a></div>
+      </section>
+      <!-- ==================== ABA 4: DIÁRIO COMPLETO (PRO) ==================== -->
+      <section id="tab-diario" class="tab-panel space-y-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <h2 class="text-lg font-extrabold text-slate-900">Diário de Acompanhamento</h2>
+            <span class="px-2 py-0.5 rounded-full bg-violet-100 text-violet-900 text-[9px] font-extrabold uppercase">PRO</span>
+          </div>
+          <p class="text-xs text-slate-500 mt-0.5">Registre seu dia e compare seus exames ao longo do tempo.</p>
+        </div>
+
+        <!-- Banner de acesso ao Dose Certa PRO -->
+        <div id="diarioProBanner" class="bg-gradient-to-br from-amber-50 to-orange-50 border-2 border-amber-300 rounded-3xl p-4 shadow-card">
+          <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-2xl bg-amber-500 text-white flex items-center justify-center shrink-0 text-lg">🔒</div>
+            <div class="flex-1">
+              <h3 class="text-sm font-extrabold text-slate-900">Recurso exclusivo Dose Certa PRO</h3>
+              <p class="text-xs text-slate-700 mt-1 leading-relaxed">
+                Acompanhe registros de tratamento, hábitos, evolução e metas pessoais. O Diário e a Minha Jornada estão disponíveis com acesso PRO. IMC e informações permanecem gratuitos.
+              </p>
+              <button type="button" onclick="openProModal(false)" class="mt-3 w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-white font-display font-bold text-xs shadow-sm active:scale-[0.98] transition">
+                Ver planos e entrar
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Conteúdo do Diário protegido por sessão local -->
+        <div id="diarioContentWrap" class="hidden space-y-4">
+<div id="tracking"></div>
+        <div class="dc-shortcuts"><button onclick="openPart('diario','diary-goals')">Minha Jornada<small>Metas e objetivos</small></button><button onclick="switchTab('lembretes')">Meus lembretes<small>Horários e frequência</small></button></div>
+<button class="dc-button dc-secondary" onclick="openReportModal()">Ver relatório de acompanhamento</button>
+<details id="fullLog"><summary>Registro completo do Diário</summary>
+        <!-- Formulário de Registro -->
+        <form id="diaryForm" onsubmit="saveDiaryEntry(event)" class="bg-white rounded-3xl p-4 shadow-card border border-slate-100 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-extrabold text-slate-900">Novo registro</h3>
+            <button type="button" onclick="openReportModal()" class="px-2.5 py-1 rounded-xl bg-amber-50 border border-amber-300 text-amber-800 text-[10px] font-extrabold hover:bg-amber-100 transition">
+              📄 Relatório de acompanhamento
+            </button>
+          </div>
+
+          <!-- Contador rápido de água diária -->
+          <div class="p-3 rounded-2xl bg-sky-50 border border-sky-200 flex items-center justify-between">
+            <div>
+              <p class="text-[11px] font-extrabold text-sky-900">Água hoje</p>
+              <p id="waterCounterDisplay" class="text-sm font-extrabold text-sky-700">0,0 L</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="adjustWater(-0.25)" class="w-8 h-8 rounded-xl bg-white border border-sky-200 text-sky-800 font-extrabold text-sm">−</button>
+              <button type="button" onclick="adjustWater(0.25)" class="px-2.5 h-8 rounded-xl bg-sky-600 text-white font-bold text-[11px]">+250 ml</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="text-[11px] font-bold text-slate-600 block mb-1">Data</label>
+              <input id="dDate" type="date" required class="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs outline-none focus:border-brand" />
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-slate-600 block mb-1">Medicamento</label>
+              <select id="dMed" class="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs outline-none focus:border-brand">
+                <option value="Tirzepatida">Tirzepatida</option>
+                <option value="Semaglutida">Semaglutida</option>
+                <option value="Liraglutida">Liraglutida</option>
+                <option value="Sem medicamento" selected>Sem medicamento</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Rodízio de local de aplicação -->
+          <div>
+            <label class="text-[11px] font-bold text-slate-600 block mb-1">Local de aplicação (rodízio):</label>
+            <select id="dSite" class="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs outline-none focus:border-brand">
+              <option value="Abdômen (esquerdo)">Abdômen (lado esquerdo)</option>
+              <option value="Abdômen (direito)">Abdômen (lado direito)</option>
+              <option value="Coxa (esquerda)">Coxa (esquerda)</option>
+              <option value="Coxa (direita)">Coxa (direita)</option>
+              <option value="Braço (esquerdo)">Braço (esquerdo)</option>
+              <option value="Braço (direito)">Braço (direito)</option>
+              <option value="Não apliquei hoje" selected>Não apliquei hoje</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="text-[11px] font-bold text-slate-600 block mb-1">Dose (mg)</label>
+              <input id="dDose" type="number" step="any" min="0" placeholder="Ex: 2.5" class="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs outline-none focus:border-brand" />
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-slate-600 block mb-1">Peso (kg)</label>
+              <input id="dWeight" type="number" min="0.01" step="0.01" required placeholder="Ex: 82.4" class="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs outline-none focus:border-brand" />
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-slate-600 block mb-1">Músculo (%)</label>
+              <input id="dMuscle" type="number" min="0" max="100" step="0.01" placeholder="Ex: 38.5" class="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs outline-none focus:border-brand" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="text-[11px] font-bold text-slate-600 block mb-1">Treino / Desenvolvimento</label>
+              <input id="dWorkout" type="text" placeholder="Ex: Musculação 45min" class="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs outline-none focus:border-brand" />
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-slate-600 block mb-1">Água (litros/dia)</label>
+              <input id="dWater" type="number" step="0.01" min="0" oninput="byId('waterCounterDisplay').textContent=(Number(this.value)||0).toFixed(2).replace('.',',')+' L'" placeholder="Ex: 2.5" class="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs outline-none focus:border-brand" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="text-[11px] font-bold text-slate-600 block mb-1">Cintura (cm)</label>
+              <input id="dWaist" min="0.1" type="number" step="0.1" placeholder="Ex: 90" class="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs outline-none focus:border-brand" />
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-slate-600 block mb-1">Quadril (cm)</label>
+              <input id="dHip" min="0.1" type="number" step="0.1" placeholder="Ex: 104" class="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs outline-none focus:border-brand" />
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-slate-600 block mb-1">Altura (cm)</label>
+              <input id="dHeight" min="0.1" type="number" step="0.1" placeholder="Ex: 170" class="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs outline-none focus:border-brand" />
+            </div>
+          </div>
+
+          <div>
+            <label class="text-[11px] font-bold text-slate-600 block mb-1">Dieta atual / Plano alimentar</label>
+            <textarea id="dDiet" rows="2" placeholder="Ex: Proteína em todas as refeições, frutas, pouca fritura..." class="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs outline-none focus:border-brand resize-none"></textarea>
+          </div>
+
+          <!-- Efeitos colaterais -->
+          <div>
+            <label class="text-[11px] font-bold text-slate-600 block mb-1.5">Efeitos colaterais sentidos:</label>
+            <div class="flex flex-wrap gap-1.5 text-[11px]">
+              <label class="px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center gap-1.5 cursor-pointer">
+                <input type="checkbox" name="symptom" value="Náusea" class="accent-brand" /> Náusea
+              </label>
+              <label class="px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center gap-1.5 cursor-pointer">
+                <input type="checkbox" name="symptom" value="Constipação" class="accent-brand" /> Constipação
+              </label>
+              <label class="px-2.5 py-1.5 rounded-xl bg-red-50 border border-red-200 text-risk-red font-semibold flex items-center gap-1.5 cursor-pointer">
+                <input type="checkbox" name="symptom" value="Vômitos que não param" class="accent-risk-red" /> Vômitos que não param
+              </label>
+              <label class="px-2.5 py-1.5 rounded-xl bg-red-50 border border-red-200 text-risk-red font-semibold flex items-center gap-1.5 cursor-pointer">
+                <input type="checkbox" name="symptom" value="Dor abdominal forte que vai para as costas" class="accent-risk-red" /> Dor abdominal forte (irradiando p/ costas)
+              </label>
+            </div>
+          </div>
+
+          <button type="submit" class="w-full py-3 rounded-2xl bg-brand text-white font-display font-bold text-sm active:scale-[0.98] transition">
+            Salvar no diário
+          </button>
+        </form>
+
+        </details>
+        <!-- Histórico -->
+        <div class="space-y-2.5">
+          <h3 class="text-xs font-extrabold text-slate-900 px-1">Histórico de registros</h3>
+          <div id="diaryList" class="space-y-2.5"></div>
+        </div>
+        </div>
+        <div id="journeyWrap" class="hidden border-t border-slate-100 pt-4 space-y-3">
+                <div id="diary-goals" class="space-y-4">
+        <h3 class="text-lg font-extrabold text-slate-900">Minha jornada · metas e objetivos</h3><p class="text-xs text-slate-500">Objetivos pessoais, no seu ritmo e sem comparações.</p>
+        <div class="rounded-3xl bg-gradient-to-br from-violet-800 to-purple-600 text-white p-5"><p class="text-lg font-extrabold">Seu progresso não precisa ser linear.</p><p class="text-xs text-purple-100 mt-2">Crie objetivos de bem-estar escolhidos por você, de preferência em conjunto com seu profissional.</p></div>
+        <div class="rounded-3xl bg-white p-4 shadow-card space-y-3"><label class="block text-xs font-semibold">Categoria<select id="goalType" class="mt-1 w-full rounded-xl border p-3 text-sm"><option>Emagrecimento</option><option>Ganho muscular</option><option>Saúde e bem-estar</option><option>Atividade física</option><option>Hidratação</option><option>Objetivo personalizado</option></select></label>
+        <label class="block text-xs font-semibold">Descrição<input id="goalTitle" maxlength="90" placeholder="Ex.: manter rotina de exercícios" class="mt-1 w-full rounded-xl border p-3 text-sm"></label>
+        <div class="grid grid-cols-2 gap-2"><label class="text-xs font-semibold">Valor inicial<input id="goalStart" type="number" step="0.1" class="mt-1 w-full rounded-xl border p-3 text-sm" placeholder="Opcional"></label><label class="text-xs font-semibold">Objetivo<input id="goalTarget" type="number" step="0.1" class="mt-1 w-full rounded-xl border p-3 text-sm" placeholder="Opcional"></label></div>
+        <label class="block text-xs font-semibold">Unidade<select id="goalUnit" class="mt-1 w-full rounded-xl border p-3 text-sm"><option>kg</option><option>cm</option><option>minutos</option><option>vezes por semana</option><option>dias</option><option>livre</option></select></label><label class="block text-xs font-semibold">Data desejada<input id="goalDate" type="date" class="mt-1 w-full rounded-xl border p-3 text-sm"></label>
+        <button onclick="addGoal()" class="w-full rounded-xl bg-violet-700 py-3 text-sm font-bold text-white">Adicionar objetivo</button></div><div class="rounded-3xl bg-white p-4 shadow-card"><h3 class="font-bold text-sm mb-3">Meus objetivos</h3><div id="goalList" class="space-y-3"></div></div>
+        </div>
+        </div>
+      </section>
+
+
+      <!-- ==================== ABA 6: INFORMAÇÕES E FONTES ==================== -->
+      <section id="tab-informacoes" class="tab-panel space-y-4"><div class="dc-card"><h3>Medidor: bulas e apresentações</h3><p>Referências consultadas em 21/12/2026. Compare o país e a apresentação da bula.</p><a class="dc-source" target="_blank" rel="noopener noreferrer" href="https://www.lilly.com/br/medicamentos/disponiveis">Fabricante — tirzepatida: bula brasileira e instruções</a><a class="dc-source" target="_blank" rel="noopener noreferrer" href="https://www.novonordisk.com.br/content/dam/nncorp/br/pt/pdfs/bulas/patient/Wegovy_Bula_Paciente.pdf">Fabricante — semaglutida, canetas de dose fixa: bula paciente</a><a class="dc-source" target="_blank" rel="noopener noreferrer" href="https://www.novonordisk.com.br/content/dam/nncorp/br/pt/pdfs/bulas/patient/Ozempic_1-5mL_0-25mg_0-5mg_Bula_Paciente.pdf">Fabricante — semaglutida, caneta seletora de 0,25/0,5 mg</a><a class="dc-source" target="_blank" rel="noopener noreferrer" href="https://www.novonordisk.com.br/content/dam/nncorp/br/pt/pdfs/bulas/patient/Ozempic_3mL_1mg_Paciente.pdf">Fabricante — semaglutida, caneta de 1 mg</a><a class="dc-source" target="_blank" rel="noopener noreferrer" href="https://www.novonordisk.com.br/content/dam/nncorp/br/pt/pdfs/bulas/patient/Saxenda_Bula_Paciente1.pdf">Fabricante — liraglutida</a><a class="dc-source" target="_blank" rel="noopener noreferrer" href="https://pi.lilly.com/us/mounjaro-uspi.pdf">FDA — tirzepatida, apresentações nos EUA</a><a class="dc-source" target="_blank" rel="noopener noreferrer" href="https://www.lilly.com/hcp/medical-information/answers/can-a-dose-of-mounjaro-tirzepatide-be-split-into-smaller-doses-404573">Fabricante — fracionamento não estudado</a><a class="dc-source" target="_blank" rel="noopener noreferrer" href="https://www.gov.br/anvisa/pt-br/assuntos/noticias-anvisa/2026/anvisa-determina-apreensao-de-canetas-emagrecedoras-sem-registro-sanitario">Anvisa — apreensão de produtos sem registro</a><a class="dc-source" target="_blank" rel="noopener noreferrer" href="https://www.gov.br/anvisa/pt-br/assuntos/noticias-anvisa/2026/retatrutida-ainda-nao-esta-aprovada-para-uso-em-nenhum-lugar-do-mundo">Anvisa — retatrutida investigacional</a><a class="dc-source" target="_blank" rel="noopener noreferrer" href="https://www.lilly.com/news/stories/what-to-know-about-retatrutide">Fabricante — retatrutida</a></div><div class="dc-card"><h3>Medidor: segurança das unidades</h3><a class="dc-source" target="_blank" rel="noopener noreferrer" href="https://www.fda.gov/drugs/human-drug-compounding/fda-alerts-health-care-providers-compounders-and-patients-dosing-errors-associated-compounded">FDA — erros de medição e concentração em semaglutida injetável manipulada</a><a class="dc-source" target="_blank" rel="noopener noreferrer" href="https://www.ema.europa.eu/pt/documents/product-information/wegovy-epar-product-information_pt.pdf">EMA — instruções específicas da apresentação de semaglutida</a><button class="dc-button dc-secondary" onclick="switchTab('medidor')">Abrir Medidor Interativo</button></div>
+        <div class="bg-gradient-to-br from-brand to-brand-dark text-white rounded-3xl p-5 shadow-card">
+          <span class="inline-block px-2.5 py-1 rounded-full bg-brand-accent/20 text-brand-accent text-[10px] font-bold uppercase tracking-wider mb-2">Biblioteca científica</span>
+          <h2 class="text-xl font-extrabold leading-snug">Informações, fontes e recomendações</h2>
+          <p class="text-xs text-purple-100 mt-2 leading-relaxed">Consulte documentos regulatórios, bulas oficiais, diretrizes e estudos. A biblioteca é educativa e não substitui avaliação ou prescrição profissional.</p>
+        </div>
+<div class="dc-card"><h3>Segurança e procedência</h3><a class="dc-source" target="_blank" rel="noopener noreferrer" href="https://www.gov.br/anvisa/pt-br/assuntos/noticias-anvisa/2026/anvisa-e-policia-federal-identificam-canetas-de-glp-1-com-mistura-de-principios-ativos-sem-principio-ativo-e-composicao-divergente">Anvisa / Polícia Federal — alerta de composição irregular, 16/12/2026</a></div><div class="dc-card"><h3>Gravidez, contracepção e IMC</h3><p>Referências oficiais e especializadas, consultadas em 21/12/2026.</p><a class="dc-source" href="https://consultas.anvisa.gov.br/#/bulario/" target="_blank" rel="noopener noreferrer">Anvisa — Bulário Eletrônico</a><a class="dc-source" href="https://pi.lilly.com/us/mounjaro-uspi.pdf" target="_blank" rel="noopener noreferrer">FDA — bula de tirzepatida, seções 7 e 8.3 (EUA)</a><a class="dc-source" href="https://www.gov.uk/government/publications/glp-1-medicines-for-weight-loss-and-diabetes-what-you-need-to-know/glp-1-medicines-for-weight-loss-and-diabetes-what-you-need-to-know" target="_blank" rel="noopener noreferrer">MHRA — segurança reprodutiva dos medicamentos GLP-1 (Reino Unido)</a><a class="dc-source" href="https://www.ema.europa.eu/pt/documents/product-information/mounjaro-epar-product-information_pt.pdf" target="_blank" rel="noopener noreferrer">EMA — informação de tirzepatida (União Europeia)</a><a class="dc-source" href="https://www.ema.europa.eu/pt/documents/product-information/wegovy-epar-product-information_pt.pdf" target="_blank" rel="noopener noreferrer">EMA — informação de semaglutida (União Europeia)</a><a class="dc-source" href="https://www.ema.europa.eu/pt/documents/product-information/saxenda-epar-product-information_pt.pdf" target="_blank" rel="noopener noreferrer">EMA — informação de liraglutida (União Europeia)</a><a class="dc-source" href="https://www.fsrh.org/Common/Uploaded%20files/documents/CEU-statement-GLP-1-agonists-and-contraception.pdf" target="_blank" rel="noopener noreferrer">FSRH — GLP-1 e contracepção (Reino Unido)</a><a class="dc-source" href="https://bvsms.saude.gov.br/bvs/publicacoes/orientacoes_coleta_analise_dados_antropometricos.pdf" target="_blank" rel="noopener noreferrer">Ministério da Saúde / SISVAN — avaliação antropométrica</a><a class="dc-source" href="https://linhasdecuidado.saude.gov.br/portal/obesidade-no-adulto/atencao-especializada/planejamento-terapeutico/" target="_blank" rel="noopener noreferrer">Ministério da Saúde — linha de cuidado da obesidade</a><button class="dc-button dc-secondary" onclick="openPart('guia','pregnancyCard')">Ler orientações</button></div>
+        <div class="rounded-2xl border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-950 leading-relaxed">
+          <strong>Importante:</strong> dose, concentração, volume e marca não são conceitos intercambiáveis. Nunca ajuste, converta ou repita uma dose com base apenas neste aplicativo. Confirme a apresentação exata na bula vigente e com médico ou farmacêutico.
+        </div>
+
+        <div class="space-y-2">
+          <h3 class="text-sm font-extrabold text-slate-900">1. Fontes oficiais do Brasil</h3>
+          <a class="block rounded-2xl border border-slate-200 bg-white p-3" href="https://www.gov.br/anvisa/pt-br/assuntos/medicamentos" target="_blank" rel="noopener"><strong class="text-sm text-brand-dark">ANVISA — Medicamentos</strong><p class="text-xs text-slate-500 mt-1">Registro, regularização, bulas, alertas e informações sanitárias.</p></a>
+          <a class="block rounded-2xl border border-slate-200 bg-white p-3" href="https://consultas.anvisa.gov.br/#/bulario/" target="_blank" rel="noopener"><strong class="text-sm text-brand-dark">Bulário Eletrônico da ANVISA</strong><p class="text-xs text-slate-500 mt-1">Consulte a bula para pacientes e a bula profissional por medicamento e fabricante.</p></a>
+          <a class="block rounded-2xl border border-slate-200 bg-white p-3" href="https://www.gov.br/anvisa/pt-br/assuntos/fiscalizacao-e-monitoramento/farmacovigilancia" target="_blank" rel="noopener"><strong class="text-sm text-brand-dark">ANVISA — Farmacovigilância</strong><p class="text-xs text-slate-500 mt-1">Monitoramento e comunicação de suspeitas de eventos adversos.</p></a>
+          <a class="block rounded-2xl border border-slate-200 bg-white p-3" href="https://abeso.org.br/" target="_blank" rel="noopener"><strong class="text-sm text-brand-dark">ABESO</strong><p class="text-xs text-slate-500 mt-1">Diretrizes e posicionamentos sobre obesidade e tratamento.</p></a>
+          <a class="block rounded-2xl border border-slate-200 bg-white p-3" href="https://www.endocrino.org.br/" target="_blank" rel="noopener"><strong class="text-sm text-brand-dark">SBEM</strong><p class="text-xs text-slate-500 mt-1">Informações e posicionamentos em endocrinologia e metabolismo.</p></a>
+          <a class="block rounded-2xl border border-slate-200 bg-white p-3" href="https://www.gov.br/saude/pt-br" target="_blank" rel="noopener"><strong class="text-sm text-brand-dark">Ministério da Saúde</strong><p class="text-xs text-slate-500 mt-1">Protocolos, políticas públicas e linhas de cuidado.</p></a>
+          <a class="block rounded-2xl border border-slate-200 bg-white p-3" href="https://site.cff.org.br/" target="_blank" rel="noopener"><strong class="text-sm text-brand-dark">Conselho Federal de Farmácia</strong><p class="text-xs text-slate-500 mt-1">Uso racional de medicamentos e atuação farmacêutica.</p></a>
+        </div>
+
+        <div class="space-y-2">
+          <h3 class="text-sm font-extrabold text-slate-900">2. Reguladores internacionais</h3>
+          <a class="block rounded-2xl border border-slate-200 bg-white p-3" href="https://www.accessdata.fda.gov/scripts/cder/daf/" target="_blank" rel="noopener"><strong class="text-sm text-brand-dark">FDA — Drugs@FDA</strong><p class="text-xs text-slate-500 mt-1">Rótulos oficiais, histórico de aprovação e documentos regulatórios dos EUA.</p></a>
+          <a class="block rounded-2xl border border-slate-200 bg-white p-3" href="https://www.ema.europa.eu/en/medicines" target="_blank" rel="noopener"><strong class="text-sm text-brand-dark">EMA — Medicines</strong><p class="text-xs text-slate-500 mt-1">EPAR, informações do produto, avaliação e atualizações da União Europeia.</p></a>
+          <a class="block rounded-2xl border border-slate-200 bg-white p-3" href="https://www.who.int/" target="_blank" rel="noopener"><strong class="text-sm text-brand-dark">OMS / WHO</strong><p class="text-xs text-slate-500 mt-1">Recomendações globais, obesidade e saúde pública.</p></a>
+          <a class="block rounded-2xl border border-slate-200 bg-white p-3" href="https://www.tga.gov.au/" target="_blank" rel="noopener"><strong class="text-sm text-brand-dark">TGA — Austrália</strong><p class="text-xs text-slate-500 mt-1">Registro e alertas de segurança australianos.</p></a>
+          <a class="block rounded-2xl border border-slate-200 bg-white p-3" href="https://www.canada.ca/en/health-canada.html" target="_blank" rel="noopener"><strong class="text-sm text-brand-dark">Health Canada</strong><p class="text-xs text-slate-500 mt-1">Monografias, autorizações e alertas canadenses.</p></a>
+          <a class="block rounded-2xl border border-slate-200 bg-white p-3" href="https://www.gov.uk/government/organisations/medicines-and-healthcare-products-regulatory-agency" target="_blank" rel="noopener"><strong class="text-sm text-brand-dark">MHRA — Reino Unido</strong><p class="text-xs text-slate-500 mt-1">Segurança, alertas e regulação de medicamentos.</p></a>
+        </div>
+
+        <div class="space-y-2">
+          <h3 class="text-sm font-extrabold text-slate-900">3. Bulas e medicamentos</h3>
+          <p class="text-xs text-slate-500">Acesse sempre a bula correspondente ao país, marca, apresentação e fabricante. A mesma molécula pode ter indicações e dispositivos diferentes.</p>
+          <a class="block rounded-2xl border border-slate-200 bg-white p-3" href="https://pi.lilly.com/us/mounjaro-uspi.pdf" target="_blank" rel="noopener"><strong class="text-sm text-brand-dark">Tirzepatida — bula de uma apresentação para diabetes (FDA)</strong><p class="text-xs text-slate-500 mt-1">Informações de prescrição dos EUA. Não substitui a bula brasileira.</p></a>
+          <a class="block rounded-2xl border border-slate-200 bg-white p-3" href="https://pi.lilly.com/us/zepbound-uspi.pdf" target="_blank" rel="noopener"><strong class="text-sm text-brand-dark">Tirzepatida — bula de uma apresentação para controle de peso (FDA)</strong><p class="text-xs text-slate-500 mt-1">Rótulo profissional norte-americano e indicação específica do produto.</p></a>
+          <a class="block rounded-2xl border border-slate-200 bg-white p-3" href="https://www.novo-pi.com/wegovy.pdf" target="_blank" rel="noopener"><strong class="text-sm text-brand-dark">Semaglutida — bula de uma apresentação para controle de peso (FDA)</strong><p class="text-xs text-slate-500 mt-1">Informações oficiais de prescrição dos EUA.</p></a>
+          <a class="block rounded-2xl border border-slate-200 bg-white p-3" href="https://www.novo-pi.com/ozempic.pdf" target="_blank" rel="noopener"><strong class="text-sm text-brand-dark">Semaglutida — bula de uma apresentação para diabetes (FDA)</strong><p class="text-xs text-slate-500 mt-1">Produto com indicação e apresentação próprias; não presumir equivalência com outras apresentações de semaglutida.</p></a>
+          <a class="block rounded-2xl border border-slate-200 bg-white p-3" href="https://www.novo-pi.com/saxenda.pdf" target="_blank" rel="noopener"><strong class="text-sm text-brand-dark">Liraglutida — bula de uma apresentação para controle de peso (FDA)</strong><p class="text-xs text-slate-500 mt-1">Informações oficiais de prescrição dos EUA.</p></a>
+          <a class="block rounded-2xl border border-slate-200 bg-white p-3" href="https://www.ema.europa.eu/en/medicines" target="_blank" rel="noopener"><strong class="text-sm text-brand-dark">EMA — fichas de semaglutida e liraglutida</strong><p class="text-xs text-slate-500 mt-1">Localize o medicamento para consultar EPAR e informações europeias.</p></a>
+          <a class="block rounded-2xl border border-slate-200 bg-white p-3" href="https://www.novonordisk.com.br/" target="_blank" rel="noopener"><strong class="text-sm text-brand-dark">Portal de bulas do fabricante (Brasil)</strong><p class="text-xs text-slate-500 mt-1">Informações institucionais e acesso a materiais oficiais do fabricante.</p></a>
+        </div>
+
+        <div class="space-y-2">
+          <h3 class="text-sm font-extrabold text-slate-900">4. Estudos e literatura científica</h3>
+          <a class="block rounded-2xl border border-slate-200 bg-white p-3" href="https://pubmed.ncbi.nlm.nih.gov/?term=STEP+1+semaglutide+obesity" target="_blank" rel="noopener"><strong class="text-sm text-brand-dark">STEP 1 — Semaglutida e obesidade</strong><p class="text-xs text-slate-500 mt-1">Ensaio clínico sobre eficácia e perda de peso em adultos com sobrepeso ou obesidade.</p></a>
+          <a class="block rounded-2xl border border-slate-200 bg-white p-3" href="https://pubmed.ncbi.nlm.nih.gov/?term=SURMOUNT-1+tirzepatide+obesity" target="_blank" rel="noopener"><strong class="text-sm text-brand-dark">SURMOUNT-1 — Tirzepatida</strong><p class="text-xs text-slate-500 mt-1">Ensaio clínico de tirzepatida em pessoas com obesidade ou sobrepeso.</p></a>
+          <a class="block rounded-2xl border border-slate-200 bg-white p-3" href="https://pubmed.ncbi.nlm.nih.gov/?term=SURPASS-2+tirzepatide+semaglutide" target="_blank" rel="noopener"><strong class="text-sm text-brand-dark">SURPASS-2 — Tirzepatida versus semaglutida</strong><p class="text-xs text-slate-500 mt-1">Comparação em pessoas com diabetes tipo 2; interpretar conforme a população estudada.</p></a>
+          <a class="block rounded-2xl border border-slate-200 bg-white p-3" href="https://pubmed.ncbi.nlm.nih.gov/?term=STEP+8+semaglutide+liraglutide" target="_blank" rel="noopener"><strong class="text-sm text-brand-dark">STEP 8 — Semaglutida versus liraglutida</strong><p class="text-xs text-slate-500 mt-1">Comparação de eficácia em adultos com sobrepeso ou obesidade.</p></a>
+          <a class="block rounded-2xl border border-slate-200 bg-white p-3" href="https://pubmed.ncbi.nlm.nih.gov/?term=SURMOUNT-4+tirzepatide+withdrawal" target="_blank" rel="noopener"><strong class="text-sm text-brand-dark">SURMOUNT-4 — Continuidade e retirada</strong><p class="text-xs text-slate-500 mt-1">Resultados após continuação ou retirada do tratamento.</p></a>
+          <a class="block rounded-2xl border border-slate-200 bg-white p-3" href="https://pubmed.ncbi.nlm.nih.gov/?term=SCALE+liraglutide+obesity" target="_blank" rel="noopener"><strong class="text-sm text-brand-dark">Programa SCALE — Liraglutida</strong><p class="text-xs text-slate-500 mt-1">Ensaios clínicos de liraglutida no tratamento do peso.</p></a>
+          <a class="block rounded-2xl border border-slate-200 bg-white p-3" href="https://pubmed.ncbi.nlm.nih.gov/" target="_blank" rel="noopener"><strong class="text-sm text-brand-dark">PubMed</strong><p class="text-xs text-slate-500 mt-1">Base de literatura biomédica e artigos revisados por pares.</p></a>
+          <a class="block rounded-2xl border border-slate-200 bg-white p-3" href="https://clinicaltrials.gov/" target="_blank" rel="noopener"><strong class="text-sm text-brand-dark">ClinicalTrials.gov</strong><p class="text-xs text-slate-500 mt-1">Ensaios registrados, recrutamento, protocolos e resultados publicados.</p></a>
+          <a class="block rounded-2xl border border-slate-200 bg-white p-3" href="https://www.cochranelibrary.com/" target="_blank" rel="noopener"><strong class="text-sm text-brand-dark">Cochrane Library</strong><p class="text-xs text-slate-500 mt-1">Revisões sistemáticas e sínteses de evidências.</p></a>
+          <a class="block rounded-2xl border border-slate-200 bg-white p-3" href="https://www.nejm.org/" target="_blank" rel="noopener"><strong class="text-sm text-brand-dark">New England Journal of Medicine</strong><p class="text-xs text-slate-500 mt-1">Publicações clínicas de alto impacto.</p></a>
+          <a class="block rounded-2xl border border-slate-200 bg-white p-3" href="https://jamanetwork.com/" target="_blank" rel="noopener"><strong class="text-sm text-brand-dark">JAMA Network</strong><p class="text-xs text-slate-500 mt-1">Estudos clínicos, revisões e recomendações.</p></a>
+          <a class="block rounded-2xl border border-slate-200 bg-white p-3" href="https://www.thelancet.com/" target="_blank" rel="noopener"><strong class="text-sm text-brand-dark">The Lancet</strong><p class="text-xs text-slate-500 mt-1">Pesquisa clínica e saúde global.</p></a>
+        </div>
+
+        <div class="space-y-2">
+          <h3 class="text-sm font-extrabold text-slate-900">5. Temas de segurança que merecem consulta</h3>
+          <div class="rounded-2xl border border-slate-200 bg-white p-3 text-xs text-slate-600 leading-relaxed"><strong class="text-slate-900">Eventos adversos:</strong> sintomas gastrointestinais, desidratação, pancreatite suspeita, doença da vesícula, hipoglicemia em associação com certos antidiabéticos, reações alérgicas e outros riscos descritos na bula. Sintomas intensos ou persistentes exigem avaliação médica.</div>
+          <div class="rounded-2xl border border-slate-200 bg-white p-3 text-xs text-slate-600 leading-relaxed"><strong class="text-slate-900">Interações e situações especiais:</strong> revisar outros medicamentos, gravidez ou planejamento gestacional, amamentação, procedimentos com anestesia/sedação, doenças associadas e histórico clínico com o profissional responsável.</div>
+          <div class="rounded-2xl border border-slate-200 bg-white p-3 text-xs text-slate-600 leading-relaxed"><strong class="text-slate-900">Erros de dose:</strong> atenção especial à diferença entre mg, mL, concentração e marcações de dispositivos. Não usar tabelas genéricas de conversão nem contar “unidades” sem confirmação da apresentação exata por profissional habilitado.</div>
+          <a class="block rounded-2xl border border-slate-200 bg-white p-3" href="https://www.fda.gov/drugs/human-drug-compounding" target="_blank" rel="noopener"><strong class="text-sm text-brand-dark">FDA — Drug Compounding</strong><p class="text-xs text-slate-500 mt-1">Informações regulatórias sobre medicamentos manipulados e riscos associados.</p></a>
+          <a class="block rounded-2xl border border-slate-200 bg-white p-3" href="https://www.gov.br/anvisa/pt-br/assuntos/medicamentos/medicamentos-manipulados" target="_blank" rel="noopener"><strong class="text-sm text-brand-dark">ANVISA — Medicamentos manipulados</strong><p class="text-xs text-slate-500 mt-1">Orientações regulatórias brasileiras; verificar regras e alertas vigentes.</p></a>
+        </div>
+
+        <div class="space-y-2">
+          <h3 class="text-sm font-extrabold text-slate-900">6. Medicamentos em investigação</h3>
+          <div class="rounded-2xl border border-red-200 bg-red-50 p-3 text-xs text-red-900 leading-relaxed"><strong>Retatrutida: experimental.</strong> Não apresentar como medicamento aprovado nem oferecer dose, conversão, instrução de compra ou esquema de uso. Exibir apenas informação sobre pesquisa clínica e situação regulatória atualizada.</div>
+          <a class="block rounded-2xl border border-slate-200 bg-white p-3" href="https://clinicaltrials.gov/search?term=retatrutide" target="_blank" rel="noopener"><strong class="text-sm text-brand-dark">Retatrutida — ensaios clínicos</strong><p class="text-xs text-slate-500 mt-1">Pesquisas registradas; resultados experimentais não equivalem a aprovação para uso.</p></a>
+          <a class="block rounded-2xl border border-slate-200 bg-white p-3" href="https://www.gov.br/anvisa/pt-br" target="_blank" rel="noopener"><strong class="text-sm text-brand-dark">ANVISA — situação regulatória</strong><p class="text-xs text-slate-500 mt-1">Consultar a situação atual no órgão regulador brasileiro.</p></a>
+        </div>
+
+        <div class="space-y-2">
+          <h3 class="text-sm font-extrabold text-slate-900">7. Padrão editorial recomendado para o Dose Certa</h3>
+          <div class="rounded-2xl border border-slate-200 bg-white p-3 text-xs text-slate-600 space-y-2 leading-relaxed">
+            <p><strong class="text-slate-900">Hierarquia das evidências:</strong> (1) bula e registro do país do usuário; (2) comunicados do regulador; (3) diretrizes de sociedades científicas; (4) revisões sistemáticas; (5) ensaios clínicos; (6) estudos observacionais e outras publicações.</p>
+            <p><strong class="text-slate-900">Ficha obrigatória por medicamento:</strong> princípio ativo, marca, fabricante, país, indicação aprovada, forma farmacêutica, concentração, dispositivo, versão e data da bula, fonte original e data da revisão.</p>
+            <p><strong class="text-slate-900">Separar sempre:</strong> dose aprovada em bula, uso off-label, pesquisa experimental e produto manipulado. Não misturar produtos, canetas ou concentrações diferentes.</p>
+            <p><strong class="text-slate-900">Atualização:</strong> revisar links, bulas, registros e alertas periodicamente; registrar responsável técnico, data de revisão e histórico de alterações.</p>
+            <p><strong class="text-slate-900">Limite do app:</strong> não diagnosticar, prescrever, recomendar aumento/redução de dose, substituir consulta ou converter doses para apresentações não verificadas.</p>
+          </div>
+        </div>
+        <p class="text-[10px] text-slate-400 leading-relaxed">Links externos levam a fontes de terceiros e podem mudar. A presença nesta biblioteca não significa endosso de produto ou tratamento. Conteúdo sujeito a revisão científica e regulatória antes de publicação.</p>
+      </section>
+
+      <!-- ==================== ABA 5: PAPO RETO ==================== -->
+      <section id="tab-papo" class="tab-panel space-y-4">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">Papo Reto</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Mito ou verdade? Escolha uma resposta e descubra o motivo, com referências.</p>
+        </div>
+        <div class="dc-card"><label>Escolha o tema<select id="mythFilter" onchange="renderMythCards()"><option value="Todos">Todos os temas</option><option>Medicamentos</option><option>Segurança</option><option>Saúde reprodutiva</option></select></label><p id="mythScore" role="status" aria-live="polite">Nenhuma pergunta respondida.</p><button class="dc-button dc-secondary" onclick="resetMyths()">Recomeçar perguntas</button></div><div id="mythCards" class="space-y-3"></div>
+      </section>
+
+
+      <section id="tab-lembretes" class="tab-panel space-y-4">
+        <h2 class="text-xl font-extrabold text-slate-900">Meus lembretes <span class="dc-pro-tag">PRO</span></h2>
+        <p class="text-xs text-slate-500">Cadastre horários definidos por você e pelo seu profissional de saúde.</p>
+        <div id="remindersProBanner" class="dc-lock-card"><span class="dc-pro-tag">PRO</span><h3>Organize seus horários</h3><p>Cadastre lembretes pessoais, defina frequência e receba avisos enquanto o aplicativo estiver aberto.</p><button class="dc-button" onclick="openProModal(false)">Ver planos e entrar</button></div>
+        <div id="remindersContent" class="hidden space-y-4">
+        <div class="rounded-2xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900"><b>Aviso:</b> o Dose Certa não calcula doses nem define horários. Os avisos dependem do aplicativo estar aberto. Notificações em segundo plano ainda não estão disponíveis.</div>
+        <div class="rounded-3xl bg-white p-4 shadow-card space-y-3">
+          <label class="block text-xs font-semibold">Descrição<input id="reminderTitle" maxlength="70" placeholder="Ex.: horário combinado com meu médico" class="mt-1 w-full rounded-xl border p-3 text-sm"></label>
+          <div class="grid grid-cols-2 gap-2"><label class="text-xs font-semibold">Data<input id="reminderDate" type="date" class="mt-1 w-full rounded-xl border p-3 text-sm"></label><label class="text-xs font-semibold">Horário<input id="reminderTime" type="time" class="mt-1 w-full rounded-xl border p-3 text-sm"></label></div>
+          <label class="block text-xs font-semibold">Frequência<select id="reminderRepeat" class="mt-1 w-full rounded-xl border p-3 text-sm"><option value="once">Uma vez</option><option value="daily">Diária</option><option value="weekly">Semanal</option></select></label>
+          <button onclick="requestReminderPermission()" class="text-xs font-bold text-emerald-700">Ativar notificações neste dispositivo</button>
+          <button onclick="addReminder()" class="w-full rounded-xl bg-emerald-700 py-3 text-sm font-bold text-white">Salvar lembrete</button><p id="reminderPermissionStatus" class="text-xs text-slate-500" role="status"></p><p class="text-xs text-slate-500">Avisos de horário funcionam somente enquanto o app estiver aberto e ativo. Não substituem um alarme confiável do celular.</p>
+        </div><div class="rounded-3xl bg-white p-4 shadow-card"><h3 class="font-bold text-sm mb-3">Cadastrados</h3><div id="reminderList" class="space-y-2"></div></div>
+              </div>
+      </section>
+      <section id="tab-profissionais" class="tab-panel space-y-4">
+<div style="background:linear-gradient(140deg,#281154,#6830a8);color:white;padding:20px;border-radius:24px"><h2 style="font-size:20px;font-weight:800">Rede de profissionais</h2><p style="font-size:13px;margin-top:6px">Encontre médicos e nutricionistas por localização e especialidade.</p></div>
+<div class="dc-card">
+<h3>Buscar profissional</h3>
+<label>Nome ou especialidade<input id="professionalSearch" placeholder="Ex.: endocrinologia" oninput="filterProfessionalInfo()"></label>
+<label>Categoria<select id="professionalCategory" onchange="filterProfessionalInfo()"><option value="">Todas</option><option value="Médico(a)">Médico(a)</option><option value="Nutricionista">Nutricionista</option></select></label>
+<div class="dc-row"><label>Estado<select id="professionalState" onchange="filterProfessionalInfo()"><option value="">Todos</option><option value="AC">AC — Acre</option><option value="AL">AL — Alagoas</option><option value="AP">AP — Amapá</option><option value="AM">AM — Amazonas</option><option value="BA">BA — Bahia</option><option value="CE">CE — Ceará</option><option value="DF">DF — Distrito Federal</option><option value="ES">ES — Espírito Santo</option><option value="GO">GO — Goiás</option><option value="MA">MA — Maranhão</option><option value="MT">MT — Mato Grosso</option><option value="MS">MS — Mato Grosso do Sul</option><option value="MG">MG — Minas Gerais</option><option value="PA">PA — Pará</option><option value="PB">PB — Paraíba</option><option value="PR">PR — Paraná</option><option value="PE">PE — Pernambuco</option><option value="PI">PI — Piauí</option><option value="RJ">RJ — Rio de Janeiro</option><option value="RN">RN — Rio Grande do Norte</option><option value="RS">RS — Rio Grande do Sul</option><option value="RO">RO — Rondônia</option><option value="RR">RR — Roraima</option><option value="SC">SC — Santa Catarina</option><option value="SP">SP — São Paulo</option><option value="SE">SE — Sergipe</option><option value="TO">TO — Tocantins</option></select></label><label>Cidade<input id="professionalCity" oninput="filterProfessionalInfo()" placeholder="Digite a cidade"></label></div>
+<div id="professionalDirectoryState" class="dc-note" role="status">Carregando diretório...</div>
+<div id="professionalDirectory"></div>
+<p>A Rede exibe anúncios pagos de médicos e nutricionistas com registro conferido.</p>
+</div>
+<div class="dc-card" id="networkPanel">
+<h3>Área profissional <span>R$ 10/mês</span></h3>
+<p id="proAccessStatus">Divulgue seu atendimento na Rede.</p>
+<button id="networkJoin" class="dc-button" onclick="openProModal(true)">Conhecer o plano profissional</button>
+<button id="networkLogin" class="dc-button dc-secondary" onclick="openAccountModal('login',true)">Entrar na área profissional</button>
+<div id="networkPrivate" hidden>
+<div id="professionalDrafts"></div>
+<button id="networkPay" class="dc-button" onclick="billingAction('network')">Assinar por R$ 10/mês</button>
+<p id="networkMessage" role="status"></p>
+<details id="networkEditor"><summary style="font-weight:700;cursor:pointer;padding:10px 0">Dados de divulgação</summary>
+<form id="professionalForm" onsubmit="submitProfessionalInterest(event)">
+<label>Nome completo<input id="proName" maxlength="100" required></label>
+<label>Categoria<select id="proCategory" required onchange="updateCouncilHint()"><option value="Médico(a)">Médico(a)</option><option value="Nutricionista">Nutricionista</option></select></label>
+<label>Especialidade / área de atuação<input id="proSpecialty" maxlength="100" required placeholder="Ex.: nutrição clínica"></label>
+<div class="dc-row"><label>Conselho e região<input id="proCouncil" maxlength="24" required placeholder="CRM-SP / CRN-3"></label><label>Número de registro<input id="proRegistration" maxlength="32" required></label></div>
+<div class="dc-row"><label>Estado<select id="proState" required><option value="">Selecione</option><option value="AC">AC — Acre</option><option value="AL">AL — Alagoas</option><option value="AP">AP — Amapá</option><option value="AM">AM — Amazonas</option><option value="BA">BA — Bahia</option><option value="CE">CE — Ceará</option><option value="DF">DF — Distrito Federal</option><option value="ES">ES — Espírito Santo</option><option value="GO">GO — Goiás</option><option value="MA">MA — Maranhão</option><option value="MT">MT — Mato Grosso</option><option value="MS">MS — Mato Grosso do Sul</option><option value="MG">MG — Minas Gerais</option><option value="PA">PA — Pará</option><option value="PB">PB — Paraíba</option><option value="PR">PR — Paraná</option><option value="PE">PE — Pernambuco</option><option value="PI">PI — Piauí</option><option value="RJ">RJ — Rio de Janeiro</option><option value="RN">RN — Rio Grande do Norte</option><option value="RS">RS — Rio Grande do Sul</option><option value="RO">RO — Rondônia</option><option value="RR">RR — Roraima</option><option value="SC">SC — Santa Catarina</option><option value="SP">SP — São Paulo</option><option value="SE">SE — Sergipe</option><option value="TO">TO — Tocantins</option></select></label><label>Cidade<input id="proCity" maxlength="90" required></label></div>
+<label>Endereço profissional (opcional)<input id="proAddress" maxlength="180" placeholder="Rua, número, bairro"></label>
+<label>Modalidade<select id="proModality"><option>Presencial</option><option>Teleatendimento</option><option>Presencial e teleatendimento</option></select></label>
+<div class="dc-row"><label>Telefone profissional<input id="proPhone" type="tel" maxlength="25" placeholder="(11) 99999-9999" required></label><label>WhatsApp (opcional)<input id="proWhatsapp" type="tel" maxlength="25"></label></div>
+<label>E-mail profissional<input id="proEmail" type="email" maxlength="120" required></label>
+<label>Instagram (opcional)<input id="proInstagram" type="url" maxlength="200" placeholder="https://instagram.com/..."></label>
+<label>Site (opcional)<input id="proWebsite" type="url" maxlength="200" placeholder="https://..."></label>
+<label>Outra rede social (opcional)<input id="proSocial" type="url" maxlength="200" placeholder="https://..."></label>
+<label><input id="proConsent" type="checkbox" required> Autorizo a publicação destes dados na Rede após a verificação do registro e a confirmação do pagamento.</label>
+<button class="dc-button" type="submit">Salvar dados de divulgação</button><div id="professionalSubmitStatus" role="status" aria-live="polite"></div>
+</form></details><button class="dc-link" id="withdraw" onclick="withdrawListing()">Retirar perfil da Rede</button></div>
+</div></section>
+
+    </main>
+
+    <!-- NAVEGAÇÃO INFERIOR FIXA -->
+<nav class="dc-nav" aria-label="Navegação principal"><button type="button" onclick="switchTab('home')" data-tab="home" class="nav-btn text-brand" aria-current="page"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Início</span></button><button type="button" onclick="switchTab('medidor')" data-tab="medidor" class="nav-btn"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-6 10a1.3 1.3 0 0 0 1.2 2h13.6a1.3 1.3 0 0 0 1.2-2L14 9V3M8 14h8M7 17h3M14 18h3"/></svg><span>Medidor</span></button><button type="button" onclick="switchTab('feed')" data-tab="feed" class="nav-btn"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 11a9 9 0 0 1-12 9l-6 1 1-6a9 9 0 1 1 17-4ZM8 10h8m-8 4h5"/></svg><span>Feed</span></button><button type="button" onclick="switchTab('diario')" data-tab="diario" class="nav-btn"><span class="dc-diary-icon"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M6 3h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M8 2v4M16 2v4M4 9h16m-12 6 3 3 5-5"/></svg></span><span>Diário</span></button><button type="button" onclick="switchTab('medicamentos')" aria-label="Medicamentos" data-tab="medicamentos" class="nav-btn"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m8.5 14.5 7-7"/><path d="M6 18.5a5 5 0 0 1-.5-7.5l5.5-5.5a5 5 0 0 1 7.5 7L13 19a5 5 0 0 1-7-.5Z"/></svg><span>Medicamentos</span></button><button type="button" onclick="switchTab('profissionais')" data-tab="profissionais" class="nav-btn"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v1"/></svg><span>Rede</span></button><button type="button" onclick="openMenu()" data-tab="menu" class="nav-btn" id="moreMenuBtn" aria-controls="moreMenu" aria-expanded="false"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Mais</span></button></nav>
+  </div>
+
+
+<div id="moreMenu" class="dc-menu-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="menuTitle" onclick="if(event.target===this)closeMenu()">
+<div class="dc-menu-sheet"><div class="dc-menu-top"><h2 id="menuTitle">Menu <small style="font-size:11px;color:#6830a8">· Versão 22</small></h2><button id="menuCloseBtn" type="button" onclick="closeMenu()" aria-label="Fechar menu">×</button></div>
+<div class="dc-menu-profile"><strong id="menuProfileName">Visitante</strong><p id="menuProfileStatus">Plano gratuito</p><button id="menuLoginBtn" type="button" class="dc-button" onclick="closeMenu();openAccountModal('login')">Entrar ou criar perfil PRO</button><button type="button" id="menuAccount" class="dc-button hidden" onclick="closeMenu();handleHomeAccount()">Meu perfil</button><button id="menuLogoutBtn" type="button" class="dc-button dc-secondary hidden" onclick="closeMenu();logoutDemo()">Sair da conta</button></div>
+<div class="dc-menu-group"><h3>Explore</h3><button class="dc-menu-row" type="button" onclick="closeMenu();switchTab('home')"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Início</span><span class="dc-arrow" aria-hidden="true">›</span></button><button class="dc-menu-row" type="button" onclick="closeMenu();switchTab('medidor')"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-6 10a1.3 1.3 0 0 0 1.2 2h13.6a1.3 1.3 0 0 0 1.2-2L14 9V3M8 14h8M7 17h3M14 18h3"/></svg><span>Medidor interativo</span><span class="dc-arrow" aria-hidden="true">›</span></button><button class="dc-menu-row" type="button" onclick="closeMenu();switchTab('medicamentos')"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m8.5 14.5 7-7"/><path d="M6 18.5a5 5 0 0 1-0.5-7.5l5.5-5.5a5 5 0 0 1 7.5 7L13 19a5 5 0 0 1-7-.5Z"/></svg><span>Medicamentos</span><span class="dc-arrow" aria-hidden="true">›</span></button><button class="dc-menu-row" type="button" onclick="closeMenu();switchTab('guia')"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 7v14M3 5c4-1 7 0 9 2 2-2 5-3 9-2v14c-4-1-7 0-9 2-2-2-5-3-9-2z"/></svg><span>Guia</span><span class="dc-arrow" aria-hidden="true">›</span></button><button class="dc-menu-row" type="button" onclick="closeMenu();switchTab('profissionais')"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v1"/></svg><span>Rede profissional</span><span class="dc-arrow" aria-hidden="true">›</span></button><button class="dc-menu-row" type="button" onclick="closeMenu();switchTab('imc')"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h2m4 0h2m-8 4h2m4 0h2"/></svg><span>Calculadora de IMC</span><span class="dc-arrow" aria-hidden="true">›</span></button><button class="dc-menu-row" type="button" onclick="closeMenu();switchTab('papo')"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M20 11a7 7 0 0 1-7 7H8l-5 3 1-6a7 7 0 0 1-1-4 8 8 0 0 1 8-8h1a8 8 0 0 1 8 8z"/><path d="M8 11h.01M12 11h.01M16 11h.01"/></svg><span>Papo Reto</span><span class="dc-arrow" aria-hidden="true">›</span></button><button class="dc-menu-row" type="button" onclick="closeMenu();switchTab('informacoes')"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M6 3h10l4 4v14H6zM16 3v5h4M9 12h7m-7 4h7"/></svg><span>Fontes e referências</span><span class="dc-arrow" aria-hidden="true">›</span></button><button class="dc-menu-row" type="button" onclick="closeMenu();openPart('guia','pregnancyCard')"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 7v14M3 5c4-1 7 0 9 2 2-2 5-3 9-2v14c-4-1-7 0-9 2-2-2-5-3-9-2z"/></svg><span>Gravidez e contracepção</span><span class="dc-arrow" aria-hidden="true">›</span></button></div><div class="dc-menu-group"><h3>Meu acompanhamento</h3><button class="dc-menu-row" type="button" onclick="closeMenu();switchTab('diario')"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M6 3h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M8 2v4M16 2v4M4 9h16m-12 6 3 3 5-5"/></svg><span>Diário</span><span class="dc-pro-tag">PRO</span><span class="dc-arrow" aria-hidden="true">›</span></button><button class="dc-menu-row" type="button" onclick="closeMenu();openPart('diario','diary-goals')"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg><span>Minha Jornada</span><span class="dc-pro-tag">PRO</span><span class="dc-arrow" aria-hidden="true">›</span></button><button class="dc-menu-row" type="button" onclick="closeMenu();switchTab('lembretes')"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 5 2 7 2 7H4s2-2 2-7zm4 11a2 2 0 0 0 4 0"/></svg><span>Meus lembretes</span><span class="dc-pro-tag">PRO</span><span class="dc-arrow" aria-hidden="true">›</span></button><button class="dc-menu-row" type="button" onclick="closeMenu();openProModal(false)"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m3 8 5 4 4-7 4 7 5-4-2 12H5z"/></svg><span>Conhecer o PRO</span><span class="dc-arrow" aria-hidden="true">›</span></button></div><div class="dc-menu-group"><h3>Ajuda e aplicativo</h3><button class="dc-menu-row" type="button" onclick="closeMenu();openPart('home','safetyCard')"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 4h.01"/></svg><span>Orientações de segurança</span><span class="dc-arrow" aria-hidden="true">›</span></button><button class="dc-menu-row" type="button" onclick="closeMenu();openEmergencyModal()"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 4h.01"/></svg><span>SOS — sinais de alerta</span><span class="dc-arrow" aria-hidden="true">›</span></button><button class="dc-menu-row" type="button" onclick="closeMenu();installFromMenu()"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M12 7v7m-3-3 3 3 3-3M11 18h2"/></svg><span>Instalar Dose Certa</span><span class="dc-arrow" aria-hidden="true">›</span></button></div></div></div>
+  <script src="./account.js?v=22"></script>
+  <script>
+    /* ================= ESTADO GLOBAL ================= */
+    document.addEventListener('DOMContentLoaded', () => { const splash = document.getElementById('landingScreen'); if (splash) splash.remove(); });
+    
+    let isProActive = false;
+    let authMode = 'register';
+    let waterToday = 0;
+
+    /* ================= TELA INICIAL & AUTH ================= */
+    
+    const LEGACY_PRO_KEY = 'dose_segura_pro_v1';
+    const DEMO_SESSION_KEY = 'doseCerta.demoSession.v2';
+    const DEMO_EMAIL='demo@dosecerta.app';
+    let STORAGE_KEY = 'dose_segura_diary_v1';
+
+    const MYTH_CARDS = [
+  {
+    "category": "Medicamentos",
+    "title": "Os cliques de uma caneta valem para todas as apresentações.",
+    "answer": false,
+    "truth": "Dispositivos e concentrações variam. Não conte cliques nem converta doses por conta própria. Consulte as instruções da apresentação específica.",
+    "source": "https://consultas.anvisa.gov.br/#/bulario/",
+    "sourceName": "Bulário da Anvisa"
+  },
+  {
+    "category": "Medicamentos",
+    "title": "Se continuo sentindo fome, devo aumentar a dose sem orientação.",
+    "answer": false,
+    "truth": "A sensação de fome, isoladamente, não indica que a dose deve mudar. Ajustes precisam de avaliação e da prescrição do médico.",
+    "source": "https://consultas.anvisa.gov.br/#/bulario/",
+    "sourceName": "Bulário da Anvisa"
+  },
+  {
+    "category": "Medicamentos",
+    "title": "Se esqueci uma dose, posso dobrar a próxima para compensar.",
+    "answer": false,
+    "truth": "As orientações para esquecimento variam por medicamento e apresentação. Não dobre por conta própria; confira a bula e consulte seu farmacêutico ou médico.",
+    "source": "https://consultas.anvisa.gov.br/#/bulario/",
+    "sourceName": "Bulário da Anvisa"
+  },
+  {
+    "category": "Segurança",
+    "title": "Uma embalagem convincente garante que o medicamento seja autêntico.",
+    "answer": false,
+    "truth": "Produtos irregulares podem conter substâncias diferentes das declaradas. Verifique o registro e a procedência; a aparência não comprova autenticidade.",
+    "source": "https://www.gov.br/anvisa/pt-br/assuntos/noticias-anvisa/2026/anvisa-e-policia-federal-identificam-canetas-de-glp-1-com-mistura-de-principios-ativos-sem-principio-ativo-e-composicao-divergente",
+    "sourceName": "Alerta Anvisa e Polícia Federal"
+  },
+  {
+    "category": "Segurança",
+    "title": "Dor abdominal forte e persistente durante o tratamento merece atenção imediata.",
+    "answer": true,
+    "truth": "Dor intensa ou persistente, inclusive com irradiação para as costas, pode sinalizar uma complicação. Procure atendimento urgente; o app não determina a causa.",
+    "source": "https://pi.lilly.com/us/mounjaro-uspi.pdf",
+    "sourceName": "Informações de segurança — tirzepatida"
+  },
+  {
+    "category": "Saúde reprodutiva",
+    "title": "Todos os medicamentos dessa classe interagem com a pílula do mesmo jeito.",
+    "answer": false,
+    "truth": "A orientação sobre contraceptivo oral depende do medicamento. A tirzepatida tem uma precaução adicional específica em informações de alguns países; consulte a aba Gravidez e a bula de sua apresentação.",
+    "source": "https://www.gov.uk/government/publications/glp-1-medicines-for-weight-loss-and-diabetes-what-you-need-to-know/glp-1-medicines-for-weight-loss-and-diabetes-what-you-need-to-know",
+    "sourceName": "MHRA — saúde reprodutiva"
+  },
+  {
+    "category": "Saúde reprodutiva",
+    "title": "Planejar uma gestação durante o tratamento requer uma conversa com o médico.",
+    "answer": true,
+    "truth": "O tratamento e o intervalo de interrupção antes de engravidar dependem do medicamento e da situação clínica. O prescritor deve planejar esse cuidado.",
+    "source": "https://www.gov.uk/government/publications/glp-1-medicines-for-weight-loss-and-diabetes-what-you-need-to-know/glp-1-medicines-for-weight-loss-and-diabetes-what-you-need-to-know",
+    "sourceName": "MHRA — gravidez e planejamento"
+  },
+  {
+    "category": "Segurança",
+    "title": "Um produto vendido como 'para pesquisa' é automaticamente adequado para uso em pessoas.",
+    "answer": false,
+    "truth": "O rótulo de pesquisa não representa autorização sanitária nem comprovação de segurança e eficácia para tratamento. Não use produtos de procedência irregular.",
+    "source": "https://www.gov.br/anvisa/pt-br/assuntos/noticias-anvisa/2026/anvisa-e-policia-federal-identificam-canetas-de-glp-1-com-mistura-de-principios-ativos-sem-principio-ativo-e-composicao-divergente",
+    "sourceName": "Anvisa — produtos irregulares"
+  },
+  {
+    "category": "Medicamentos",
+    "title": "A apresentação e a bula do medicamento importam antes de tirar dúvidas sobre o uso.",
+    "answer": true,
+    "truth": "Confira nome, princípio ativo, apresentação e instruções específicas. Confirme as dúvidas com o médico ou farmacêutico.",
+    "source": "https://consultas.anvisa.gov.br/#/bulario/",
+    "sourceName": "Bulário da Anvisa"
+  }
+];
+    const mythAnswers = {};
+    /* ================= NAVEGAÇÃO, SEMÁFORO, CHECKLIST & EMERGÊNCIA ================= */
+    let activeTab='home';
+    let menuReturnFocus=null;
+    function switchTab(tabId) {
+      const target=document.getElementById('tab-'+tabId);if(!target)return;
+      closeMenu(false);activeTab=tabId;social17.enter(tabId);
+      document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));target.classList.add('active');
+      const direct=['home','medidor','feed','diario','medicamentos','profissionais'].includes(tabId)?tabId:'menu';
+      document.querySelectorAll('.nav-btn').forEach(btn=>{
+        const on=btn.dataset.tab===direct;btn.classList.toggle('text-brand',on);btn.classList.toggle('text-slate-400',!on);
+        if(on)btn.setAttribute('aria-current','page');else btn.removeAttribute('aria-current');
+      });
+      if(tabId==='diario'&&isProActive)drawTracking();
+      window.scrollTo({top:0,behavior:'smooth'});
+    }
+    function openMenu(){
+      menuReturnFocus=document.activeElement;const menu=byId('moreMenu');menu.classList.remove('hidden');byId('moreMenuBtn').setAttribute('aria-expanded','true');
+      document.body.style.overflow='hidden';byId('menuCloseBtn').focus();
+    }
+    function closeMenu(restore=true){
+      const menu=document.getElementById('moreMenu');if(!menu||menu.classList.contains('hidden'))return;
+      menu.classList.add('hidden');document.getElementById('moreMenuBtn').setAttribute('aria-expanded','false');document.body.style.overflow='';
+      if(restore)menuReturnFocus?.focus();
+    }
+    document.addEventListener('keydown',e=>{
+      const menu=document.getElementById('moreMenu');if(!menu||menu.classList.contains('hidden'))return;
+      if(e.key==='Escape'){e.preventDefault();closeMenu();}
+      if(e.key==='Tab'){const a=Array.from(menu.querySelectorAll('button:not(.hidden)'));if(!a.length)return;if(e.shiftKey&&document.activeElement===a[0]){e.preventDefault();a[a.length-1].focus();}else if(!e.shiftKey&&document.activeElement===a[a.length-1]){e.preventDefault();a[0].focus();}}
+    });
+    function installFromMenu(){if(deferredInstallPrompt){installAppBtn.click();}else showInstallHelp();}
+    function selectOrigin(level) {
+      const msg = document.getElementById('originMessage');
+      ['green', 'amber', 'red'].forEach(l => {
+        const el = document.getElementById('orig-' + l);
+        if (el) el.className = 'origin-btn p-2.5 rounded-2xl border border-slate-200 bg-slate-50 text-center transition';
+      });
+      const active = document.getElementById('orig-' + level);
+      if (level === 'green') {
+        active.className = 'origin-btn p-2.5 rounded-2xl border-2 border-risk-green bg-green-50 text-center transition';
+        msg.className = 'text-xs rounded-2xl p-3 bg-green-50 border border-green-200 text-green-900 leading-relaxed';
+        msg.innerHTML = '<strong>Procedência rastreável não garante adequação ao paciente:</strong> Confirme o registro, a embalagem, a farmácia e a bula da apresentação. Mesmo um produto regular exige prescrição e acompanhamento.';
+      } else if (level === 'amber') {
+        active.className = 'origin-btn p-2.5 rounded-2xl border-2 border-risk-amber bg-amber-50 text-center transition';
+        msg.className = 'text-xs rounded-2xl p-3 bg-amber-50 border border-amber-200 text-amber-900 leading-relaxed';
+        msg.innerHTML = '<strong>Status Amarelo (Atenção redobrada):</strong> Confirme a concentração no rótulo (mg/mL) diretamente com o farmacêutico responsável e valide a validade após aberto.';
+      } else {
+        active.className = 'origin-btn p-2.5 rounded-2xl border-2 border-risk-red bg-red-50 text-center transition';
+        msg.className = 'text-xs rounded-2xl p-3 bg-red-50 border border-red-200 text-red-900 leading-relaxed';
+        msg.innerHTML = '<strong>Status Vermelho (Risco Alto):</strong> Produto sem registro ou não aprovado não tem garantia de concentração nem segurança. Não há tabela confiável para dosar.';
+      }
+    }
+
+    const SAFETY_TOPICS={"missed": {"title": "Esqueci uma dose", "text": "A orientação depende do medicamento e da apresentação. Não dobre nem repita uma dose por conta própria. Confira a bula do produto ou peça ajuda ao seu médico ou farmacêutico.", "source": "https://consultas.anvisa.gov.br/#/bulario/", "label": "Consultar a bula no Bulário da Anvisa", "action": "medicamentos"}, "symptoms": {"title": "Efeitos adversos", "text": "Se tiver dor abdominal intensa ou persistente, vômitos persistentes ou sinais importantes de desidratação, busque atendimento urgente. Para dúvidas ou sintomas não urgentes, converse com o profissional responsável.", "source": "https://www.gov.uk/government/publications/glp-1-medicines-for-weight-loss-and-diabetes-what-you-need-to-know/glp-1-medicines-for-weight-loss-and-diabetes-what-you-need-to-know", "label": "MHRA — informações de segurança", "action": "sos"}, "pregnancy": {"title": "Gravidez e contracepção", "text": "O cuidado depende do princípio ativo. Consulte o conteúdo sobre planejamento gestacional e anticoncepcionais, e converse com seu médico.", "source": "https://www.gov.uk/government/publications/glp-1-medicines-for-weight-loss-and-diabetes-what-you-need-to-know/glp-1-medicines-for-weight-loss-and-diabetes-what-you-need-to-know", "label": "MHRA — gravidez e contracepção", "action": "pregnancy"}, "origin": {"title": "Procedência", "text": "Consulte o registro sanitário, a apresentação e a bula. Não utilize medicamentos sem identificação ou de origem irregular. A embalagem não garante a composição.", "source": "https://www.gov.br/anvisa/pt-br/assuntos/noticias-anvisa/2026/anvisa-e-policia-federal-identificam-canetas-de-glp-1-com-mistura-de-principios-ativos-sem-principio-ativo-e-composicao-divergente", "label": "Alerta da Anvisa e Polícia Federal", "action": "medicamentos"}};
+    function showSafetyTopic(key,button){
+      const topic=SAFETY_TOPICS[key];if(!topic)return;
+      document.querySelectorAll('#safetyTopics button').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+      const el=byId('safetyAnswer');el.replaceChildren();
+      const heading=document.createElement('strong');heading.textContent=topic.title;el.append(heading);
+      const p=document.createElement('p');p.textContent=topic.text;el.append(p);
+      const link=document.createElement('a');link.className='dc-source';link.href=topic.source;link.target='_blank';link.rel='noopener noreferrer';link.textContent=topic.label;el.append(link);
+      const action=document.createElement('button');action.className='dc-button dc-secondary';
+      action.textContent=topic.action==='sos'?'Ver sinais de alerta':topic.action==='pregnancy'?'Ver cuidados reprodutivos':'Abrir guia de medicamentos';
+      action.onclick=()=>topic.action==='sos'?openEmergencyModal():topic.action==='pregnancy'?openPart('guia','pregnancyCard'):switchTab('medicamentos');el.append(action);
+    }
+
+    function openEmergencyModal(text) {
+      if (text) document.getElementById('emergencyText').textContent = text;
+      const m = document.getElementById('emergencyModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeEmergencyModal() {
+      const m = document.getElementById('emergencyModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function syncProUI(){
+      const show=(id,on)=>{const el=byId(id);if(el){el.classList.toggle('hidden',!on);if(['diarioContentWrap','journeyWrap','remindersContent'].includes(id))el.inert=!on;}};
+      show('proHeaderBadge',isProActive);show('diarioProBanner',!isProActive);show('diarioContentWrap',isProActive);
+      show('journeyWrap',isProActive);show('remindersProBanner',!isProActive);show('remindersContent',isProActive);
+      paintAccount();social17.sync();
+      if(!isProActive){clearTracking();closeEmergencyModal();byId('emergencyText').textContent='';byId('reminderDate').value=day15();byId('reminderRepeat').value='once';for(const id of ['goalStart','goalTarget','goalDate','goalUnit','goalType']){const el=byId(id);if(el.tagName==='SELECT')el.selectedIndex=0;else el.value=''}}
+      if(isProActive){if(!byId('dDate').value)byId('dDate').value=day15();if(!byId('reminderDate').value)byId('reminderDate').value=day15();renderDiary();renderGoals();renderReminders();}
+      else{for(const id of ['diaryList','tracking','goalList','reminderList'])byId(id).replaceChildren();byId('reminderPermissionStatus').textContent='';for(const id of ['reminderTitle','reminderTime','goalTitle','goalStart','goalTarget','goalDate'])byId(id).value='';byId('diaryForm').reset();waterToday=0;byId('waterCounterDisplay').textContent='0,00 L';}
+      updateHomePanel();
+    }
+
+    /* ================= CONTADOR DE ÁGUA ================= */
+    function adjustWater(delta) {if(!requirePro())return;
+      waterToday = Math.max(0, Math.round((Number(byId('dWater').value||0) + delta) * 100) / 100);
+      document.getElementById('waterCounterDisplay').textContent = waterToday.toFixed(2).replace('.', ',') + ' L';
+      document.getElementById('dWater').value = waterToday.toFixed(2);
+    }
+
+    /* ================= DIÁRIO COM LOCALSTORAGE ================= */
+    const DEFAULT_ENTRIES = [];
+
+    function getDiaryEntries() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_ENTRIES));
+          return [];
+        }
+        return JSON.parse(raw);
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveDiaryEntry(e) {if(!requirePro()){e.preventDefault();return;}
+      e.preventDefault();
+      if(byId('dDate').value>day15()){alert('Escolha hoje ou uma data anterior.');return}
+      if(byId('dMed').value==='Sem medicamento'&&(byId('dDose').value||byId('dSite').value!=='Não apliquei hoje')){alert('Confira o medicamento, a dose e o local informados.');return}
+      const symptoms = Array.from(document.querySelectorAll('input[name="symptom"]:checked')).map(c => c.value);
+
+      const entry = {
+        id: 'id-' + Date.now(),
+        date: document.getElementById('dDate').value,
+        med: document.getElementById('dMed').value,
+        site: document.getElementById('dSite').value,
+        dose: document.getElementById('dDose').value,
+        weight: parseFloat(document.getElementById('dWeight').value) || 0,
+        muscle: parseFloat(document.getElementById('dMuscle').value) || 0,
+        workout: document.getElementById('dWorkout').value.trim(),
+        water: document.getElementById('dWater').value,
+        waist: document.getElementById('dWaist').value,
+        hip: document.getElementById('dHip').value,
+        height: document.getElementById('dHeight').value,
+        diet: document.getElementById('dDiet').value.trim(),
+        symptoms
+      };
+
+      const entries = getDiaryEntries();
+      entries.push(entry);
+      entries.sort((a, b) => a.date.localeCompare(b.date));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+
+      // Checar sintomas graves
+      const hasSevere = symptoms.includes('Vômitos que não param') || symptoms.includes('Dor abdominal forte que vai para as costas');
+      if (hasSevere) {
+        openEmergencyModal('Você registrou um sinal de alerta grave (' + symptoms.join(', ') + '). Não espere passar sozinho: procure atendimento médico imediatamente.');
+      }
+
+      document.getElementById('diaryForm').reset();waterToday=0;byId('waterCounterDisplay').textContent='0,00 L';
+      document.getElementById('dDate').value = day15();
+      byId('fullLog').open=false;renderDiary();
+    }
+
+    function deleteDiaryEntry(id) {if(!requirePro())return;
+      const entries = getDiaryEntries().filter(item => item.id !== id);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+      renderDiary();
+    }
+
+    function formatDateBR(iso) {
+      if (!iso) return '';
+      const [y, m, d] = iso.split('-');
+      return `${d}/${m}`;
+    }
+
+    function renderDiary() {if(!isProActive)return;
+      const entries = getDiaryEntries();
+      updateHomePanel();
+      const list = document.getElementById('diaryList');
+      drawTracking();
+      if(!entries.length){list.textContent='Nenhum registro completo ainda.';return;}
+      // Render lista (mais recente primeiro)
+      list.innerHTML = [...entries].reverse().map(r => `
+        <div class="bg-white rounded-2xl p-3.5 shadow-card border border-slate-100">
+          <div class="flex items-start justify-between gap-2 mb-2">
+            <div>
+              <span class="text-[11px] font-bold text-brand">${formatDateBR(r.date)} • ${r.med} ${r.dose ? '(' + r.dose + ' mg)' : ''}</span>
+              ${r.site ? `<p class="text-[10px] font-semibold text-slate-500 mt-0.5">📍 Local: ${r.site}</p>` : ''}
+              <div class="flex items-center gap-3 mt-0.5 text-xs font-extrabold text-slate-900">
+                <span>${r.weight} kg</span>
+                ${r.muscle ? `<span class="text-amber-600">${r.muscle}% músculo</span>` : ''}
+                ${r.water ? `<span class="text-sky-600">${r.water} L água</span>` : ''}
+              </div>
+            </div>
+            <button onclick="deleteDiaryEntry('${r.id}')" class="text-[11px] font-bold text-slate-400 hover:text-risk-red px-2 py-1">Excluir</button>
+          </div>
+          ${(r.waist || r.hip || r.height) ? `<p class="text-[11px] text-slate-500">Medidas: ${r.waist ? 'Cintura ' + r.waist + 'cm ' : ''}${r.hip ? '• Quadril ' + r.hip + 'cm ' : ''}${r.height ? '• Altura ' + r.height + 'cm' : ''}</p>` : ''}
+          ${r.workout ? `<p class="text-[11px] text-slate-700 mt-1"><strong>Treino:</strong> ${esc(r.workout)}</p>` : ''}
+          ${r.diet ? `<p class="text-[11px] text-slate-700 mt-0.5"><strong>Dieta:</strong> ${esc(r.diet)}</p>` : ''}
+          ${r.symptoms && r.symptoms.length ? `
+            <div class="flex flex-wrap gap-1 mt-2">
+              ${r.symptoms.map(s => `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${s.includes('Dor') || s.includes('Vômitos') ? 'bg-red-100 text-risk-red' : 'bg-amber-100 text-amber-800'}">${s}</span>`).join('')}
+            </div>
+          ` : ''}
+        </div>
+      `).join('');
+    }
+
+    /* ================= CARDS MITO VS VERDADE ================= */
+    function renderMythCards(){
+      const el=byId('mythCards'),filter=byId('mythFilter').value||'Todos';el.replaceChildren();
+      const filtered=MYTH_CARDS.map((c,i)=>({c,i})).filter(({c})=>filter==='Todos'||c.category===filter);
+      filtered.forEach(({c,i})=>{
+        const card=document.createElement('article');card.className='dc-quiz-card';
+        const tag=document.createElement('small');tag.className='text-violet-700 font-bold';tag.textContent=c.category;card.append(tag);
+        const title=document.createElement('h3');title.textContent=c.title;card.append(title);
+        const options=document.createElement('div');options.className='dc-quiz-answers';
+        for(const [label,value] of [['Mito',false],['Verdade',true]]){
+          const btn=document.createElement('button');btn.type='button';btn.textContent=label;btn.setAttribute('aria-pressed',String(mythAnswers[i]===value));btn.id='myth-choice-'+i+'-'+value;btn.onclick=()=>answerMyth(i,value);options.append(btn);
+        }
+        card.append(options);
+        if(Object.prototype.hasOwnProperty.call(mythAnswers,i)){
+          const result=document.createElement('div');result.className='dc-quiz-answer';result.setAttribute('role','status');
+          const h=document.createElement('strong');h.textContent=(mythAnswers[i]===c.answer?'Acertou! ':'Vamos esclarecer: ')+(c.answer?'Verdade.':'Mito.');result.append(h);
+          const p=document.createElement('p');p.textContent=c.truth;result.append(p);
+          const a=document.createElement('a');a.href=c.source;a.target='_blank';a.rel='noopener noreferrer';a.className='dc-source';a.textContent=c.sourceName;result.append(a);card.append(result);
+        }
+        el.append(card);
+      });
+      const answered=Object.keys(mythAnswers).length,correct=Object.entries(mythAnswers).filter(([i,v])=>MYTH_CARDS[Number(i)].answer===v).length;
+      byId('mythScore').textContent=answered?correct+' acerto(s) de '+answered+' pergunta(s) respondida(s) · '+MYTH_CARDS.length+' no total.':'Nenhuma pergunta respondida.';
+    }
+    function answerMyth(i,value){if(!MYTH_CARDS[i]||typeof value!=='boolean')return;mythAnswers[i]=value;renderMythCards();byId('myth-choice-'+i+'-'+value)?.focus({preventScroll:true});}
+    function resetMyths(){Object.keys(mythAnswers).forEach(k=>delete mythAnswers[k]);renderMythCards();}
+
+    // Módulos locais. A conta e os registros ainda não sincronizam com a nuvem.
+    let RKEY='doseCerta.reminders.v1', GKEY='doseCerta.goals.v1';
+    const readList=k=>{try{const a=JSON.parse(localStorage.getItem(k)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}};
+    const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    function requestReminderPermission(){if(!requirePro())return;const s=document.getElementById('reminderPermissionStatus');if(!('Notification'in window)){s.textContent='Este navegador não oferece notificações.';return;}Notification.requestPermission().then(p=>s.textContent='Permissão: '+p);}
+    function addReminder(){if(!requirePro())return;let title=document.getElementById('reminderTitle').value.trim(),date=document.getElementById('reminderDate').value,time=document.getElementById('reminderTime').value;if(!title||!date||!time){alert('Preencha descrição, data e horário.');return;}let a=readList(RKEY);a.push({id:Date.now().toString(),title,date,time,repeat:document.getElementById('reminderRepeat').value});localStorage.setItem(RKEY,JSON.stringify(a));document.getElementById('reminderTitle').value='';renderReminders();}
+    function delReminder(id){if(!requirePro())return;localStorage.setItem(RKEY,JSON.stringify(readList(RKEY).filter(x=>x.id!==id)));renderReminders();}
+    function renderReminders(){if(!isProActive)return;let e=document.getElementById('reminderList');if(!e)return;let a=readList(RKEY);e.innerHTML=a.length?a.map(x=>`<div class="rounded-xl border p-3 flex justify-between gap-2"><div><b class="block text-xs">${esc(x.title)}</b><span class="text-[11px] text-slate-500">${esc(x.date)} · ${esc(x.time)} · ${x.repeat==='daily'?'Diário':x.repeat==='weekly'?'Semanal':'Uma vez'}</span></div><button onclick="delReminder('${esc(x.id)}')" class="text-xs text-red-600">Excluir</button></div>`).join(''):'<p class="text-xs text-slate-500">Nenhum lembrete cadastrado.</p>';updateHomePanel();}
+    function addGoal(){if(!requirePro())return;let title=document.getElementById('goalTitle').value.trim();if(!title){alert('Descreva seu objetivo.');return;}let a=readList(GKEY);a.push({id:Date.now().toString(),type:document.getElementById('goalType').value,title,start:document.getElementById('goalStart').value,target:document.getElementById('goalTarget').value,unit:document.getElementById('goalUnit').value,date:document.getElementById('goalDate').value,done:false});localStorage.setItem(GKEY,JSON.stringify(a));document.getElementById('goalTitle').value='';renderGoals();}
+    function toggleGoal(id){if(!requirePro())return;let a=readList(GKEY),g=a.find(x=>x.id===id);if(g)g.done=!g.done;localStorage.setItem(GKEY,JSON.stringify(a));renderGoals();}
+    function delGoal(id){if(!requirePro())return;localStorage.setItem(GKEY,JSON.stringify(readList(GKEY).filter(x=>x.id!==id)));renderGoals();}
+    function saveGoalProgress(id, input){if(!requirePro())return;const a=readList(GKEY),g=a.find(x=>x.id===id);const v=input.value;if(!g||!input.checkValidity())return;g.current=v;localStorage.setItem(GKEY,JSON.stringify(a));renderGoals();}
+    function renderGoals(){if(!isProActive)return;
+      const e=document.getElementById('goalList');if(!e)return;
+      const a=readList(GKEY);e.innerHTML='';
+      if(!a.length){e.textContent='Nenhum objetivo cadastrado. Adicione um objetivo quando quiser.';e.className='space-y-3 text-xs text-slate-500';}
+      else {e.className='space-y-3';a.forEach(g=>{
+        const d=document.createElement('div');d.className='dc-profile';
+        const category=document.createElement('small');category.textContent=g.type;d.append(category);
+        const title=document.createElement('h4');title.textContent=g.title;title.style.fontWeight='700';d.append(title);
+        const detail=document.createElement('p');detail.textContent=[g.start!==''&&g.start!=null?'Inicial: '+g.start+' '+g.unit:'',g.target!==''&&g.target!=null?'Objetivo: '+g.target+' '+g.unit:'',g.date?'Data: '+g.date:''].filter(Boolean).join(' · ');detail.style.fontSize='12px';d.append(detail);
+        const label=document.createElement('label');label.textContent='Valor atual (opcional)';const input=document.createElement('input');input.type='number';input.step='any';input.value=g.current??'';input.className='w-full border rounded-xl p-2 text-sm';label.append(input);d.append(label);
+        const save=document.createElement('button');save.textContent='Salvar evolução';save.className='dc-button dc-secondary';save.onclick=()=>saveGoalProgress(g.id,input);d.append(save);
+        const doneLabel=document.createElement('label');const done=document.createElement('input');done.type='checkbox';done.checked=!!g.done;done.onchange=()=>toggleGoal(g.id);doneLabel.append(done,document.createTextNode(' Concluído'));d.append(doneLabel);
+        const remove=document.createElement('button');remove.textContent='Excluir objetivo';remove.className='text-xs font-bold text-red-700 block mt-2';remove.onclick=()=>delGoal(g.id);d.append(remove);e.append(d);
+      });}
+      updateHomePanel();
+    }
+    function updateHomePanel(){const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};set('homeDiaryCount',isProActive?readList(STORAGE_KEY).length+trackLog().length:'—');set('homeGoalCount',isProActive?readList(GKEY).filter(x=>!x.done).length:'—');set('homeReminderCount',isProActive?readList(RKEY).filter(x=>x.enabled!==false).length:'—');}
+    const byId=id=>document.getElementById(id);
+    function openPart(tab,id){switchTab(tab);const target=(id==='diary-goals'&&!isProActive)?'diarioProBanner':id;setTimeout(()=>byId(target)?.scrollIntoView({behavior:'smooth',block:'start'}),180);}
+
+    // Medidor educativo: matemática de proporção, sem interpretação clínica.
+    function readMeterNumber(value){
+      const raw=String(value??'').trim();
+      if(!/^(?:[0-9]+(?:[.,][0-9]+)?|[.,][0-9]+)$/.test(raw))return null;
+      const n=Number(raw.replace(',','.'));
+      return Number.isFinite(n)&&n>0?n:null;
+    }
+    function formatMeterNumber(n){
+      return new Intl.NumberFormat('pt-BR',{maximumSignificantDigits:7,notation:n<0.0001||n>=10000000?'scientific':'standard'}).format(n);
+    }
+    function meterMath(mass,volume,comparison){
+      if(![mass,volume,comparison].every(n=>typeof n==='number'&&Number.isFinite(n)&&n>0))return null;
+      const concentration=mass/volume,ratio=comparison/mass,equivalent=ratio*volume;
+      if(![concentration,ratio,equivalent].every(n=>Number.isFinite(n)&&n>0))return null;
+      return {concentration,ratio,equivalent};
+    }
+    function clearMeterResult(){
+      byId('meterResult').classList.add('hidden');byId('meterError').textContent='';byId('meterFill').style.width='0%';
+      byId('meterConcentration').textContent='—';byId('meterEquivalent').textContent='—';byId('meterRatio').textContent='';
+    }
+    const PEN_CATALOG = {"tirzepatida": {"name": "Tirzepatida", "substance": "Tirzepatida", "type": "Uso único: cada caneta possui uma quantidade fixa. As opções são apresentações diferentes, não ajustes na mesma caneta.", "values": ["2,5", "5", "7,5", "10", "12,5", "15"], "source": "https://www.lilly.com/br/medicamentos/disponiveis", "sourceName": "Fabricante — bula brasileira: Tirzepatida (Caneta de dose fixa)", "kind": "presentation", "model": "Caneta de dose fixa"}, "semaglutida_fixa": {"name": "Semaglutida", "substance": "Semaglutida", "type": "Canetas de apresentações diferentes. Cada apresentação possui o valor de dose identificado na respectiva bula verificada.", "values": ["0,25", "0,5", "1", "1,7", "2,4"], "source": "https://www.novonordisk.com.br/content/dam/nncorp/br/pt/pdfs/bulas/patient/Wegovy_Bula_Paciente.pdf", "sourceName": "Fabricante — bula brasileira: Semaglutida (Caneta de dose fixa)", "kind": "presentation", "model": "Caneta de dose fixa"}, "semaglutida_seletora": {"name": "Semaglutida", "substance": "Semaglutida", "type": "Modelo identificado na bula brasileira para 0,25 mg e 0,5 mg; os dois valores pertencem a essa apresentação.", "values": ["0,25", "0,5"], "source": "https://www.novonordisk.com.br/content/dam/nncorp/br/pt/pdfs/bulas/patient/Ozempic_1-5mL_0-25mg_0-5mg_Bula_Paciente.pdf", "sourceName": "Fabricante — bula brasileira: Semaglutida (Caneta seletora 0,25 / 0,5 mg)", "kind": "counter", "model": "Caneta seletora 0,25 / 0,5 mg"}, "semaglutida_1mg": {"name": "Semaglutida", "substance": "Semaglutida", "type": "Modelo brasileiro de 1 mg. Não é o mesmo modelo da caneta de 0,25 / 0,5 mg.", "values": ["1"], "source": "https://www.novonordisk.com.br/content/dam/nncorp/br/pt/pdfs/bulas/patient/Ozempic_3mL_1mg_Paciente.pdf", "sourceName": "Fabricante — bula brasileira: Semaglutida (Caneta de 1 mg)", "kind": "counter", "model": "Caneta de 1 mg"}, "liraglutida": {"name": "Liraglutida", "substance": "Liraglutida", "type": "Valores do seletor identificados na bula do paciente desse modelo. As opções não constituem cronograma de aumento.", "values": ["0,6", "1,2", "1,8", "2,4", "3,0"], "source": "https://www.novonordisk.com.br/content/dam/nncorp/br/pt/pdfs/bulas/patient/Saxenda_Bula_Paciente1.pdf", "sourceName": "Fabricante — bula brasileira: Liraglutida (Caneta seletora)", "kind": "counter", "model": "Caneta seletora"}};
+    const VIAL_CATALOG = {"single": {"label": "Frasco de dose única — EUA", "meta": "Referência oficial de uma apresentação de tirzepatida dos Estados Unidos, de dose única. Não é uma proposta de fracionamento.", "values": ["2,5 mg / 0,5 mL", "5 mg / 0,5 mL", "7,5 mg / 0,5 mL", "10 mg / 0,5 mL", "12,5 mg / 0,5 mL", "15 mg / 0,5 mL"], "nominal": ["2,5", "5", "7,5", "10", "12,5", "15"]}, "multi": {"label": "Frasco multidose — EUA", "meta": "Conteúdo total do frasco de tirzepatida multidose descrito na bula dos EUA. A dose nominal fixa é a quantidade em mg identificada pelo fabricante, não um cálculo de aspiração.", "values": ["10 mg / 2,4 mL", "20 mg / 2,4 mL", "30 mg / 2,4 mL", "40 mg / 2,4 mL", "50 mg / 2,4 mL", "60 mg / 2,4 mL"], "nominal": ["2,5", "5", "7,5", "10", "12,5", "15"]}};
+
+    function setMedidorMode(mode){
+      const allowed={pen:['meterPenPanel','meterModePen'],vial:['meterVialPanel','meterModeVial'],math:['meterMathPanel','meterModeMath']};
+      if(!allowed[mode])return;
+      Object.entries(allowed).forEach(([key,[panel,button]])=>{
+        byId(panel).classList.toggle('hidden',key!==mode);
+        byId(button).setAttribute('aria-pressed',String(key===mode));
+      });
+    }
+    function updateMeterDrug(){
+      const key=byId('meterDrug').value,info=PEN_CATALOG[key],area=byId('penChoiceArea'),options=byId('penDoseOptions');
+      options.replaceChildren();byId('penDisplay').textContent='— mg';byId('penSelection').textContent='Nenhuma opção selecionada.';
+      area.classList.toggle('hidden',!info);if(!info)return;
+      byId('penMeta').textContent=info.type;byId('penBrand').textContent=info.name;
+      byId('penChoiceLabel').textContent=info.kind==='presentation'?'Selecione a apresentação do rótulo':'Valores do seletor documentados em bula';
+      const link=byId('penSource');link.href=info.source;link.textContent=info.sourceName;
+      info.values.forEach(value=>{
+        const btn=document.createElement('button');btn.type='button';btn.textContent=value+' mg';btn.setAttribute('aria-pressed','false');
+        btn.onclick=()=>selectPenLabel(key,value,btn);options.append(btn);
+      });
+    }
+    function selectPenLabel(key,value,button){
+      const info=PEN_CATALOG[key];if(!info||byId('meterDrug').value!==key||!info.values.includes(value))return;
+      Array.from(byId('penDoseOptions').children).forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+      byId('penDisplay').textContent=value+' mg';
+      byId('penSelection').textContent=info.kind==='presentation'?'Apresentação ilustrada: '+value+' mg. Não é uma dose recomendada.':'Valor documentado do seletor: '+value+' mg. Não é uma dose recomendada.';
+    }
+    function updateMeterVial(){
+      const key=byId('meterVialType').value,info=VIAL_CATALOG[key],area=byId('vialChoiceArea'),options=byId('vialOptions');
+      options.replaceChildren();byId('vialDisplay').textContent='—';byId('vialSelection').textContent='Selecione um rótulo.';byId('vialNominal').classList.add('hidden');byId('vialNominalMass').textContent='—';document.querySelectorAll('[data-vial-key]').forEach(b=>b.setAttribute('aria-pressed','false'));
+      area.classList.toggle('hidden',!info);if(!info)return;
+      byId('vialMeta').textContent=info.meta;
+      info.values.forEach(value=>{
+        const btn=document.createElement('button');btn.type='button';btn.textContent=value;btn.setAttribute('aria-pressed','false');
+        btn.onclick=()=>selectVialLabel(key,value,btn);options.append(btn);
+      });
+    }
+    function selectVialLabel(key,value,button){
+      const info=VIAL_CATALOG[key];if(!info||byId('meterVialType').value!==key||!info.values.includes(value))return;
+      Array.from(byId('vialOptions').children).forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+      byId('vialDisplay').textContent=value;
+      byId('vialSelection').textContent='Rótulo de embalagem: '+value+' · '+info.label+'. Não indica o volume a aspirar.';
+      const idx=info.values.indexOf(value);
+      byId('vialNominalMass').textContent=info.nominal[idx]+' mg';
+      byId('vialNominalNote').textContent=key==='single'?'Apresentação de dose única.':'Dose fixa descrita para a apresentação multidose.';
+      byId('vialNominal').classList.remove('hidden');
+      document.querySelectorAll('[data-vial-key]').forEach(b=>b.setAttribute('aria-pressed',String((key==='single'&&value==='15 mg / 0,5 mL'&&b.dataset.vialKey==='single')||(key==='multi'&&value==='60 mg / 2,4 mL'&&b.dataset.vialKey==='multi'))));
+    }
+    function openVialReference(key,value){
+      const info=VIAL_CATALOG[key];if(!info||!info.values.includes(value))return;
+      setMedidorMode('vial');byId('meterVialType').value=key;updateMeterVial();
+      const buttons=Array.from(byId('vialOptions').children);
+      const idx=info.values.indexOf(value);selectVialLabel(key,value,buttons[idx]);
+    }
+    function setSyringeIllustration(size){
+      if(size!=='small'&&size!=='large')return;
+      byId('vialSyringeSketch').classList.toggle('compact',size==='small');
+      byId('syringeSmall').setAttribute('aria-pressed',String(size==='small'));
+      byId('syringeLarge').setAttribute('aria-pressed',String(size==='large'));
+      const label=size==='small'?'50 UI (0,5 mL)':'100 UI (1 mL)';
+      byId('syringeIllustrationNote').textContent='Modelo ilustrativo: '+label+', seringa U-100. As marcações não são conversão de tirzepatida.';
+      byId('vialSyringeSketch').setAttribute('aria-label','Ilustração de seringa U-100 de '+label);
+    }
+    function resetMeter(){byId('meterForm').reset();clearMeterResult();}
+    function calculateMeter(event){
+      event.preventDefault();clearMeterResult();
+      const values=['meterRefMass','meterRefVolume','meterCompareMass'].map(id=>readMeterNumber(byId(id).value));
+      const error=byId('meterError');
+      if(values.some(v=>v===null)){error.textContent='Informe três números positivos, usando ponto ou vírgula como separador decimal. Não utilize unidades misturadas.';return;}
+      if(!byId('meterConfirm').checked){error.textContent='Confirme que compreendeu o caráter exclusivamente educativo da ferramenta.';return;}
+      const result=meterMath(...values);
+      if(!result){error.textContent='Não foi possível exibir a proporção com esses valores.';return;}
+      byId('meterConcentration').textContent=formatMeterNumber(result.concentration)+' mg/mL';
+      byId('meterEquivalent').textContent=formatMeterNumber(result.equivalent)+' mL';
+      const pct=Math.min(100,result.ratio*100);
+      byId('meterFill').style.width=pct+'%';
+      const ratioText=result.ratio>1?'A equivalência matemática é maior que o volume de referência. O gráfico limita a exibição a 100%; não representa capacidade de dispositivo.':'Equivale a aproximadamente '+formatMeterNumber(result.ratio*100)+'% do volume de referência.';
+      byId('meterRatio').textContent=ratioText;byId('meterTrack').setAttribute('aria-label',ratioText);
+      byId('meterResult').classList.remove('hidden');
+    }
+
+    function calculateBMI(event){
+      event.preventDefault();const node=byId('bmiResult'),w=Number(byId('bmiWeight').value),h=Number(byId('bmiHeight').value)/100;
+      node.className='dc-result';node.textContent='';
+      if(byId('bmiProfile').value!=='adult'){node.textContent='Esta referência não se aplica a este perfil. Procure uma avaliação individualizada.';return;}
+      if(!(w>0&&h>0&&Number.isFinite(w)&&Number.isFinite(h))){node.textContent='Confira peso e altura.';return;}
+      const b=w/(h*h),f=v=>v.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1});
+      const c=b<18.5?'Abaixo da faixa de referência':b<25?'Na faixa de referência':b<30?'Acima da faixa de referência (sobrepeso)':'Faixa de obesidade pelo IMC';
+      node.innerHTML='<strong style="font-size:24px">'+f(b)+' kg/m²</strong><p>'+c+'</p><p>Faixa de peso correspondente ao IMC de 18,5 a 24,9: aproximadamente <strong>'+f(18.5*h*h)+' a '+f(24.9*h*h)+' kg</strong>. Não é uma meta de peso individual.</p>';
+    }
+    let publicProfiles=[],directoryAvailable=false;
+    const norm=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+    function safeUrl(v){try{const u=new URL(v);return u.protocol==='https:'?u.href:null;}catch{return null;}}
+    function profileCard(p){
+      const card=document.createElement('div');card.className='dc-profile';
+      const h=document.createElement('h4');h.textContent=p.name;h.style.fontWeight='700';card.append(h);
+      for(const v of [p.category+' · '+p.specialty,[p.council,p.registration].filter(Boolean).join(' '),[p.city,p.state].filter(Boolean).join(' — '),p.modality,p.address,p.phone?'Telefone: '+p.phone:'',p.whatsapp?'WhatsApp: '+p.whatsapp:'',p.email?'E-mail: '+p.email:'']){
+        if(!v)continue;const t=document.createElement('p');t.textContent=v;card.append(t);
+      }
+      for(const [label,v] of [['Instagram',p.instagram],['Site',p.website],['Outra rede',p.social]]){
+        const u=safeUrl(v);if(!u)continue;const a=document.createElement('a');a.className='dc-source';a.href=u;a.target='_blank';a.rel='noopener noreferrer';a.textContent=label;card.append(a);
+      }
+      return card;
+    }
+    function filterProfessionalInfo(){
+      const q=norm(byId('professionalSearch').value),city=norm(byId('professionalCity').value),state=byId('professionalState').value,category=byId('professionalCategory').value;
+      const result=publicProfiles.filter(p=>isListed(p)&&(!q||norm([p.name,p.specialty,p.category].join(' ')).includes(q))&&(!city||norm(p.city).includes(city))&&(!state||p.state===state)&&(!category||p.category===category));
+      const out=byId('professionalDirectory');out.replaceChildren();
+      byId('professionalDirectoryState').textContent=!directoryAvailable?'Diretório indisponível no momento.':result.length?result.length+' perfil(is) verificado(s).':publicProfiles.length?'Nenhum perfil verificado corresponde aos filtros.':'Ainda não há perfis verificados publicados.';
+      result.forEach(p=>out.append(profileCard(p)));
+    }
+    function updateCouncilHint(){byId('proCouncil').placeholder=byId('proCategory').value==='Nutricionista'?'Ex.: CRN-3':'Ex.: CRM-SP';}
+    async function submitProfessionalInterest(event){
+      if(!isBusiness()){event.preventDefault();return;}
+      event.preventDefault();const form=byId('professionalForm');if(!form.reportValidity())return;
+      const fields=fieldsNetwork;
+      const p={consent:true};
+      Object.entries(fields).forEach(([k,v])=>p[k]=byId('pro'+v).value.trim());
+      if(['instagram','website','social'].some(k=>p[k]&&!safeUrl(p[k]))){byId('professionalSubmitStatus').textContent='Use links HTTPS válidos para as redes sociais e o site.';return;}
+      if(!['name','specialty','council','registration','city','phone'].every(k=>p[k])){byId('professionalSubmitStatus').textContent='Preencha os campos obrigatórios.';return;}
+      const council=p.category==='Nutricionista'?/^CRN/i:/^CRM/i;
+      if(!council.test(p.council)){byId('professionalSubmitStatus').textContent='Confira o conselho da sua categoria (CRM ou CRN).';return;}
+      await saveListing(p);
+    }
+    // Verificação de lembretes enquanto o app estiver aberto, sem dados clínicos na notificação.
+    function checkReminders(){if(!entitled())return;
+      const now=new Date(),pad=x=>String(x).padStart(2,'0'),today=now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate()),time=pad(now.getHours())+':'+pad(now.getMinutes());
+      const list=readList(RKEY);let notify=false;
+      for(const r of list){
+        if(r.enabled===false||r.date>today||r.time!==time||r.lastNotice===today)continue;
+        if(r.repeat==='once'&&r.date!==today)continue;
+        if(r.repeat==='weekly'&&new Date(r.date+'T12:00:00').getDay()!==now.getDay())continue;
+        r.lastNotice=today;notify=true;
+      }
+      if(!notify)return;localStorage.setItem(RKEY,JSON.stringify(list));
+      byId('reminderPermissionStatus').textContent='Você tem um lembrete cadastrado para este horário. Confira seu planejamento.';
+      if('Notification' in window&&Notification.permission==='granted'&&'serviceWorker' in navigator){navigator.serviceWorker.getRegistration().then(reg=>reg?.showNotification('Dose Certa',{body:'Você tem um lembrete cadastrado. Confira seu planejamento.',icon:'./dose-v21-192.png',tag:'dose-certa-reminder'})).catch(()=>{});}
+    }
+    // Instalação como aplicativo (PWA) no Android/Chrome.
+    let deferredInstallPrompt = null;
+    const installAppBtn = document.getElementById('installAppBtn');
+    const showInstallHelp = () => {
+      const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      alert(isIOS
+        ? 'Para instalar no iPhone: toque em Compartilhar no Safari e escolha “Adicionar à Tela de Início”.'
+        : 'Para instalar: abra este endereço no Chrome do Android, toque no menu ⋮ e escolha “Instalar app” ou “Adicionar à tela inicial”.');
+    };
+    window.addEventListener('beforeinstallprompt', (event) => {
+      event.preventDefault();
+      deferredInstallPrompt = event;
+      if (installAppBtn) installAppBtn.classList.remove('hidden');
+    });
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      if (installAppBtn) installAppBtn.classList.add('hidden');
+    });
+    if (installAppBtn) installAppBtn.addEventListener('click', async () => {
+      if (!deferredInstallPrompt) { showInstallHelp(); return; }
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      installAppBtn.classList.add('hidden');
+    });
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+      window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').catch((err) => console.warn('Service Worker indisponível:', err)));
+    }
+
+  </script>
+  <dialog class="dc-sheet" id="trackDialog" aria-labelledby="trackTitle"></dialog>
+  <dialog class="dc-sheet" id="journeyDialog" aria-labelledby="title15"></dialog><link rel="stylesheet" href="./feed.css"><script src="./feed.js?v=22"></script><script src="./journey.js?v=22"></script><script src="./tracking.js?v=22"></script><script src="./tesseract.min.js"></script><script src="./update.js?v=22"></script><link rel="stylesheet" href="./update.css">
+  <script>
+    // Boot inicial
+    initAccounts();
+    syncProUI();
+    document.getElementById('dDate').value = day15();
+    renderMythCards();
+    renderDiary();
+    document.getElementById('reminderDate').value = day15();
+    renderReminders(); renderGoals(); updateHomePanel(); loadProfessionalDirectory(); checkReminders(); setInterval(checkReminders,15000);
+  </script>
+</body>
+</html>

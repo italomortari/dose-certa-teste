@@ -1,0 +1,42 @@
+{
+  "id": "./",
+  "name": "Dose Certa",
+  "short_name": "Dose Certa",
+  "description": "Informação, orientação e cuidado sobre medicamentos para controle de peso.",
+  "lang": "pt-BR",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#351358",
+  "theme_color": "#351358",
+  "icons": [
+    {
+      "src": "dose-v21-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "dose-v21-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "dose-v21-adaptativo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "capa-v21.png",
+      "sizes": "780x1688",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Dose Certa com o King"
+    }
+  ]
+}
