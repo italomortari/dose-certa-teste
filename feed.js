@@ -100,41 +100,143 @@ function alerts(){
  const d=sheet('Notificações',data.alerts.map(x=>'<p>'+({like:'Curtiram sua publicação',follow:'Alguém começou a seguir você',reply:'Responderam à sua publicação'})[x.type]+' · '+new Date(x.at).toLocaleString('pt-BR')+'</p>').join('')||'<p>Sem novas interações. Atualize o feed para conferir.</p>');
  persist(key()+'.seen',new Date().toISOString());d.addEventListener('close',draw,{once:true})
 }
-async function photo(file,profile){
- if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>12000000)throw Error();
- const bitmap=await createImageBitmap(file),c=document.createElement('canvas'),k=Math.min(1,(profile?180:900)/Math.max(bitmap.width,bitmap.height));
- c.width=Math.max(1,bitmap.width*k);c.height=Math.max(1,bitmap.height*k);
- const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(bitmap,0,0,c.width,c.height);bitmap.close();
- for(const q of [.82,.65,.45,.3]){
- const v=c.toDataURL('image/jpeg',q);if(v.length<(profile?40000:230000))return v
+const pictogram=path=>'<svg aria-hidden="true" viewBox="0 0 24 24">'+path+'</svg>';
+const landscape=pictogram('<rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="m4 18 5-5 3 3 4-5 5 6"/>');
+const pencil=pictogram('<path d="M5 16 17 4a2 2 0 0 1 3 3L8 19l-5 2zM15 6l3 3"/>');
+function imagePicker(profile){
+ return `<div class="pick22 ${profile?'portrait22':''}">
+ <input hidden type="file" accept="image/png,image/jpeg,image/webp" aria-label="Selecionar foto">
+ <button type="button" class="choose22"><span class="thumb22"><img hidden alt="Prévia da foto">${profile?icon('user'):landscape}</span>
+ <span><b>${profile?'Escolher foto de perfil':'Adicionar foto'}</b><small>${profile?'Aparece ao lado do seu nome':'Opcional · JPG, PNG ou WebP até 12 MB'}</small></span><span class="plus22">+</span></button>
+ <div class="tools22" hidden><button type="button" class="adjust22">${pencil} Ajustar</button><button type="button" class="swap22">Trocar</button><button type="button" class="remove22">Remover</button></div></div>`;
+}
+function cropEditor(d,profile,src,initial,done){
+ const pane=document.createElement('section'),card=d.firstElementChild,scroll=d.scrollTop;
+ pane.className='dc-card crop22';
+ pane.innerHTML=`<div class="dc-sheet-head"><h2>Ajustar foto</h2><button type="button" aria-label="Cancelar recorte">×</button></div>
+ <p class="fine">Arraste a foto e ajuste o zoom com dois dedos ou pela barra.</p>
+ <div class="stage22"><canvas aria-label="Enquadramento. Use as setas para mover a foto." tabindex="0"></canvas></div>
+ ${profile?'':'<div class="ratios22">'+['Original','1:1','4:5','16:9'].map(x=>'<button type="button">'+x+'</button>').join('')+'</div>'}
+ <label class="zoom22">Zoom <input aria-label="Zoom" type="range" min="1" max="4" step="0.01"><output></output></label>
+ <div class="tools22"><button type="button" class="turn22">${pictogram('<path d="M21 11a9 9 0 1 1-3-6l3 3M21 2v6h-6"/>')} Girar</button><button type="button" class="reset22">Redefinir</button></div>
+ <p role="alert"></p><button type="button" class="dc-button apply22">Usar foto</button><button type="button" class="exit22">Cancelar</button>`;
+ card.hidden=true;d.append(pane);d.scrollTop=0;
+ const q=s=>pane.querySelector(s),c=q('canvas'),bar=q('input'),buttons=[...pane.querySelectorAll('.ratios22 button')];
+ const blank=()=>({rot:0,ratio:profile?1:0,z:1,x:0,y:0});
+ let state=initial?{...initial}:blank(),points=new Map(),base;
+ const clamp=(n,limit)=>Math.min(limit,Math.max(-limit,n));
+ function render(){
+  const {rot,ratio,z}=state,w=rot%2?src.height:src.width,h=rot%2?src.width:src.height;
+  const r=[w/h,1,.8,16/9][ratio],side=profile?360:900;
+  c.width=Math.max(1,Math.round(side*Math.min(1,r)));c.height=Math.max(1,Math.round(side/Math.max(1,r)));
+  c.style.width='min(100%, '+(r*36)+'dvh, '+(profile?270:390)+'px)';
+  const k=Math.max(c.width/w,c.height/h)*z;
+  state.x=clamp(state.x,Math.max(0,(w*k/c.width-1)/2));
+  state.y=clamp(state.y,Math.max(0,(h*k/c.height-1)/2));
+  const a=c.getContext('2d');a.fillStyle='#fff';a.fillRect(0,0,c.width,c.height);
+  a.translate((.5+state.x)*c.width,(.5+state.y)*c.height);a.rotate(rot*Math.PI/2);
+  a.drawImage(src,-src.width*k/2,-src.height*k/2,src.width*k,src.height*k);
+  bar.value=z;q('output').value=Math.round(z*100)+'%';
+  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(ratio===i)));
  }
- throw Error()
+ if(profile)c.style.borderRadius='50%';
+ buttons.forEach((b,i)=>b.onclick=()=>{state={...blank(),rot:state.rot,ratio:i};render()});
+ q('.turn22').onclick=()=>{state={...blank(),rot:(state.rot+1)%4,ratio:state.ratio};render()};
+ q('.reset22').onclick=()=>{state=blank();render()};
+ bar.oninput=()=>{const z=Number(bar.value);state.x*=z/state.z;state.y*=z/state.z;state.z=z;render()};
+ function gesture(){
+  const [a,b=a]=points.values(),box=c.getBoundingClientRect();
+  return {x:((a.clientX+b.clientX)/2-box.left)/box.width-.5,y:((a.clientY+b.clientY)/2-box.top)/box.height-.5,len:Math.max(1,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)),prev:{...state}}
+ }
+ c.onpointerdown=e=>{if(points.size>=2)return;c.setPointerCapture(e.pointerId);points.set(e.pointerId,e);base=gesture()};
+ c.onpointermove=e=>{
+  if(!points.has(e.pointerId))return;
+  points.set(e.pointerId,e);const g=gesture(),p=base.prev;
+  state.z=Math.min(4,Math.max(1,p.z*g.len/base.len));
+  for(const axis of ['x','y'])state[axis]=g[axis]+(p[axis]-base[axis])*state.z/p.z;
+  render()
+ };
+ c.onpointerup=c.onpointercancel=c.onlostpointercapture=e=>{if(points.delete(e.pointerId)&&points.size)base=gesture()};
+ c.onkeydown=e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();state.x+=e.key==='ArrowRight' ? .04:e.key==='ArrowLeft'?-.04:0;state.y+=e.key==='ArrowDown' ? .04:e.key==='ArrowUp'?-.04:0;render()}};
+ function finish(result){
+  d.removeEventListener('cancel',cancel);pane.remove();card.hidden=false;d.scrollTop=scroll;done(result,state);
+ }
+ function cancel(e){e.preventDefault();finish(null)}
+ d.addEventListener('cancel',cancel);q('.dc-sheet-head button').onclick=q('.exit22').onclick=cancel;
+ q('.apply22').onclick=()=>{
+  const dest=document.createElement('canvas');
+  for(const shrink of [1,.8,.6]){
+   const scale=(profile ? .5 : 1)*shrink;
+   dest.width=Math.round(c.width*scale);dest.height=Math.round(c.height*scale);
+   if(Math.min(dest.width,dest.height)<32)break;
+   const ctx=dest.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,dest.width,dest.height);
+   if(profile){ctx.beginPath();ctx.arc(dest.width/2,dest.height/2,dest.width/2,0,Math.PI*2);ctx.clip()}
+   ctx.drawImage(c,0,0,dest.width,dest.height);
+   for(const quality of [.88,.76,.6,.46]){
+    const jpg=dest.toDataURL('image/jpeg',quality);
+    if(jpg.length<(profile?40000:230000))return finish(jpg);
+   }
+  }
+  q('[role=alert]').textContent='Escolha outro formato ou outra foto.';
+ };
+ render();q('.dc-sheet-head button').focus({preventScroll:true})
 }
 function editor(mode,x){
  const profile=mode==='profile',reply=mode==='reply',u=data.profile||{},isNew=mode==='new';
- const d=sheet(profile?'Perfil público':reply?'Responder':'Nova publicação',`<p>${remote?'Nome, texto e fotos passam por verificação automática. Qualquer visitante pode ver o conteúdo aprovado.':'Apenas neste perfil e navegador.'} Evite dados pessoais e orientações sobre doses.</p>
- <form>${profile?`<label>Nome público<input name="nick" required minlength="2" maxlength="32" value="${esc(u.name||'')}"></label><label>Biografia<textarea name="bio" maxlength="160">${esc(u.bio)}</textarea></label>`:
+ const d=sheet(profile?'Perfil público':reply?'Responder':'Nova publicação',`
+ <form>${profile?imagePicker(true):''}${profile?`<label>Nome público<input name="nick" required minlength="2" maxlength="32" value="${esc(u.name||'')}"></label><label>Biografia<textarea name="bio" placeholder="Conte um pouco sobre você" maxlength="160">${esc(u.bio)}</textarea></label>`:
  `${isNew?'<label>Assunto<select name="topic">'+topics.map(t=>'<option>'+t+'</option>').join('')+'</select></label>':''}
- <label>${reply?'Resposta':'Texto'}<textarea name="body" required maxlength="500" rows="4" placeholder="Compartilhe sua experiência…"></textarea></label>
- ${isNew&&entitled()?'<button id="progress17" type="button">Prévia da minha evolução</button><div id="preview17"></div>':''}
- <label class="dc-accept"><input type="checkbox" name="anon">Publicar como anônimo</label><small>Oculta nome e perfil dos leitores. A moderação identifica a conta. Texto e fotos podem revelar sua identidade.</small>`}
- ${reply?'':'<label>Foto opcional<input type="file" accept="image/png,image/jpeg,image/webp"></label><img hidden class="sample17" alt="Prévia"><button type="button" hidden id="remove17">Remover foto</button>'}
+ <label>${reply?'Resposta':'Texto da publicação'}<textarea name="body" required maxlength="500" rows="4" placeholder="Compartilhe sua experiência…"></textarea></label>`}
+ <output class="count22"></output>
+ ${isNew?imagePicker(false):''}
+ ${isNew&&entitled()?'<button id="progress17" type="button">＋ Incluir minha evolução</button><div id="preview17"></div>':''}
+ ${profile?'':'<label class="dc-accept"><input type="checkbox" name="anon">Publicar como anônimo</label><small class="anon22">Seu nome fica oculto. Fotos e texto podem identificar você.</small>'}
+ <p class="fine info22">${remote?reply?'A resposta aprovada fica pública.':'O conteúdo aprovado fica público. Só enviamos a foto ao servidor após sua confirmação.':'Visível apenas neste aparelho.'} Evite dados pessoais e orientações de dose.</p>
  <p role="alert"></p><button class="dc-button" type="submit">${remote?(profile?'Verificar e salvar':'Verificar e publicar'):profile?'Salvar perfil':'Publicar aqui'}</button></form>
  ${profile?data.blocked.map((_,i)=>'<button class="unblock17">Desbloquear perfil '+(i+1)+'</button>').join(''):''}`);
  const f=d.querySelector('form'),a=f.elements,err=f.querySelector('[role=alert]'),submit=f.querySelector('[type=submit]');
  d.querySelectorAll('.unblock17').forEach((b,i)=>b.onclick=()=>{d.close();send({op:'unblock',target:data.blocked[i]})});
  let pic=profile?ownPic(u.pic):isNew?ownPic(x?.pic):'';
  if(isNew&&x){a.body.value=x.body;a.topic.value=x.topic;a.anon.checked=x.anon}
+ d.classList.add('composer22');
+ const text=profile?a.bio:a.body,counter=f.querySelector('output');
+ text.oninput=()=>{counter.value=text.value.length+' / '+text.maxLength};text.oninput();
  if(!reply){
- const input=f.querySelector('[type=file]'),img=f.querySelector('img'),clear=byId('remove17');
- function preview(){img.hidden=clear.hidden=!pic;if(pic)img.src=pic;else img.removeAttribute('src')}
- preview();clear.onclick=()=>{pic='';input.value='';preview()};
- input.onchange=async()=>{
- if(!input.files.length)return;
- input.disabled=submit.disabled=clear.disabled=true;err.textContent='';
- try{pic=await photo(input.files[0],profile);preview()}catch{err.textContent='Escolha uma imagem menor em JPEG, PNG ou WebP.'}
- finally{input.disabled=submit.disabled=clear.disabled=false}
- };
+  const pick=f.querySelector('.pick22'),q=s=>pick.querySelector(s),input=q('input'),img=q('img'),choose=q('.choose22');
+  let source,position;
+  function preview(){
+   pick.classList.toggle('ready22',!!pic);img.hidden=!pic;q('.tools22').hidden=!pic;
+   if(pic)img.src=pic;else img.removeAttribute('src');
+   q('b').textContent=pic?'Ajustar foto':profile?'Escolher foto de perfil':'Adicionar foto';
+   q('small').textContent=pic?'Toque para ajustar o recorte':profile?'Aparece ao lado do seu nome':'Opcional · JPG, PNG ou WebP até 12 MB';
+  }
+  function release(){source?.close?.();source=null;position=null}
+  d.addEventListener('close',release,{once:true});
+  q('.remove22').onclick=()=>{release();pic='';preview();err.textContent='';choose.focus()};
+  async function adjust(file){
+   if(submit.disabled)return;
+   err.textContent='';submit.disabled=choose.disabled=true;
+   let candidate;
+   try{
+    if(file&&(file.size>12000000||!['image/png','image/jpeg','image/webp'].includes(file.type)))throw Error();
+    candidate=file?await createImageBitmap(file):source||await createImageBitmap(await (await fetch(pic)).blob());
+    if(!d.open){candidate.close();return}
+    if(Math.min(candidate.width,candidate.height)<32)throw Error();
+    cropEditor(d,profile,candidate,file?null:position,(value,pos)=>{
+     if(value){if(source!==candidate)release();source=candidate;position=pos;pic=value;preview()}
+     else if(candidate!==source)candidate.close();
+     choose.disabled=submit.disabled=false;choose.focus({preventScroll:true})
+    })
+   }catch{
+    if(candidate!==source)candidate?.close?.();
+    err.textContent='Selecione uma foto JPG, PNG ou WebP de até 12 MB, com pelo menos 32 pixels por lado.';
+    choose.disabled=submit.disabled=false;err.scrollIntoView({block:'nearest'})
+   }
+  }
+  choose.onclick=()=>pic?adjust():input.click();
+  q('.swap22').onclick=()=>input.click();q('.adjust22').onclick=()=>adjust();
+  input.onchange=()=>{const file=input.files[0];input.value='';if(file)adjust(file)};
+  preview();
  }
  if(byId('progress17'))byId('progress17').onclick=()=>{
  const weights=[...trackLog(),...getDiaryEntries().map(x=>({...x,at:x.date}))].filter(r=>+r.weight>0).sort((a,b)=>a.at.localeCompare(b.at));
@@ -142,15 +244,15 @@ function editor(mode,x){
  const start=weights[0],last=weights.at(-1),summary='Minha variação de peso de '+date14(start.at)+' a '+date14(last.at)+' foi de '+delta14(last.weight-start.weight)+' kg.';
  out.textContent=summary;
  const add=document.createElement('button');add.type='button';add.textContent='Incluir este texto na publicação';out.append(add);
- add.onclick=()=>{if(a.body.value.length+summary.length>498){err.textContent='Encurte a mensagem para incluir a evolução.';return}a.body.value=(a.body.value+'\n'+summary).trim();a.topic.value='Evolução';out.replaceChildren()}
+ add.onclick=()=>{if(a.body.value.length+summary.length>498){err.textContent='Encurte a mensagem para incluir a evolução.';return}a.body.value=(a.body.value+'\n'+summary).trim();a.body.oninput();a.topic.value='Evolução';out.replaceChildren()}
  };
  f.onsubmit=e=>{
- e.preventDefault();if(!d.open||!can()||owner!==who())return;
+ e.preventDefault();if(submit.disabled||!d.open||!can()||owner!==who())return;
  const payload=profile?{op:'profile',name:a.nick.value.trim(),bio:a.bio.value.trim(),pic}:{op:'post',body:a.body.value.trim(),anon:a.anon.checked,topic:reply?x.topic:a.topic.value,pic,target:reply?x?.id:undefined,replace:isNew?x?.id:undefined};
  if(profile?payload.name.length<2:!payload.body){err.textContent='Confira o preenchimento.';return}
  if(remote&&!confirm('Se aprovado pelo filtro automático, o conteúdo ficará público. Continuar?'))return;
- submit.disabled=true;err.textContent='Verificando…';
- send(payload).then(msg=>{if(d.open){submit.disabled=false;err.textContent=msg||'Atualize o feed antes de reenviar.'}})
+ submit.disabled=true;err.textContent='Verificando…';f.inert=true;
+ send(payload).then(msg=>{if(d.open){f.inert=false;submit.disabled=false;err.textContent=msg||'Atualize o feed antes de reenviar.'}})
  }
 }
 return {enter,sync}
