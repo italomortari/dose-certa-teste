@@ -241,34 +241,66 @@ const alarm23=(()=>{
   const r=await fetch(config.url+'/rest/v1/rpc/dc_schedule23',{headers,method:'POST',body:JSON.stringify({owner_id:uid,op,...args}),signal:AbortSignal.timeout(15000)});
   if(!r.ok)throw Error();return r.json()
  }
- function paint(){enable.textContent=enabled()?'Desativar avisos em segundo plano':'Ativar notificações neste dispositivo'}
+ const supported=()=>remote&&'Notification'in window&&'PushManager'in window&&!!navigator.serviceWorker;
+ const allowed=()=>supported()&&Notification.permission==='granted';
+ const tip=document.createElement('section');
+ tip.hidden=true;tip.id='pushTip10';tip.setAttribute('aria-live','polite');
+ tip.style.cssText='padding:16px;border-radius:18px;background:#f7f1ff;border:1px solid #e3d2ff;color:#36155c;scroll-margin:90px 0;font-size:13px;line-height:1.5';
+ tip.innerHTML='<b style="display:block;font-size:15px"></b><p style="margin:6px 0 10px"></p><button type="button" class="dc-button"></button><button type="button" style="display:block;width:100%;padding:8px;color:#673199;font-weight:600">Agora não</button>';
+ status.after(tip);
+ const [activate,later]=tip.querySelectorAll('button');
+ later.onclick=()=>{tip.hidden=true};
+ function prompt10(saved=false,scroll=true){
+  const blocked=supported()&&Notification.permission==='denied';
+  tip.querySelector('b').textContent=(saved?'Lembrete salvo. ':'')+(!supported()?'Notificações indisponíveis':blocked?'Notificações bloqueadas':'Ative os avisos neste aparelho');
+  const ios=/iPad|iPhone|iPod/.test(navigator.userAgent);
+  tip.querySelector('p').textContent=!supported()?(ios?'Adicione o Dose Certa à Tela de Início pelo Safari. Abra pelo ícone para ativar os avisos.':'Abra o app em um navegador compatível com notificações, como o Chrome no Android.'):
+   blocked?(ios?'No iPhone, abra Ajustes → Notificações → Dose Certa e permita as notificações. Depois volte aqui.':'No Chrome, abra o site, toque no ícone ao lado do endereço e escolha Permissões → Notificações → Permitir. No Android, confira também Configurações → Apps → Dose Certa ou Chrome → Notificações. Depois volte aqui.'):
+   'Para receber o aviso mesmo com o app fechado, ative as notificações.'+(allowed()?'':' Quando o aparelho perguntar, toque em Permitir.');
+  activate.textContent=blocked?'Já permiti · verificar agora':allowed()?'Ativar avisos':'Ativar notificações';
+  activate.hidden=!supported();later.textContent=blocked||!supported()?'Entendi':'Agora não';
+  tip.hidden=false;
+  if(scroll)tip.scrollIntoView({behavior:'smooth',block:'center'})
+ }
+ activate.onclick=()=>{
+  permission(true)
+ };
+ function paint(){
+  enable.textContent=enabled()?'Desativar avisos em segundo plano':'Ativar notificações neste dispositivo';
+  if(!entitled()||enabled()&&allowed())tip.hidden=true
+ }
  const pack=()=>({tz:zone(),items:readList(RKEY).filter(r=>r.enabled!==false).map(r=>({d:r.date,t:r.time,i:interval23(r)}))});
  function sync(force=false){
-  if(!enabled()||!entitled())return;
+  if(!enabled()||!entitled()||!allowed())return;
   const uid=member.id,body=pack(),hash=JSON.stringify([uid,body]);
   if(!force&&hash===last)return;
   last=hash;
   serial=serial.then(async()=>{
    if(!enabled()||uid!==member?.id)return;
    const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();
-   if(!sub||sub.endpoint!==stored(deviceKey)?.endpoint||Notification.permission!=='granted')throw Error();
+   if(!sub||sub.endpoint!==stored(deviceKey)?.endpoint||!allowed()){if(uid===member?.id)prompt10(false,false);throw Error()}
    await rpc(uid,'set',{device:sub.endpoint,...body});
    if(enabled()&&uid===member?.id)notice('Avisos em segundo plano ativos · '+body.tz+' · '+body.items.length+' lembrete(s).')
   }).catch(()=>{last='';if(uid===member?.id)notice('Confira a conexão e as permissões. A agenda no servidor pode estar desatualizada. Tente ativar novamente.')});
   return serial
  }
- async function permission(){
+ async function permission(repair=false){
   if(!requirePro())return;
-  if(!remote||!('Notification'in window)||!('PushManager'in window)||!navigator.serviceWorker)return notice('Use um navegador compatível. No iPhone, adicione o app à tela de início e abra por lá.');
-  const uid=member.id;enable.disabled=true;
+  if(!supported())return prompt10();
+  const uid=member.id;activate.disabled=enable.disabled=true;
   try{
-   if(enabled()){
+   if(enabled()&&!repair){
     await serial;
     await rpc(uid,'off',{device:stored(deviceKey).endpoint});
-    localStorage.removeItem(deviceKey);last='';paint();notice('Avisos em segundo plano desativados.');
+    localStorage.removeItem(deviceKey);last='';tip.hidden=true;paint();notice('Avisos em segundo plano desativados.');
     const s=await (await navigator.serviceWorker.ready).pushManager.getSubscription();await s?.unsubscribe();return
    }
-   if(await Notification.requestPermission()!=='granted')return notice('Permita notificações nas configurações deste site e tente de novo.');
+   if(Notification.permission==='denied'||(!allowed()&&await Notification.requestPermission()!=='granted')){
+    if(member?.id===uid){notice('O lembrete continua salvo. Os avisos em segundo plano estão desativados.');prompt10()}
+    return
+   }
+   if(uid!==member?.id||!entitled())return;
+   notice('Ativando avisos…');
    const reg=await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>setTimeout(reject,12000))]);
    let sub=await reg.pushManager.getSubscription();
    if(sub&&stored(deviceKey)?.uid!==uid){await sub.unsubscribe();sub=null}
@@ -279,7 +311,7 @@ const alarm23=(()=>{
    await rpc(uid,'set',{device:sub.endpoint,...pack()});
    persist(deviceKey,{uid,endpoint:sub.endpoint});paint();await sync(true)
   }catch{notice('Não foi possível concluir. Confira a conexão, as permissões e tente de novo.')}
-  finally{enable.disabled=false}
+  finally{activate.disabled=enable.disabled=false}
  }
  const save=document.querySelector('[onclick="addReminder()"]');
  function reset(){
@@ -296,11 +328,12 @@ const alarm23=(()=>{
   if(!edit&&list.length>=40)return notice('Limite de 40 lembretes neste teste.');
   if(edit){const i=list.findIndex(a=>a.id===edit);if(i<0)return reset();list[i]={...r,id:edit}}
   else list.push({...r,id:crypto.randomUUID()});
-  persist(RKEY,list);reset();notice('Lembrete salvo neste navegador.');render()
+  persist(RKEY,list);reset();notice('Lembrete salvo neste navegador.');render();
+  if(!enabled()||!allowed())prompt10(true)
  }
  function render(){
   if(!entitled())return;
-  if(owner!==member.id){reset();last='';owner=member.id}
+  if(owner!==member.id){reset();tip.hidden=true;last='';owner=member.id}
   paint();const list=readList(RKEY),box=byId('reminderList');box.replaceChildren();
   if(!list.length)box.textContent='Nenhum lembrete cadastrado.';
   for(const r of list){
@@ -567,7 +600,7 @@ const journey23=(()=>{
  const draw=window.drawTracking;
  window.drawTracking=function(){draw();if(entitled())render()};
  const prior=window.paintAccount;
- window.paintAccount=function(){prior();if(!entitled()){hero.replaceChildren();hub.replaceChildren();editor.open=false;source.value='';configure();byId('cancelEdit23').click();byId('goalError23').textContent='';byId('preview23').textContent='';byId('days23').value='';byId('period23').hidden=true}}
+ window.paintAccount=function(){prior();if(!entitled()){hero.replaceChildren();hub.replaceChildren();editor.open=false;source.value='';configure();byId('cancelEdit23').click();byId('pushTip10').hidden=true;byId('goalError23').textContent='';byId('preview23').textContent='';byId('days23').value='';byId('period23').hidden=true}}
  return {add,render}
 })();
 renderGoals=journey23.render;addGoal=journey23.add;
