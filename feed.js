@@ -34,6 +34,70 @@ function draft24(body,pic){
  switchTab('feed');
  pending24={body,pic,topic:'Evolução',anon:false,uid:who(),ticket:seq}
 }
+let photos=false,searchMode=false,term='',results=[],offset=0,more=false;
+const tag111=u=>u.username?'<small class="tag111">@'+esc(u.username)+'</small>':'';
+function peoplePage(){
+ return '<div class="tabs17">'+btn('home111','Feed','Feed')+btn('people111','Pesquisar pessoas','Pessoas',true)+'</div><section class="public110"><h2>Pesquisar pessoas</h2><form id="find111"><input type="search" placeholder="Nome ou @usuário" aria-label="Nome ou usuário" maxlength="33" required value="'+esc(term)+'"><button class="dc-button">Buscar</button></form><div id="status17" role="status"></div>'+
+ results.map((u,i)=>'<button type="button" class="row111" data-do="person111" data-i="'+i+'"><span class="avatar17">'+(ownPic(u.pic)?'<img alt="" src="'+u.pic+'">':esc(u.name[0]))+'</span><span>'+esc(u.name)+tag111(u)+'</span></button>').join('')+
+ (offset?btn('before111','Anterior','← Anterior'):'')+(more?btn('after111','Próxima','Próxima →'):'')+'</section>'
+}
+async function find111(n){
+ const input=byId('find111').querySelector('input'),status=byId('status17')
+ term=input.value.trim().replace(/^@/,'')
+ const ticket=++seq
+ if(term.length<2){results=[];more=false;offset=0;draw();byId('status17').textContent='Digite pelo menos duas letras.';return}
+ status.textContent='Buscando…'
+ try{
+  const res=await api(member?'feed':'feedPublic',{payload:{op:'read',search:term,page:n}})
+  if(ticket!==seq||!status.isConnected)return
+  results=res.people.slice(0,12);more=res.people.length>12;offset=n;draw()
+  if(!results.length)byId('status17').textContent='Nenhum perfil encontrado.'
+ }catch{status.textContent='Não foi possível pesquisar. Tente novamente.'}
+}
+function progress111(v){
+ if(!v)return ''
+ return (v.badges.length?'<div class="badges111">'+v.badges.map(n=>'<span>★ '+n+(n===1?' dia':' dias')+'</span>').join('')+'</div><small>Dias com registros · informado pelo perfil</small>':'')+
+ (v.stats.length?'<div class="summary111"><strong>Minha evolução</strong>'+v.stats.map(({key,delta})=>'<div><span>'+esc(bioFields[key][0])+'</span><b>'+(delta>0?'+':'')+delta.toLocaleString('pt-BR')+' '+(bioFields[key][1]==='%'?'p.p.':bioFields[key][1])+'</b></div>').join('')+'<small>Variação entre exames · atualizada pelo perfil</small></div>':'')
+}
+function extras111(f,u){
+ const name=f.elements.nick.closest('label')
+ name.insertAdjacentHTML('afterend','<label>@usuário<input name="username" autocomplete="off" autocapitalize="none" maxlength="25" placeholder="Ex. ana_silva" value="'+esc(u.username||'')+'"></label><small>De 3 a 24 caracteres. Comece com uma letra. Use letras sem acento, números ou _.</small>')
+ const v=u.showcase||{badges:[],stats:[]},days=new Set([...trackLog().map(x=>x.at.slice(0,10)),...getDiaryEntries().map(x=>x.date)]).size
+ const exams=trackLog().filter(x=>x.kind==='bio'),first=exams[0],last=exams.at(-1)
+ const shared=first&&first.at.slice(0,10)!==last.at.slice(0,10)?['weight','fat','muscleKg','lean','fatKg','waist','abdomen','bmi'].filter(k=>[first,last].every(x=>x[k]!=null&&x[k]!==''&&Number.isFinite(+x[k]))).map(key=>({key,delta:Math.round((last[key]-first[key])*100)/100})):[]
+ const box=document.createElement('div');box.className='pinEdit110'
+ const fmt=x=>x.at.slice(0,10).split('-').reverse().join('/')
+ box.innerHTML='<strong>Medalhas públicas</strong><p>Escolha os marcos de dias registrados no Diário.</p>'+
+ [1,3,7,30].map(n=>'<label><input type="checkbox" name="medal" value="'+n+'" '+(v.badges.includes(n)?'checked':days<n?'disabled':'')+'> ★ '+n+(n===1?' dia':' dias')+'</label>').join('')+
+ '<br><strong>Resumo da bioimpedância</strong><p>Compartilhe até 3 variações. Os valores originais, as datas e os exames ficam fora do perfil. A cópia só muda ao atualizar e salvar.</p>'+
+ (shared.length?'<p>'+fmt(first)+' → '+fmt(last)+'</p><button type="button" class="refresh111">Usar estes exames</button>':'<p>Registre dois exames em dias diferentes com medidas em comum para calcular a variação.</p>')+
+ '<div class="choices111"></div><h3>Prévia pública</h3><div class="preview111"></div>'
+ f.querySelector('.pinEdit110').after(box)
+ let pool
+ const selected=()=>({badges:[...box.querySelectorAll('[name=medal]:checked')].map(x=>+x.value),stats:[...box.querySelectorAll('[name=stat]:checked')].map(x=>pool[x.value])})
+ function preview(){
+  const val=selected()
+  box.querySelectorAll('[name=stat]').forEach(x=>x.disabled=!x.checked&&val.stats.length>=3)
+  box.querySelector('.preview111').innerHTML=progress111(val)||'Nenhuma medida ou medalha selecionada.'
+ }
+ function fill(list,keep){
+  pool=list
+  box.querySelector('.choices111').innerHTML=list.map(({key,delta},i)=>'<label><input type="checkbox" name="stat" value="'+i+'" '+(keep?'checked':'')+'> '+esc(fieldTitle(key))+' · '+(delta>0?'+':'')+delta.toLocaleString('pt-BR')+(key==='fat'?' p.p.':'')+'</label>').join('')
+  preview()
+ }
+ box.onchange=preview
+ if(shared.length)box.querySelector('.refresh111').onclick=()=>fill(shared,false)
+ fill(v.stats.length?v.stats:shared,!!v.stats.length)
+ return selected
+}
+function cards111(a){
+ const items=data.posts.filter(x=>!x.parent&&!x.anon&&x.approved&&x.handle===a.handle)
+ if(!items.length)return '<p class="empty17">Nenhuma publicação nesta página.</p>'
+ if(!photos)return items.map(x=>card(x)).join('')
+ return '<div class="grid111">'+items.filter(x=>ownPic(x.pic)).map(x=>'<button type="button" data-do="photo111" data-i="'+data.posts.indexOf(x)+'"><img alt="Abrir foto da publicação" src="'+x.pic+'"></button>').join('')+'</div>'
+}
+
+
 let author='',page=0,fromProfile=false,launch=null,editing=false,scrollBack=0;
 function mine(edit){
  if(!member)return openAccountModal('login')
@@ -41,19 +105,21 @@ function mine(edit){
 }
 function visit(key,n=0){
  if(!author)scrollBack=window.scrollY
- author=key;page=n;expanded='';data=null
+ if(author!==key)photos=false;author=key;page=n;expanded='';data=null
  window.scrollTo(0,0);send()
 }
 function authorPage(){
  const a=data.author
- const back=btn('back110','Voltar','← '+(fromProfile?'Meu perfil':'Feed'))
+ const back=btn('back110','Voltar','← '+(fromProfile?'Meu perfil':searchMode?'Pessoas':'Feed'))
  if(!a||data.unavailable)return back+'<p class="empty17">Perfil indisponível.</p><div id="status17"></div>'
  const pin=a.highlight
  const avatar=ownPic(a.pic)?'<img src="'+a.pic+'" alt="">':esc(a.name.slice(0,1))
  const actions=a.own?(can()?btn('edit110','Editar perfil','Editar perfil'):''):btn('follow110','Seguir perfil',a.following?'Seguindo':'+ Seguir',a.following)
  return `<div class="line17 head17">${back}${btn('refresh','Atualizar',icon('refresh'))}</div>
- <section class="public110"><div class="line17"><div class="portrait110">${avatar}</div><div><h2>${esc(a.name)}</h2><small>${a.count} ${a.count===1?'publicação':'publicações'}</small></div>${actions}</div>
+ <section class="public110"><div class="line17"><div class="portrait110">${avatar}</div><div><h2>${esc(a.name)}</h2>${tag111(a)}<small>${a.count} ${a.count===1?'publicação':'publicações'}</small></div>${actions}</div>
+ <div class="counts111"><span><b>${a.followers||0}</b> seguidores</span><span><b>${a.follows||0}</b> seguindo</span></div>
  ${a.bio?'<p>'+esc(a.bio)+'</p>':a.own?'<p>Adicione uma bio para se apresentar à comunidade.</p>':''}
+ ${progress111(a.showcase)}${a.own&&(a.showcase?.stats.length||a.showcase?.badges.length)?btn('hide111','Ocultar resumo e medalhas','Ocultar resumo e medalhas'):''}
  ${pin?`<div class="pin110"><small>OBJETIVO EM DESTAQUE</small>
  <div class="line17"><strong>${esc(pin.title)}</strong><b>${Number(pin.pct)}%</b></div>
  <progress max="100" value="${Number(pin.pct)}" aria-label="Progresso do objetivo"></progress>
@@ -62,8 +128,9 @@ function authorPage(){
  <div id="status17" role="status">${esc(notice)}</div>
  <div class="line17 section110"><h3>Publicações</h3>${a.own&&can()?btn('new','Publicar','＋ Publicar'):''}</div>
  ${a.own?'<small>Só aparecem aqui publicações públicas com seu nome.</small>':''}
- ${data.posts.filter(x=>!x.parent&&!x.anon&&x.approved&&x.handle===a.handle).map(x=>card(x)).join('')||'<p class="empty17">Nenhuma publicação nesta página.</p>'}
- <div class="line17">${page?btn('prev110','Mais recentes','← Mais recentes'):''}${(page+1)*12<a.count?btn('next110','Mais antigas','Mais antigas →'):''}</div><div id="editor17"></div>`
+ <div class="tabs17">${btn('list111','Publicações','Lista',!photos)}${btn('photos111','Grade de fotos','Fotos · '+(a.photos||0),photos)}</div>
+ ${cards111(a)}
+ <div class="line17">${page?btn('prev110','Mais recentes','← Mais recentes'):''}${(page+1)*12<(photos?a.photos:a.count)?btn('next110','Mais antigas','Mais antigas →'):''}</div><div id="editor17"></div>`
 }
 function pinEditor(f,u){
  const a=f.elements, pin=u.highlight,goals=journey23.publicGoals()
@@ -82,7 +149,7 @@ function pinEditor(f,u){
 }
 
 function enter(tab){
- fromProfile=!!launch;editing=!!launch?.edit;launch=null;author=fromProfile?'self':'';page=0;scrollBack=0;
+ searchMode=photos=more=false;term='';results=[];offset=0;fromProfile=!!launch;editing=!!launch?.edit;launch=null;author=fromProfile?'self':'';page=0;scrollBack=0;
 
  pending24=null;
  seq++;busy=false;owner=who();data=null;root().replaceChildren();view='Tudo';expanded='';notice='';
@@ -92,19 +159,20 @@ function sync(){if(activeTab==='feed'&&owner!==who())enter('feed')}
 function guard(){if(can())return true;openProModal(isBusiness());return false}
 async function send(p={op:'read'}){
  if(busy)return;
- if(p.op!=='read'&&!['block','unblock','report','delete','unpin'].includes(p.op)&&!guard())return;
+ if(p.op!=='read'&&!['block','unblock','report','delete','unpin','hide111'].includes(p.op)&&!guard())return;
  if(!member&&p.op!=='read')return openAccountModal('login',false);
  const ticket=++seq;busy=true;
  if(!data)root().innerHTML='<p>Carregando comunidade…</p>';
  try{
- if(author)p={...p,author,page};
+ if(author)p={...p,author,page,photos};
  const next=remote?await api(member?'feed':'feedPublic',{payload:p}):local(p);
  if(ticket!==seq||owner!==who())return;
  if(p.op==='profile'&&member&&next.profile){
   const {name,bio,pic}=next.profile;member.social={nickname:name,avatar:pic,bio};paintAccount()
  }
  data=next;notice=remote&&['post','profile'].includes(p.op)?(p.op==='profile'?'Perfil aprovado e atualizado.':'Publicado após verificação automática.'):p.op==='report'?(remote?'Denúncia enviada.':'Ocultado apenas neste aparelho.'):p.op==='profile'?'Perfil atualizado.':p.op==='post'?'Publicado neste aparelho.':'';
- if(p.op==='post'&&!p.target)view='Tudo';
+ if(p.op==='pin111'&&author&&page&&p.on){busy=false;page=0;window.scrollTo(0,0);return send()}
+ if(p.op==='post'&&!p.target){view='Tudo';if(author){page=0;photos=false;if(p.anon)author='';busy=false;return send()}}
  draw()
  if(editing&&data.author?.own&&can()){editing=false;editor('profile')}
  if(pending24?.ticket===ticket&&pending24.uid===who()&&entitled()){
@@ -123,31 +191,47 @@ function card(x,reply=false){
  const clickable=!x.anon&&x.handle&&!x.team
  const children=data.posts.filter(r=>r.parent===x.id),count=data.posts.filter(r=>r.root===x.id).length;
  return `<article class="${reply?'reply17':'post17'}" data-index="${data.posts.indexOf(x)}"><div class="line17">${clickable?'<button type="button" data-do="visit110" aria-label="Ver perfil de '+esc(x.name)+'" class="by110">':''}<span class="avatar17">${x.team?'<img src="./v21-king.webp" alt="">':ownPic(x.avatar)?'<img src="'+x.avatar+'" alt="">':esc(x.name.slice(0,1).toUpperCase())}</span>
- <span class="identity17"><b>${esc(x.name)}${x.badge?' · ✓ '+esc(x.badge):''}</b><small>${!x.approved?'Somente você · ':''}${x.team?'Equipe':new Date(x.created).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})} · ${esc(x.topic)}</small></span>${clickable?'</button>':''}
+ <span class="identity17"><b>${esc(x.name)}${x.badge?' · ✓ '+esc(x.badge):''}</b>${x.anon?'':tag111(x)}<small>${!x.approved?'Somente você · ':''}${x.team?'Equipe':new Date(x.created).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})} · ${esc(x.topic)}</small></span>${clickable?'</button>':''}
  ${!x.own&&x.handle?btn('follow','Seguir perfil',x.following?'Seguindo':'+ Seguir',x.following):''}</div>
 
+ ${!reply&&author&&x.pinned?'<small class="tag111">★ Fixada</small>':''}
  <p>${esc(x.body)}</p>${ownPic(x.pic)?'<img class="photo17" alt="Foto da publicação" src="'+x.pic+'">':''}
  ${remote&&x.own&&!x.approved&&!reply?btn("review","Revisar e publicar","Revisar e publicar"):""}
  <div class="line17 actions17">${btn('like','Curtir',icon('heart')+x.likes,x.liked)}
  ${reply?btn('reply','Responder','Responder'):btn('comments','Comentários',icon('chat')+count,expanded===x.id)}
  ${!reply?btn('save','Salvar',icon('save'),x.saved):''}
  ${x.own?btn('delete','Excluir','Excluir'):btn('more','Opções','•••')}</div>
+ ${!reply&&x.own&&!x.anon&&x.approved&&can()?btn('pin111','Fixar ou desafixar',x.pinned?'Desafixar do perfil':'Fixar no perfil'):''}
  ${!reply&&expanded===x.id?'<div class="thread17">'+data.posts.filter(r=>r.root===x.id).reverse().map(r=>`<small>${r.parent!==x.id?'Em resposta a '+esc(data.posts.find(t=>t.id===r.parent)?.name||'comentário'):''}</small>`+card(r,true)).join('')+btn('reply','Comentar','＋ Comentar')+'</div>':''}</article>`
 }
 function draw(){
+ const unread=data.alerts.filter(x=>Date.parse(x.at)>(Date.parse(stored(key()+'.seen'))||0)).length;
  const filters=['Tudo','Seguindo',...topics,'Salvos'],posts=data.posts.filter(x=>!x.parent&&(view==='Tudo'||view===x.topic||view==='Seguindo'&&x.following||view==='Salvos'&&x.saved));
  const days=entitled()?new Set([...trackLog().map(r=>r.at.slice(0,10)),...getDiaryEntries().map(r=>r.date)]).size:0;
- root().innerHTML=author?authorPage():`<div class="line17 head17"><h2>Comunidade</h2>${btn('refresh','Atualizar',icon('refresh'))}${btn('alerts','Notificações',icon('bell')+(data.alerts.some(x=>x.at>(stored(key()+'.seen')||''))?'●':''))}${btn('profile','Meu perfil público',icon('user'))}</div>
+ root().innerHTML=author?authorPage():searchMode?peoplePage():`<div class="line17 head17"><h2>Comunidade</h2>${btn('refresh','Atualizar',icon('refresh'))}${btn('alerts','Notificações',icon('bell')+(unread?'<span class="unread111">'+unread+'</span>':''))}${btn('profile','Meu perfil público',icon('user'))}</div>
+ <div class="tabs17">${btn('home111','Feed','Feed',true)}${btn('people111','Pesquisar pessoas','Pessoas')}</div>
  <div class="compose17"><button data-do="new">＋　Compartilhar com a comunidade</button><small>${remote?'Filtro automático ativo. O conteúdo aprovado fica público.':'Modo local · só este perfil vê o que você publica aqui.'}</small></div>
  <div class="tabs17">${filters.map((g,i)=>btn('tab'+i,g,g,g===view)).join('')}</div>
  <div id="status17" role="status">${esc(notice)}</div>
  ${posts.map(x=>card(x)).join('')||'<div class="empty17">Nenhuma publicação aqui ainda.</div>'}
  ${entitled()?'<div class="streak16">★ '+days+' dia(s) de registro · '+[1,3,7,30].filter(x=>days>=x).length+'/4 conquistas<small>Somente você vê estes dados.</small></div>':''}
  <div id="editor17"></div>`;
+ if(byId('find111'))byId('find111').onsubmit=e=>{e.preventDefault();find111(0)}
  root().onclick=e=>{
  const b=e.target.closest('button[data-do]');if(!b||busy)return;
  const op=b.dataset.do,x=data.posts[b.closest('article')?.dataset.index];
+ if(op==='people111'||op==='home111'){seq++;searchMode=op==='people111';if(searchMode)draw();else send();return}
+ if(op==='person111')return visit(results[b.dataset.i].handle)
+ if(op==='after111'||op==='before111')return find111(offset+(op==='after111'?1:-1))
+ if(op==='pin111')return send({op,target:x.id,on:!x.pinned})
+ if(op==='hide111')return send({op})
+ if(op==='list111'||op==='photos111'){photos=op==='photos111';return visit(author)}
+ if(op==='photo111'){
+  const item=data.posts[b.dataset.i]
+  return sheet('Publicação','<img class="photo17" alt="Foto" src="'+ownPic(item.pic)+'"><p>'+esc(item.body)+'</p>')
+ }
  if(op==='back110'){
+  if(searchMode){author='';photos=false;page=0;draw();find111(offset);return}
   if(fromProfile)return switchTab('menu')
   author='';page=0;expanded='';data=null;const ticket=seq+1
   send().then(()=>{if(seq===ticket)window.scrollTo(0,scrollBack)});return
@@ -164,8 +248,8 @@ function draw(){
  if(op==='comments'){expanded=expanded===x.id?'':x.id;draw();return}
  if(op==='more')return options(x);
  if(op==='delete'){ask23('Excluir publicação e respostas?').then(ok=>{if(ok&&owner===who()&&can())send({op,target:x.id})});return}
+ if(op==='alerts'&&member)return alerts();
  if(!guard())return;
- if(op==='alerts')return alerts();
  if(['new','profile','reply'].includes(op))return editor(op,x);
  if(['like','save','follow'].includes(op))send({op,target:op==='follow'?x.handle:x.id,on:!x[{like:'liked',save:'saved',follow:'following'}[op]]});
  };
@@ -181,8 +265,9 @@ function options(x){
  d.querySelectorAll('.dc-button').forEach((b,i)=>b.onclick=async()=>{if(await ask23(b.textContent+'?')){d.close();send({op:i?'block':'report',target:x.id,on:true})}})
 }
 function alerts(){
- const d=sheet('Notificações',data.alerts.map(x=>'<p>'+({like:'Curtiram sua publicação',follow:'Alguém começou a seguir você',reply:'Responderam à sua publicação'})[x.type]+' · '+new Date(x.at).toLocaleString('pt-BR')+'</p>').join('')||'<p>Sem novas interações. Atualize o feed para conferir.</p>');
- persist(key()+'.seen',new Date().toISOString());d.addEventListener('close',draw,{once:true})
+ const d=sheet('Notificações',data.alerts.map((x,i)=>'<button class="row111" type="button" data-alert="'+i+'" '+(!x.handle?'disabled':'')+'><span><b>'+esc(x.name||'Alguém')+'</b> '+({like:'curtiu sua publicação',follow:'começou a seguir você',reply:'respondeu à sua publicação'})[x.type]+'<small>'+new Date(x.at).toLocaleString('pt-BR')+'</small></span></button>').join('')||'<p>Sem novas interações. Atualize o Feed para conferir.</p>')
+ d.querySelectorAll('[data-alert]').forEach(b=>b.onclick=()=>{const h=data.alerts[b.dataset.alert].handle;if(h){d.onclose=null;d.remove();visit(h)}})
+ persist(key()+'.seen',data.alerts[0]?.at||new Date().toISOString());d.addEventListener('close',()=>{if(data&&activeTab==='feed')draw()},{once:true})
 }
 const pictogram=path=>'<svg aria-hidden="true" viewBox="0 0 24 24">'+path+'</svg>';
 const landscape=pictogram('<rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="m4 18 5-5 3 3 4-5 5 6"/>');
@@ -283,7 +368,7 @@ function editor(mode,x){
  let pic=profile?ownPic(u.pic):isNew?ownPic(x?.pic):'';
  if(isNew&&x){a.body.value=x.body;a.topic.value=x.topic;a.anon.checked=x.anon}
  d.classList.add('composer22');
- if(profile)pinEditor(f,u);
+ if(profile)pinEditor(f,u);const selected111=profile?extras111(f,u):null;
  const text=profile?a.bio:a.body,counter=f.querySelector('output');
  text.oninput=()=>{counter.value=text.value.length+' / '+text.maxLength};text.oninput();
  if(!reply){
@@ -334,6 +419,11 @@ function editor(mode,x){
  f.onsubmit=e=>{
  e.preventDefault();if(submit.disabled||!d.open||!can()||owner!==who())return;
  const payload=profile?{op:'profile',name:a.nick.value.trim(),bio:a.bio.value.trim(),pic}:{op:'post',body:a.body.value.trim(),anon:a.anon.checked,topic:reply?x.topic:a.topic.value,pic,target:reply?x?.id:undefined,replace:isNew?x?.id:undefined};
+ if(profile){
+  const id=a.username.value.trim().replace(/^@/,'').toLowerCase()
+  if(id||u.username)payload.username=id
+  payload.showcase=selected111()
+ }
  if(profile)payload.highlight=a.pinEnabled.checked?{title:a.pinTitle.value.trim(),pct:Number(a.pct.value),story:a.story.value.trim()}:null;
  if(profile?payload.name.length<2:!payload.body){err.textContent='Confira o preenchimento.';return}
 
