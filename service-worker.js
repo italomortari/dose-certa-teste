@@ -25,4 +25,9 @@ self.addEventListener('notificationclick',event=>{
     const inScope=list.find(c=>c.url.startsWith(self.registration.scope));
     return inScope?inScope.focus():clients.openWindow('./index.html');
   }));
+});self.addEventListener('push',event=>{
+ event.waitUntil(self.registration.showNotification('Dose Certa',{
+  body:'Você tem um lembrete. Abra o app para conferir seu planejamento.',
+  tag:'dose-certa-reminder',icon:'./dose-v21-192.png',badge:'./dose-v21-192.png'
+ }))
 });
