@@ -1,4 +1,4 @@
-// Identidade e assinatura. Os registros do Diário e os campos opcionais ficam no aparelho.
+// Identidade e assinatura. Armazenamento local com backup privado opcional.
 const config=window.DC_CONFIG || {online:true}, remote=config.online;
 const memberKey='dc13.member.', sessionKey='dc13.session.'+(remote?'remote':'local');
 const extraFields=['birth','phone','city','state','mainGoal','height','startWeight','treatment','started','clinician','conditions'];
@@ -39,7 +39,7 @@ function setMember(next){
 function initAccounts(){
  if(remote){
   byId('homeAccessText').setAttribute('aria-live','polite');
-  byId('personalFields').querySelector('p.fine').textContent='Nome, e-mail e plano ficam no servidor. Os campos opcionais e o Diário ficam só neste navegador. Limpar os dados do site pode apagá-los.';
+  byId('personalFields').querySelector('p.fine').textContent='Nome, e-mail e plano ficam no servidor. O Diário e os campos opcionais ficam neste navegador. A cópia privada na nuvem é opcional.';
   const note=byId('accountModal').querySelector('#backPlans + p');
   if(note)note.textContent='Teste online · Use dados fictícios. O perfil público e as interações do Feed ficam no servidor.';
  }
@@ -84,6 +84,7 @@ function initAccounts(){
 }
 function italo(){return {id:'italo',name:'Ítalo Mortari',email:DEMO_EMAIL,kind:'personal'}}
 function paintAccount(){
+ vault22.paint();
  const business=isBusiness();
  byId('userGreeting').textContent=member?profileName():'Acesso gratuito';
  byId('menuProfileName').textContent=profileName();
@@ -99,7 +100,7 @@ function paintAccount(){
  visible('menuLoginBtn',!member);visible('menuLogoutBtn',!!member);visible('menuAccount',!!member);
  byId('headerPlan').textContent=business?'Rede':isProActive?'Perfil':'PRO';
  byId('headerPlan').onclick=member?handleHomeAccount:()=>openProModal();
- byId('homeAccessText').textContent=member?accountStatus()+(isProActive?' · Diário e exames só neste navegador. Conta e Feed no servidor.':''):'O Medidor, o IMC, os guias e a busca de profissionais são gratuitos e dispensam cadastro.';
+ byId('homeAccessText').textContent=member?accountStatus()+(isProActive?' · Conta e Feed no servidor. Backup privado opcional.':''):'O Medidor, o IMC, os guias e a busca de profissionais são gratuitos e dispensam cadastro.';
  byId('homePlans').textContent=business?'Ver minha divulgação':member?'Ver assinatura':'PRO a partir de R$ 8/mês no anual · Ver planos';
  byId('homePlans').onclick=business?handleHomeAccount:()=>openProModal();
  visible('networkJoin',!business);visible('networkLogin',!member);visible('networkPrivate',business);
@@ -323,6 +324,7 @@ async function api(action,args={}){
    }
    headers.Authorization='Bearer '+t.access;
  }
+ if(action==="vault22")return headers;
  const r=await fetch(config.url+'/functions/v1/dose-certa',{method:'POST',headers,body:JSON.stringify({action,...args}),cache:'no-store'});
  const result=await r.json();
  if(!r.ok)throw Error(result.error||'Serviço indisponível. Tente novamente.');
@@ -358,3 +360,208 @@ async function billingAction(plan){
  }catch(e){message.textContent=e.message}
  finally{busy=false}
 }
+
+// A senha do cofre é independente da conta. A chave só existe nesta aba.
+const vault22=(()=>{
+ const enc=new TextEncoder(),rand=n=>crypto.getRandomValues(new Uint8Array(n));
+ let id=null,live=null,dialog,pending=false,epoch=0,notice='',lastCheck=0;
+ const keys=u=>['dose_segura_diary_v1','doseCerta.reminders.v1','doseCerta.goals.v1','dc14.log','dc15.stock','dc13.details'].map(k=>k+'.'+u);
+ const read=u=>keys(u).map((k,i)=>JSON.parse(localStorage.getItem(k)??(i===5?'{}':'[]')));
+ const stamp=x=>JSON.stringify([x.rows,x.photos.map(p=>p.id)]);
+ const date=x=>new Date(x.at).toLocaleString('pt-BR');
+ const valid=n=>n===epoch&&id&&id===member?.id;
+ function check(n){if(!valid(n))throw Error('Sessão alterada.')}
+ function alert22(text){return Object.assign(new Error(text),{safe:true})}
+ function show(msg){
+  notice=msg;
+  for(const b of document.querySelectorAll('.vaultBtn22'))b.textContent='Backup privado · '+msg;
+  const status=dialog?.querySelector('[role=status]');if(status)status.textContent=msg;
+ }
+ function paint(){
+  const user=remote&&member?.kind==='personal'?member.id:null;
+  if(id!==user||live&&!entitled()){epoch++;id=user;live=null;notice='';dialog?.close()}
+  for(const anchor of ['homeAccess','accountIntro']){
+   const key=anchor+'Vault';
+   if(!byId(key)){
+    const b=document.createElement('button');b.id=key;b.type='button';b.className='vaultBtn22';
+    b.style.cssText='display:block;width:100%;border:1px solid #e0cff6;border-radius:14px;padding:12px 8px;color:#582495;background:#f6f0ff;font-size:12px;font-weight:600;margin:10px 0';
+    b.onclick=open;byId(anchor).after(b)
+   }
+   byId(key).hidden=!id;
+  }
+  show(notice||'Gerenciar')
+ }
+ async function rpc(n,op,expected=null,payload=null){
+  check(n);
+  const headers=await api('vault22');check(n);
+  const r=await fetch(config.url+'/rest/v1/rpc/vault22',{method:'POST',headers,cache:'no-store',signal:AbortSignal.timeout(45000),
+   body:JSON.stringify({op,owner_id:id,expected,payload,consent:op==='put'})});
+  if(!r.ok)throw alert22([401,403].includes(r.status)?'Confira o acesso PRO e entre novamente.':'Não foi possível sincronizar. Tente novamente.');
+  const x=await r.json();check(n);
+  if(x.conflict){live=null;dialog?.close();throw alert22('Outra versão detectada. Reabra o backup para comparar.')}
+  return x
+ }
+ async function deriveKey(password,salt){
+  const base=await crypto.subtle.importKey('raw',enc.encode(password),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt,hash:'SHA-256',iterations:600000},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])
+ }
+ function b64(data){
+  let s='';for(let i=0;i<data.length;i+=8192)s+=String.fromCharCode(...data.subarray(i,i+8192));
+  return btoa(s)
+ }
+ const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+ const algorithm=(iv,u)=>({name:'AES-GCM',iv,additionalData:enc.encode('dose-certa-v1:'+u)});
+ function gallery(n,replace){
+  const u=id;
+  return new Promise((resolve,reject)=>{
+   const req=indexedDB.open('dc15-gallery',1);
+   req.onupgradeneeded=()=>req.result.createObjectStore('photos',{keyPath:'id'}).createIndex('owner','owner');
+   req.onerror=reject;
+   req.onsuccess=()=>{
+    const db=req.result,tx=db.transaction('photos',replace?'readwrite':'readonly'),s=tx.objectStore('photos'),q=s.index('owner').getAll(u);
+    let before;
+    tx.oncomplete=()=>resolve(q.result);
+    tx.onabort=()=>{if(before)keys(u).forEach((k,i)=>{try{before[i]===null?localStorage.removeItem(k):localStorage.setItem(k,before[i])}catch{}});reject(Error())};
+    if(replace)q.onsuccess=()=>{
+     try{
+      check(n);
+      if(stamp({rows:read(u),photos:q.result})!==replace.prev)throw Error();
+      const existing=new Set(q.result.map(p=>p.id)),keep=new Set(replace.photos.map(p=>p.id));
+      for(const p of q.result)if(!keep.has(p.id))s.delete(p.id);
+      for(const p of replace.photos)if(!existing.has(p.id))s.add({...p,owner:u});
+      before=keys(u).map(k=>localStorage.getItem(k));
+      keys(u).forEach((k,i)=>persist(k,replace.rows[i]))
+     }catch{tx.abort()}
+    };
+    db.close()
+   }
+  })
+ }
+ async function snapshot(n){
+  const photos=await gallery(n);check(n);return {rows:read(id),photos}
+ }
+ async function compact(file){
+  const img=await createImageBitmap(file),c=document.createElement('canvas'),scale=Math.min(1,960/Math.max(img.width,img.height));
+  c.width=Math.max(1,Math.round(img.width*scale));c.height=Math.max(1,Math.round(img.height*scale));
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);img.close();
+  return c.toDataURL('image/jpeg',.78).split(',')[1]
+ }
+ async function upload(n,x,state){
+  const photos=[];let size=0;
+  for(const p of x.photos){
+   check(n);const data=await compact(p.file);size+=data.length;
+   if(size>3750000)break;
+   photos.push({id:p.id,date:p.date,time:p.time,data})
+  }
+  const raw=enc.encode(JSON.stringify({rows:x.rows,photos}));
+  check(n);if(size>3750000||raw.length>3749900){live=null;throw alert22('Sincronização pausada. Limite de 5 MB atingido. A cópia anterior foi preservada.')}
+  const iv=rand(12),cipher=await crypto.subtle.encrypt(algorithm(iv,id),state.key,raw);
+  const box='v1.'+b64(state.salt)+b64(iv)+b64(new Uint8Array(cipher));
+  const saved=await rpc(n,'put',state.rev,box);
+  live={...state,rev:saved.rev,at:saved.at,base:stamp(x)};lastCheck=Date.now();show('Sincronizado em '+date(saved))
+ }
+ async function unlock(n,cloud,password){
+  const salt=bytes(cloud.box.slice(3,27)),iv=bytes(cloud.box.slice(27,43)),key=await deriveKey(password,salt);
+  check(n);let x;
+  try{
+   const raw=await crypto.subtle.decrypt(algorithm(iv,id),key,bytes(cloud.box.slice(43)));
+   x=JSON.parse(new TextDecoder().decode(raw))
+  }catch{throw alert22('Senha incorreta ou cópia inválida. Nada foi substituído.')}
+  if(x.rows.length!==6||!x.rows.slice(0,5).every(Array.isArray)||!Array.isArray(x.photos))throw Error();
+  x.photos=x.photos.map(p=>({id:p.id,date:p.date,time:p.time,file:new Blob([bytes(p.data)],{type:'image/jpeg'})}));
+  return {x,state:{key,salt,rev:cloud.rev,at:cloud.at}}
+ }
+ async function execute(fn){
+  if(pending||!id)return;
+  const n=epoch;pending=true;
+  const card=dialog?.querySelector('.dc-card');if(card)card.inert=true;
+  try{await fn(n)}catch(e){if(valid(n))show(e.safe?e.message:'Operação pendente. Confira a conexão e o espaço no aparelho.')}
+  finally{pending=false;if(card)card.inert=false}
+ }
+ function tick(manual=false){
+  if(!live||!entitled()||(!manual&&(document.hidden||dialog?.open)))return;
+  return execute(async n=>{
+   const x=await snapshot(n);
+   if(stamp(x)!==live.base){show('Salvando…');await upload(n,x,live)}
+   else if(manual||Date.now()-lastCheck>60000){
+    const remote=await rpc(n,'status');lastCheck=Date.now();
+    if(remote.rev!==live.rev){live=null;show('Cópia alterada em outro aparelho. Reabra para conferir.');dialog?.close()}
+    else show('Sincronizado em '+date(remote))
+   }
+  })
+ }
+ function open(){
+  if(pending||!id)return;
+  if(!dialog){
+   dialog=document.createElement('dialog');dialog.className='dc-sheet';dialog.id='cloud22';dialog.setAttribute('aria-labelledby','cloudTitle22');
+   document.body.append(dialog);
+   dialog.oncancel=e=>{if(pending)e.preventDefault()};
+   dialog.onclose=()=>{if(!dialog.open)dialog.replaceChildren()}
+  }
+  dialog.innerHTML=`<div class="dc-card">
+   <div class="dc-sheet-head"><h2 id="cloudTitle22">Backup privado</h2><button type="button" aria-label="Fechar">×</button></div>
+   <p>Seu Diário, exames registrados, perfil pessoal, metas, lembretes, estoque e fotos de evolução entram em uma única cópia criptografada. Ela fica separada do Feed.</p>
+   <p class="fine">Teste com dados fictícios. Fotos reduzidas para até 960 px. Limite total de 5 MB já codificados. Cada sincronização substitui a cópia anterior, inclusive nas exclusões.</p>
+   <p role="status">Consultando a nuvem…</p><div id="actions22"></div></div>`;
+  dialog.querySelector('button').onclick=()=>dialog.close();
+  if(!dialog.open)dialog.showModal();dialog.scrollTop=0;
+  const a=byId('actions22');
+  function btn(label,fn,danger=false){
+   const b=document.createElement('button');b.type='button';b.className='dc-button';b.textContent=label;
+   b.style.marginTop='10px';if(danger)b.style.cssText+=';background:#fff1f3;color:#982235';
+   b.onclick=fn;a.append(b)
+  }
+  execute(async n=>{
+   const meta=await rpc(n,'status');
+   if(live&&live.rev!==meta.rev)live=null;
+   show(meta.rev?'Última cópia em '+date(meta):'Sem cópia na nuvem');
+   if(live){
+    a.innerHTML='<p>Sincronização ativa nesta aba. Feche este painel para retomar o envio automático. Aguarde a confirmação antes de sair. Em outro aparelho, abra o backup e confira as versões.</p>';
+    btn('Sincronizar agora',()=>tick(true));
+    btn('Pausar e bloquear',()=>{live=null;show('Pausado');dialog.close()})
+   }else if(entitled()){
+    a.innerHTML=`<p>Use uma senha exclusiva para a cópia. Guarde-a bem. Se esquecer, não poderemos recuperar o conteúdo. Ao sair ou recarregar, desbloqueie de novo.</p>
+    <label>Senha do backup<input type="password" autocomplete="off" maxlength="128" placeholder="Pelo menos 12 caracteres"></label>
+    ${meta.rev?'':'<label>Repita a senha<input type="password" autocomplete="off" maxlength="128"></label>'}
+    <label class="dc-accept"><input type="checkbox">Autorizo guardar meus dados de saúde e fotos na nuvem e sincronizar automaticamente nesta aba. Posso pausar e excluir a cópia.</label>`;
+    btn(meta.rev?'Desbloquear e comparar':'Criar backup',()=>execute(async n=>{
+     const [pass,again]=a.querySelectorAll('input[type=password]'),password=pass.value;
+     if(!a.querySelector('[type=checkbox]').checked)throw alert22('Marque a autorização para continuar.');
+     if(password.trim().length<12||again&&again.value!==password)throw alert22('Use ao menos 12 caracteres e confira a senha.');
+     show('Preparando…');
+     const local=await snapshot(n);
+     if(!meta.rev){
+      const salt=rand(16);await upload(n,local,{salt,key:await deriveKey(password,salt),rev:null});dialog.close();return
+     }
+     const cloud=await rpc(n,'get');
+     if(!cloud.rev)throw alert22('Cópia removida. Reabra o backup.');
+     const {x,state}=await unlock(n,cloud,password);check(n);
+     const prev=stamp(local);
+     if(prev===stamp(x)){live={...state,base:prev};show('Sincronizado em '+date(state));dialog.close();return}
+     const summary=y=>y.rows.slice(0,5).reduce((sum,r)=>sum+r.length,0)+' registros e '+y.photos.length+' fotos';
+     show('Versões diferentes');
+     a.innerHTML='<p><b>Neste navegador</b><br>'+summary(local)+'</p><p><b>Nuvem · '+date(cloud)+'</b><br>'+summary(x)+'</p><p>Escolha uma versão inteira. Os registros não serão somados. Feche para manter as duas sem sincronizar.</p>';
+     dialog.scrollTop=dialog.scrollHeight;
+     btn('Restaurar da nuvem',()=>execute(async n=>{
+      if(!confirm('Substituir os dados locais e o álbum deste perfil pela cópia da nuvem? Alterações locais exclusivas serão perdidas.'))return;
+      if((await rpc(n,'status')).rev!==state.rev)throw alert22('A versão mudou. Reabra o backup.');
+      await gallery(n,{...x,prev});check(n);live={...state,base:stamp(x)};
+      dialog.close();closeAccountModal();syncProUI();switchTab('home');show('Restaurado · sincronização ativa')
+     }));
+     btn('Substituir a nuvem pelos dados locais',()=>execute(async n=>{
+      if(!confirm('Apagar a versão da nuvem e usar apenas os dados deste navegador?'))return;
+      const now=await snapshot(n);if(stamp(now)!==prev)throw alert22('Dados locais alterados. Reabra o backup.');
+      await upload(n,now,state);dialog.close()
+     }),true)
+    }))
+   }else a.innerHTML='<p>Ative o PRO para criar ou restaurar cópias.</p>';
+   if(meta.rev)btn('Excluir cópia da nuvem',()=>execute(async n=>{
+    if(!confirm('Excluir definitivamente a cópia da nuvem? Os dados locais serão mantidos.'))return;
+    live=null;await rpc(n,'erase',meta.rev);show('Cópia excluída');dialog.close()
+   }),true)
+  })
+ }
+ setInterval(()=>{if(remote)tick()},5000);
+ window.addEventListener('online',()=>tick(true));
+ return {paint}
+})();
