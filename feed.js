@@ -21,7 +21,14 @@ function local(p){
  const posts=[...state.posts,editorial].filter(x=>!state.links['report'+x.id]&&!(x.team&&state.blocked.length)).map(x=>({...x,name:x.anon?'Anônimo':x.team?x.name:state.profile.name,avatar:x.anon||x.team?'':state.profile.pic,bio:x.anon||x.team?'':state.profile.bio,liked:state.links['like'+x.id],likes:+!!state.links['like'+x.id],saved:state.links['save'+x.id],following:x.team&&state.links.followteam}));
  return {...state,posts}
 }
+let pending24;
+function draft24(body,pic){
+ if(!entitled())return;
+ switchTab('feed');
+ pending24={body,pic,topic:'Evolução',anon:false,uid:who(),ticket:seq}
+}
 function enter(tab){
+ pending24=null;
  seq++;busy=false;owner=who();data=null;root().replaceChildren();view='Tudo';expanded='';notice='';
  if(tab==='feed')send()
 }
@@ -39,7 +46,11 @@ async function send(p={op:'read'}){
  data=next;notice=remote&&['post','profile'].includes(p.op)?(p.op==='profile'?'Perfil aprovado e atualizado.':'Publicado após verificação automática.'):p.op==='report'?(remote?'Denúncia enviada.':'Ocultado apenas neste aparelho.'):p.op==='profile'?'Perfil atualizado.':p.op==='post'?'Publicado neste aparelho.':'';
  if(p.op==='post'&&!p.target)view='Tudo';
  draw()
+ if(pending24?.ticket===ticket&&pending24.uid===who()&&entitled()){
+  const draft=pending24;pending24=null;editor('new',draft)
+ }
  }catch(e){
+ if(pending24?.ticket===ticket)pending24=null;
  if(ticket!==seq)return;
  if(['post','profile'].includes(p.op))return e.message||'Não foi possível verificar agora. Tente novamente.';
  const el=byId('status17')||root();el.textContent='Não foi possível concluir. Confira a conexão ou o espaço disponível. ';
@@ -255,5 +266,5 @@ function editor(mode,x){
  send(payload).then(msg=>{if(d.open){f.inert=false;submit.disabled=false;err.textContent=msg||'Atualize o feed antes de reenviar.'}})
  }
 }
-return {enter,sync}
+return {enter,sync,draft24}
 })();
