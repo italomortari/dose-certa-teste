@@ -160,6 +160,8 @@ function paintAccount(){
  const business=isBusiness();
  byId('userGreeting').textContent=member?profileName():'Acesso gratuito';
  byId('menuProfileName').textContent=profileName();
+ if(byId('initials105'))byId('initials105').textContent=member?profileName().trim().split(/\s+/).slice(0,2).map(s=>Array.from(s)[0]).join('').toUpperCase():'DC';
+ byId('homeAccountCTA').onclick=member?openMenu:handleHomeAccount;
  byId('menuProfileStatus').textContent=accountStatus();
  visible('homeStats',isProActive);
  byId('homeHeading').textContent=business?'Seu perfil na Rede':isProActive?'Olá, '+profileName().split(/\s+/)[0]+'!':'Seu cuidado, no seu ritmo.';
@@ -170,8 +172,8 @@ function paintAccount(){
  byId('homeAccountCTA').textContent=business?'Minha área profissional':member?'Meu perfil e assinatura':'Já tenho uma conta · Entrar';
  byId('menuAccount').textContent=business?'Minha área profissional':isProActive?'Editar meu perfil':'Minha assinatura';
  visible('menuLoginBtn',!member);visible('menuLogoutBtn',!!member);visible('menuAccount',!!member);
- byId('headerPlan').textContent=business?'Rede':isProActive?'Perfil':'PRO';
- byId('headerPlan').onclick=member?handleHomeAccount:()=>openProModal();
+ byId('headerPlan').textContent=member?'Perfil':'PRO';
+ byId('headerPlan').onclick=member?openMenu:()=>openProModal();
  byId('homeAccessText').textContent=member?accountStatus()+(isProActive?' · Conta e Feed no servidor. Backup privado opcional.':''):'O Medidor, o IMC, os guias e a busca de profissionais são gratuitos e dispensam cadastro.';
  byId('homePlans').textContent=business?'Ver minha divulgação':member?'Ver assinatura':'PRO a partir de R$ 8/mês no anual · Ver planos';
  byId('homePlans').onclick=business?handleHomeAccount:()=>openProModal();
