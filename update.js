@@ -113,8 +113,8 @@ function import16(f,dlg){
    await worker.setParameters({tessedit_pageseg_mode:'6'});
    const result=await readExam22(worker,canvas);
    if(closed)return;
-   const rows=Object.entries(result).filter(([k])=>k==='at'||!f.elements[k].value);
-   status.textContent=rows.length?'Marque apenas as leituras corretas. Confira a data e as unidades antes de salvar.':'Nenhuma medida nova identificada. Recorte a tabela ou preencha manualmente.';
+   const rows=Object.entries(result).filter(([k])=>k==='at'||!f.elements[k].value).sort(([a],[b])=>Number(b==='at')-Number(a==='at'));
+   status.textContent=rows.length?(result.at?'Confira e marque a data e as medidas corretas.':'Sem data segura na imagem. Confira a data manualmente e marque as medidas corretas.'):'Nenhuma medida nova identificada. Recorte a tabela ou preencha manualmente.';
    if(rows.length){
     list.innerHTML=rows.map(([k,x])=>`<label><input type="checkbox" value="${k}"> ${k==='at'?'Data do exame':fieldTitle(k)} · ${k==='at'?date14(x.v):fmt14(x.v)}<small>${esc(x.raw)}</small></label>`).join('')+'<button type="button" class="dc-button">Preencher selecionadas</button>';
     list.querySelector('button').onclick=()=>{
@@ -147,11 +147,11 @@ function render16(){
  d.setDate(d.getDate()-n+1);
  const start=n?local14(d).slice(0,10):'';
  const rows=[...trackLog(),...getDiaryEntries().map(x=>({...x,at:x.date,kind:'full'}))].filter(r=>r.at>=start&&r.at.slice(0,10)<=end).sort((a,b)=>a.at.localeCompare(b.at));
- const first=start||rows[0]?.at||end,weights=rows.filter(x=>+x.weight>0),exams=rows.filter(x=>x.kind==='bio'),a=exams.at(-2),b=exams.at(-1);
+ const first=rows[0]?.at||start||end,weights=rows.filter(x=>+x.weight>0),exams=rows.filter(x=>x.kind==='bio'),a=exams.length>1?exams[0]:null,b=exams.at(-1);
  const days=new Set(rows.map(r=>r.at.slice(0,10))).size;
  const w=weights.at(-1)?.weight,change=weights.length>1?delta14(w-weights[0].weight)+' kg':'—';
  const stat=(name,v)=>`<div>${name}<strong>${v}</strong></div>`;
- let html=`<div class="hero16">DOSE CERTA　 /　 ${date14(end)}<h2>${esc(profileName())}</h2>Acompanhamento de ${date14(first)} a ${date14(end)}</div>`;
+ let html=`<div class="hero16">DOSE CERTA　 /　 ${date14(end)}<h2>${esc(profileName())}</h2>Acompanhamento de ${date14(first)} a ${date14(rows.at(-1)?.at||end)}</div>`;
  if(rows.length){
  html+=`<div class="stats16">${stat('Dias com registro',days)}${stat('Último peso',w?fmt14(w)+' kg':'—')}${stat('Variação',change)}</div>`;
  if(weights.length>1){
@@ -159,16 +159,34 @@ function render16(){
  const pts=vals.map((v,i)=>[6+i*288/(vals.length-1),range?66-56*(v-min)/range:38]);
  html+=`<section><h3>Peso por registro</h3><svg viewBox="0 0 300 75" width="100%" style="max-height:145px"><path stroke="#e9ddf8" d="M0 10H300 M0 38H300 M0 66H300"/><polyline fill="none" points="${pts.join(' ')}" stroke="#7231ab" stroke-width="2.5"/>${pts.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3" fill="#7231ab"/>`).join('')}</svg><div class="filters16">${[weights[0],weights.at(-1)].map(x=>'<span>'+date14(x.at)+' · '+fmt14(x.weight)+' kg</span>').join('')}</div></section>`;
  }
+ const keys=Object.keys(bioFields).filter(k=>exams.some(r=>r[k]!=null));
+  const value=(r,k)=>r?.[k]!=null?fmt14(r[k]):'—';
  if(b){
- const value=(r,k)=>r?.[k]!=null?fmt14(r[k]):'—';
- html+=`<h3>Bioimpedância</h3><p>${a?time14(a.at)+' → ':''}${time14(b.at)}</p><table><thead><tr><th>Indicador</th><th>Anterior</th><th>Atual</th><th>Dif.</th></tr></thead><tbody>${Object.keys(bioFields).filter(k=>a?.[k]!=null||b[k]!=null).map(k=>`<tr><td>${fieldTitle(k)}</td><td>${value(a,k)}</td><td>${value(b,k)}</td><td>${a?.[k]!=null&&b[k]!=null?delta14(b[k]-a[k])+(bioFields[k][1]==='%'?' p.p.':''):'—'}</td></tr>`).join('')}</tbody></table><small>p.p. = pontos percentuais. Traço indica dado ausente.</small>`;
+  html+='<h3>Bioimpedância · '+exams.length+(a?' exames':' exame')+'</h3>';
+  if(a){
+   html+='<p>Primeiro exame em '+date14(a.at)+' · Último em '+date14(b.at)+'</p>';
+   html+='<table id="compare101"><thead><tr><th>Indicador</th><th>Inicial</th><th>Final</th><th>Dif.</th></tr></thead><tbody>'+
+    keys.filter(k=>a[k]!=null||b[k]!=null).map(k=>'<tr><td>'+fieldTitle(k)+'</td><td>'+value(a,k)+'</td><td>'+value(b,k)+'</td><td>'+(a[k]!=null&&b[k]!=null?delta14(b[k]-a[k])+(bioFields[k][1]==='%'?' p.p.':''):'—')+'</td></tr>').join('')+'</tbody></table>';
+   html+='<small>Diferença entre o primeiro e o último exame. p.p. = pontos percentuais. O traço indica que falta uma medida.</small>'
+  }
  }
- const events=rows.slice().reverse();
- const section=(title,items,describe)=>items.length?'<h3>'+title+'</h3>'+items.map(x=>'<div class="line16"><b>'+(x.kind==='full'?date14(x.at):time14(x.at))+'</b><p>'+esc(describe(x))+'</p></div>').join(''):'';
- html+=section('Medicamentos registrados',events.filter(x=>x.kind==='dose'||x.kind==='full'&&x.dose&&x.med!=='Sem medicamento'),x=>x.kind==='dose'?describe14(x):[x.med,x.dose+' mg',x.site].filter(Boolean).join(' · '));
- html+=section('Sintomas relatados',events.filter(x=>x.kind==='symptom'||x.symptoms?.length),x=>x.kind==='symptom'?describe14(x):x.symptoms.join(', '));
- html+=section('Medidas e hábitos',events.filter(x=>['weight','bio','full'].includes(x.kind)),x=>x.kind==='full'?[x.weight&&x.weight+' kg',x.muscle&&'Músculo '+x.muscle+'%',x.waist&&'Cintura '+x.waist+' cm',x.hip&&'Quadril '+x.hip+' cm',x.water&&'Água '+x.water+' L',notes&&x.workout,notes&&x.diet].filter(Boolean).join(' · ')||'Registro diário':[x.source,describe14(x)].filter(Boolean).join(' · '));
- if(notes)html+=section('Observações',events.filter(x=>x.note),x=>x.note);
+ html+='<h3>Histórico completo por data</h3>';
+ for(const x of rows){
+  if(x.kind==='bio'){
+   const exam=x;
+   html+='<div class="line16 exam101"><b>'+date14(exam.at)+' · Bioimpedância</b>'+(exam.source?'<p>'+esc(exam.source)+'</p>':'')+
+    '<table><tbody>'+keys.filter(k=>exam[k]!=null).map(k=>'<tr><td style="width:75%">'+fieldTitle(k)+'</td><td>'+value(exam,k)+'</td></tr>').join('')+'</tbody></table>'+(notes&&exam.note?'<p>'+esc(exam.note)+'</p>':'')+'</div>'
+   continue
+  }
+  const parts=[];
+  if(x.kind==='full'){
+   if(x.med&&x.med!=='Sem medicamento')parts.push([x.med,x.dose&&x.dose+' mg',x.site].filter(Boolean).join(' · '));
+   if(x.symptoms?.length)parts.push('Sintomas · '+x.symptoms.join(', '));
+   parts.push([x.weight&&'Peso '+fmt14(x.weight)+' kg',x.muscle&&'Músculo '+fmt14(x.muscle)+'%',x.waist&&'Cintura '+x.waist+' cm',x.hip&&'Quadril '+x.hip+' cm',x.height&&'Altura '+x.height+' cm',x.water&&'Água '+x.water+' L',notes&&x.workout,notes&&x.diet].filter(Boolean).join(' · '))
+  }else parts.push(describe14(x));
+  if(notes&&x.note)parts.push(x.note);
+  html+='<div class="line16"><b>'+date14(x.at)+' · '+esc(labels14[x.kind]||'Diário')+'</b>'+parts.filter(Boolean).map(v=>'<p>'+esc(v)+'</p>').join('')+'</div>'
+ }
  }else html+='<p>Nenhum registro neste período.</p>';
  const paper=byId('paper16');paper.innerHTML=html+'<p>Informações registradas pelo usuário para conversar com o profissional de saúde. Sem avaliação clínica.</p>';
  paper.scrollTop=0;byId('copy16').textContent='Copiar texto';byId('medicalReportText').value=paper.innerText;
