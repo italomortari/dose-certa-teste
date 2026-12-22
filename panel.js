@@ -33,7 +33,7 @@
  #panel102 img{max-height:300px;width:100%;object-fit:contain}
  #panel102 summary{cursor:pointer;color:#6930a6;font-weight:bold}
  #panel102 small{display:block;color:#675978;margin:6px 0}
- #menuFeedback103[hidden],#menuAdmin102[hidden],#menuNews102[hidden],#homeNews102[hidden]{display:none!important}
+ #devices104[hidden],#menuFeedback103[hidden],#menuAdmin102[hidden],#menuNews102[hidden],#homeNews102[hidden]{display:none!important}
  `)
  const dlg=el('dialog',document.body);dlg.id='panel102';dlg.setAttribute('aria-label','Dose Certa')
  const head=el('header',dlg),top=el('div',head,null,'row'),title=el('h2',top)
@@ -115,6 +115,7 @@
   if(entries.length>15)btn(r,'Próxima',()=>tickets(owner,p+1))
  }
  function analytics(data){
+  if(data.owner)pairing104(data.destination||'conta reservada')
   const grid=el('div',body,null,'stats')
   for(const [value,label] of [[data.today,'Hoje'],[data.week,'Últimos 7 dias'],[data.month,'Últimos 30 dias'],[data.pending,'Feedbacks pendentes']]){
    const c=card('',grid);el('b',c,value);el('span',c,label)
@@ -154,7 +155,7 @@
  window.addEventListener('pagehide',()=>{if(dlg.open){dlg.close();leave()}})
  async function rpc(op,args={}){
   const n=epoch
-  const headers=['status','subscribe','unsubscribe','mine','feedback','activity','optout'].includes(op)?await api('vault22'):await api('vault22',{}, {access:token})
+  const headers=['devices','status','subscribe','unsubscribe','mine','feedback','activity','optout'].includes(op)?await api('vault22'):await api('vault22',{}, {access:token})
   if(!valid(n))throw Error()
   const r=await fetch(config.url+'/functions/v1/dc-panel',{method:'POST',headers,cache:'no-store',body:JSON.stringify({op,args}),signal:AbortSignal.timeout(30000)})
   const data=await r.json()
@@ -170,7 +171,7 @@
   info=await rpc('status',{sub:sub?{endpoint:sub.endpoint}:null})
   admin.hidden=!info.admin
   const latest=info.news?.[0]
-  const newer=latest?.version&&latest.version.localeCompare('1.0.3','pt-BR',{numeric:true})>0
+  const newer=latest?.version&&latest.version.localeCompare('1.0.4','pt-BR',{numeric:true})>0
   banner.hidden=!latest
   banner.textContent=latest?(latest.version?(newer?'Nova versão ':'Versão ')+latest.version:'Comunicado')+' · '+latest.body.slice(0,72)+(latest.body.length>72?'…':''):''
   return {reg,sub}
@@ -180,7 +181,7 @@
   prev(next)
   if(uid!==next?.id){
    if(dlg.open)dlg.close()
-   leave();uid=next?.id;info=null;admin.hidden=banner.hidden=true;news.hidden=feedback.hidden=!uid;marked=''
+   leave();uid=next?.id;info=null;admin.hidden=banner.hidden=true;news.hidden=feedback.hidden=safety.hidden=!uid;marked=''
   }
   if(uid){status().catch(()=>{});track().catch(()=>{})}
  }
@@ -202,19 +203,193 @@
   closeMenu(false);title.textContent=owner?'Administração':'Comunicados'
   dlg.showModal()
   if(!owner)return updates()
+  return reauth('admin')
+ }
+ const safety=menu('devices104','Segurança e dispositivos',async()=>{
+  closeMenu(false);title.textContent='Segurança e dispositivos';dlg.showModal();await devices()
+ })
+ async function devices(){
+  msg.textContent='Consultando sessões…'
+  const data=await rpc('devices');body.replaceChildren();msg.textContent=''
+  const a=card('Sessões da conta')
+  line(a,'O mesmo aparelho pode ter várias sessões. Encerrar as demais exige novo login nelas. Dados locais e notificações já programadas podem permanecer.')
+  for(const item of data.items){
+   const b=row(a);el('b',b,item.device+(item.current_session?' • Esta sessão':''));el('small',b,new Date(item.started).toLocaleString('pt-BR'))
+  }
+  if(data.items.length>1)btn(a,'Sair das outras sessões',async()=>{
+   const n=epoch
+   if(!await ask23('Manter apenas esta sessão conectada?','Encerrar outras')||!valid(n))return
+   const headers=await api('vault22')
+   if(!valid(n))return
+   const r=await fetch(config.url+'/auth/v1/logout?scope=others',{method:'POST',headers,signal:AbortSignal.timeout(15000)})
+   if(!r.ok)throw Error('Não foi possível encerrar as sessões.')
+   if(valid(n)){await devices();msg.textContent='Outras sessões encerradas.'}
+  })
+  if(data.candidate||data.admin){
+   const b=card('Proteção do painel')
+   line(b,data.enrolled?'Autenticador configurado.':'A ativação exige um aplicativo autenticador. Guarde a chave de configuração em local seguro.')
+   if(data.candidate)btn(b,'Vincular à administração',()=>reauth('pair'),'primary')
+   else btn(b,'Abrir administração',()=>reauth('admin'),'primary')
+  }
+  const c=card('Excluir conta')
+  if(data.admin||data.billing){
+   line(c,data.admin?'A exclusão está bloqueada para administradores. Remova a permissão antes de excluir a conta.':'Existe um vínculo de cobrança. Solicite a regularização e a exclusão em Ajuda e feedback.')
+  }else{
+   line(c,'A exclusão é definitiva. Remove perfil, mensagens de ajuda, publicações e respostas vinculadas, registros de notificações e backup privado no servidor. Também apaga o diário e as fotos desta conta neste navegador. Outros aparelhos e arquivos exportados precisam ser limpos separadamente.')
+   btn(c,'Solicitar exclusão',()=>reauth('erase'),'danger')
+  }
+ }
+ async function auth104(path,data){
+  const n=epoch
+  const r=await fetch(config.url+'/auth/v1/'+path,{method:data?'POST':'GET',headers:{apikey:config.publishableKey,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:data?JSON.stringify(data):undefined,cache:'no-store',signal:AbortSignal.timeout(20000)})
+  if(!valid(n))throw Error('Sessão encerrada.')
+  if(!r.ok)throw Error(r.status===429?'Aguarde antes de tentar novamente.':'Não foi possível confirmar. Confira o código e o horário do aparelho ou reabra a tela.')
+  return r.json()
+ }
+ async function reauth(mode){
+  body.replaceChildren();dlg.scrollTop=0
+  title.textContent=mode==='admin'?'Administração':mode==='pair'?'Segundo administrador':'Excluir conta'
   const a=card('Confirme sua identidade')
-  line(a,'Use sua senha pessoal. O painel fecha após 15 minutos.')
-  const submit=form(a,'Abrir painel',async()=>{
-   const n=epoch,pass=pw.value;pw.value=''
-   msg.textContent='Verificando…'
+  line(a,mode==='erase'?'Esta ação vai apagar sua conta.':'Use sua senha do Dose Certa. A autorização expira em 15 minutos.')
+  const submit=form(a,mode==='admin'?'Abrir painel':'Continuar',async()=>{
+   const n=epoch,pass=pw.value;pw.value='';msg.textContent='Verificando…'
    const res=await authenticate(member.email,pass)
    if(!valid(n)||!res?.access)return
    token=res.access
-   timer=setTimeout(()=>dlg.close(),15*60000)
-   await change('summary')
+   clearTimeout(timer);timer=setTimeout(()=>dlg.close(),mode==='erase'?5*60000:15*60000)
+   const user=await auth104('user')
+   if(user.id!==uid)throw Error('Confira a conta.')
+   msg.textContent=''
+   const factor=user.factors?.find(x=>x.factor_type==='totp'&&x.status==='verified')
+   if(factor)return verify104(mode,factor)
+   if(mode==='erase')return erase104()
+   body.replaceChildren()
+   const b=card('Ative a verificação em duas etapas')
+   line(b,'1. Abra o Google Authenticator ou outro aplicativo autenticador.')
+   line(b,'2. Toque no + e escaneie o QR Code ou digite a chave de configuração. Escolha a opção baseada em tempo.')
+   line(b,'3. Volte aqui e digite os seis números exibidos no autenticador. Guarde uma cópia segura da chave. Nunca compartilhe a chave nem o código.')
+   btn(b,'Gerar QR Code e chave',async()=>{
+    const f=await auth104('factors',{factor_type:'totp',issuer:'Dose Certa',friendly_name:'Dose Certa '+Date.now()})
+    verify104(mode,f,true)
+   },'primary')
   })
-  const pw=input(a.lastChild,'Senha','password');pw.autocomplete='current-password';submit();pw.focus()
+  const pw=input(a.lastChild,'Senha','password');pw.autocomplete='current-password';submit()
  }
+ function verify104(mode,f,setup=false){
+  body.replaceChildren()
+  const a=card(setup?'Configure o autenticador':'Código do autenticador')
+  if(setup){
+   const img=el('img',a);img.alt='QR Code privado de configuração'
+   const svg=f.totp.qr_code
+   if(svg.startsWith('<'))img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)
+   else if(svg.startsWith('data:image/svg+xml'))img.src=svg
+   else img.remove()
+   const key=el('details',a);el('summary',key,'Mostrar chave para digitar neste celular')
+   const field=input(key,'Chave privada');field.value=f.totp.secret;field.readOnly=true;field.onclick=()=>field.select()
+   line(a,'Após a primeira ativação, entre novamente no Dose Certa.')
+  }
+  const submit=form(a,'Confirmar código',async()=>{
+   const code=i.value.trim();i.value=''
+   const challenge=await auth104('factors/'+encodeURIComponent(f.id)+'/challenge',{})
+   const verified=await auth104('factors/'+encodeURIComponent(f.id)+'/verify',{challenge_id:challenge.id,code})
+   if(!verified.access_token)throw Error('Entre novamente.')
+   token=verified.access_token;body.replaceChildren()
+   if(setup){
+    leave();dlg.close();logoutDemo();openAccountModal('login')
+    byId('accountStatus').textContent='Autenticador ativado. Entre de novo e volte à mesma opção para continuar.'
+    return
+   }
+   if(mode==='admin')return change('summary')
+   if(mode==='erase')return erase104()
+   const data=await rpc('pair')
+   const b=card('Código de vínculo')
+   line(b,'Copie o código. Em até 15 minutos, abra a conta administradora original em outro navegador e vá em Administração → Indicadores. Não envie este código para ninguém.')
+   const out=input(b,'Código de uso único');out.readOnly=true;out.value=data.code;out.onclick=()=>out.select()
+  })
+  const i=input(a.lastChild,'Código de 6 dígitos');i.inputMode='numeric';i.pattern='[0-9]{6}';i.maxLength=6;i.autocomplete='one-time-code';submit()
+ }
+ function pairing104(destination){
+  const a=card('Segundo administrador')
+  line(a,'Use apenas o código que você gerou na conta '+destination+' em Segurança e dispositivos. Sua conta atual mantém o acesso.')
+  const submit=form(a,'Adicionar administrador',async()=>{
+   const n=epoch
+   if(!await ask23('Autorizar '+destination+' a gerenciar contas, feed e comunicados?','Autorizar')||!valid(n))return
+   await rpc('authorize',{code:code.value.trim()});code.value='';msg.textContent='Segundo administrador autorizado. Reabra o app na outra conta.'
+  })
+  const code=input(a.lastChild,'Código de vínculo');code.autocomplete='off';code.maxLength=36;submit()
+  btn(a,'Remover segundo administrador',()=>act('unpair',{},'Remover acesso','Retirar somente a permissão administrativa do segundo Gmail?'),'danger')
+ }
+ function erase104(){
+  body.replaceChildren()
+  const a=card('Confirmação definitiva')
+  line(a,'A conta '+member.email+' será apagada. Essa ação não pode ser desfeita.')
+  const submit=form(a,'Excluir minha conta definitivamente',async()=>{
+   const id=uid,email=member.email,kind=member.kind
+   if(i.value!=='EXCLUIR')throw Error('Digite EXCLUIR em letras maiúsculas.')
+   const result=await rpc('eraseAccount',{id,confirm:i.value})
+   if(!result.removed)throw Error('Não foi possível confirmar a exclusão.')
+   dlg.close();logoutDemo()
+   let ok=true
+   try{
+    for(const k of Object.keys(localStorage))if(k.endsWith('.'+id)&&/^(dose_segura_diary_v1|doseCerta\.|dc(13|14|15|17)\.|dc\.usage103\.)/.test(k))localStorage.removeItem(k)
+    sessionStorage.removeItem('dc13.awaiting.'+kind+'.'+email)
+    if(stored('dc.push23')?.uid===id)localStorage.removeItem('dc.push23')
+    await new Promise((resolve,reject)=>{
+     const r=indexedDB.open('dc15-gallery',1)
+     r.onerror=r.onblocked=reject
+     r.onupgradeneeded=()=>r.result.createObjectStore('photos',{keyPath:'id'}).createIndex('owner','owner')
+     r.onsuccess=()=>{
+      const db=r.result,t=db.transaction('photos','readwrite'),store=t.objectStore('photos'),keys=store.index('owner').getAllKeys(id)
+      keys.onsuccess=()=>keys.result.forEach(k=>store.delete(k))
+      t.oncomplete=()=>{db.close();resolve()};t.onabort=reject
+     }
+    })
+   }catch{ok=false}
+   byId('homeAccessText').textContent=ok?'Conta excluída.':'Conta excluída do servidor. Confira os dados locais neste navegador.'
+  })
+  const i=input(a.lastChild,'Digite EXCLUIR');i.autocomplete='off';submit().className='danger'
+ }
+ const about=el('button',byId('menuLogoutBtn').parentNode,'Privacidade, termos e versões','dc-button dc-secondary')
+ about.type='button';about.id='about104'
+ function showInfo(topic){
+  closeMenu(false)
+  const d=el('dialog',document.body,null,'dc-sheet')
+  d.setAttribute('aria-label','Sobre o Dose Certa')
+  const a=el('div',d,null,'dc-card')
+  a.style.cssText='max-height:82dvh;overflow:auto;line-height:1.6;font-size:14px'
+  const h=el('div',a,null,'dc-sheet-head');el('h2',h,'Dose Certa • 1.0.4')
+  const close=el('button',h,'×');close.setAttribute('aria-label','Fechar');close.onclick=()=>d.close()
+  d.onclose=()=>d.remove()
+  function group(label,paragraphs){
+   const g=el('details',a);g.style.cssText='border-top:1px solid #e7deef;padding:14px 0'
+   const s=el('summary',g,label);s.style.cssText='font-weight:700;color:#642999;cursor:pointer'
+   for(const text of paragraphs){const p=line(g,text);p.style.margin='12px 0'}
+   g.open=label===topic
+  }
+  group('Política de privacidade',[
+   'Teste fechado • 22/12/2026. Equipe Dose Certa. Use somente dados fictícios. Contato pelo menu Ajuda e feedback.',
+   'O GitHub Pages entrega o app. O Supabase mantém o login, o perfil de conta, o plano e as informações necessárias para controlar o acesso. Esses serviços podem processar dados técnicos de conexão. Manter conectado grava credenciais de sessão neste navegador.',
+   'Diário, fotos de evolução, medidas e objetivos ficam neste navegador. A leitura de exames é local. O backup opcional envia ao servidor uma cópia cifrada com senha própria. A senha da conta não recupera essa cópia.',
+   'Fotos e textos publicados passam por moderação e ficam no servidor. Outros participantes podem ver o conteúdo publicado. Não compartilhe informações de saúde. Anúncios profissionais aprovados e ativos ficam visíveis na rede.',
+   'Ao ativar lembretes em segundo plano ou avisos, o servidor registra a inscrição do aparelho e, quando necessário, os horários de envio. O serviço de notificações do navegador participa da entrega.',
+   'O administrador gerencia cadastros, planos, anúncios, moderação e respostas privadas. A participação nas estatísticas é opcional e permite registrar datas de uso vinculadas à conta. Para apagar essas datas, desative a opção em Ajuda e feedback.',
+   'Os dados da conta ficam disponíveis durante o cadastro. Solicite acesso, correção ou exclusão em Ajuda e feedback ou use Segurança e dispositivos. Registros de auditoria, cópias técnicas e dados em outros aparelhos podem permanecer após a exclusão.'])
+  group('Termos de uso',[
+   'Versão de testes para convidados adultos. Use dados fictícios. O Dose Certa organiza registros e lembretes. Consulte um profissional para decisões sobre tratamento ou doses. O app não atende emergências.',
+   'Confira as leituras importadas e as datas. Notificações dependem de permissões, rede e disponibilidade do serviço. Mantenha uma alternativa para lembretes importantes.',
+   'Proteja sua senha e o autenticador. Publique apenas conteúdo autorizado. Não divulgue dados de terceiros, prescrições, comércio irregular ou material ofensivo. A equipe pode remover publicações ou suspender o acesso após análise.',
+   'Cortesias não geram cobranças. Preços apresentados no teste são informativos. As condições comerciais precisam ser revistas antes do lançamento.'])
+  group('Histórico de versões',[
+   '1.0.4 • Autenticador administrativo, sessões, exclusão de conta, privacidade e termos.',
+   '1.0.4 • Feedback privado, recuperação de senha e indicadores de uso.',
+   '1.0.2 • Administração, cortesias, moderação e comunicados.',
+   '1.0.1 • Ajustes no login e na ordem dos exames no relatório.',
+   '1.0 • Lembretes por notificação e opção de manter a sessão.'])
+  d.showModal()
+ }
+ about.onclick=()=>showInfo('Histórico de versões')
+ const privacy=el('button',byId('accountForm'),'Privacidade e termos','dc-button dc-secondary')
+ privacy.type='button';privacy.onclick=()=>showInfo('Política de privacidade')
  async function updates(){
   msg.textContent='Atualizando…'
   const {reg,sub}=await status()
@@ -235,7 +410,7 @@
   if(!info.news.length)line(body,'Ainda não há comunicados.')
  }
  const tabs={summary:'Resumo',users:'Contas',professionals:'Profissionais',posts:'Feed',news:'Avisos',inbox:'Feedback',metrics:'Indicadores'}
- const verbs={reply:'Resposta salva',created:'Conta criada',grant:'Acesso concedido',revoke:'Acesso retirado',suspend:'Suspensão',restore:'Reativação',approve:'Anúncio aprovado',reject:'Anúncio retirado',dismiss:'Denúncia revisada',delete:'Publicação removida',publish:'Aviso publicado',hide:'Aviso ocultado',push:'Envio solicitado'}
+ const verbs={authorize:'Administrador autorizado',unpair:'Permissão removida',reply:'Resposta salva',created:'Conta criada',grant:'Acesso concedido',revoke:'Acesso retirado',suspend:'Suspensão',restore:'Reativação',approve:'Anúncio aprovado',reject:'Anúncio retirado',dismiss:'Denúncia revisada',delete:'Publicação removida',publish:'Aviso publicado',hide:'Aviso ocultado',push:'Envio solicitado'}
  async function change(key,p=0,q=''){
   tab=key;page=p;search=q;nav.replaceChildren();body.replaceChildren();dlg.scrollTop=0
   for(const k in tabs)btn(nav,tabs[k],()=>change(k),k===key?'primary':'')
@@ -338,7 +513,7 @@
   line(a,'Visível para contas conectadas. O envio de push é opcional e separado.')
   const submit=form(a,'Publicar no app',()=>act('publish',{body:t.value.trim(),version:v.value.trim()},'Publicar','Publicar para todas as contas?'))
   const f=a.lastChild,t=input(f,'Mensagem','textarea');t.maxLength=400;t.minLength=3;t.rows=3
-  const v=input(f,'Versão anunciada (opcional)');v.required=false;v.placeholder='1.0.3';v.pattern='[0-9]{1,3}[.][0-9]{1,3}[.][0-9]{1,3}'
+  const v=input(f,'Versão anunciada (opcional)');v.required=false;v.placeholder='1.0.4';v.pattern='[0-9]{1,3}[.][0-9]{1,3}[.][0-9]{1,3}'
   el('small',f,'Anunciar a versão não atualiza o código. O app mostra os cinco avisos mais recentes.')
   submit()
   line(body,data.devices+' inscrição(ões) de push')
