@@ -6,7 +6,8 @@ const dayMs=86400000;
 let member=null,offerBusiness=false,accountBusiness=false,planChoice='annual',busy=false;
 const isBusiness=()=>member?.kind==='professional';
 const isTrial=()=>member?.kind==='personal'&&Date.parse(member.trialUntil)>Date.now();
-const paid=()=>member?.active===true&&Date.parse(member.paidUntil)>Date.now();
+const lifetime22=()=>member?.kind==='personal'&&member.active===true&&member.paidUntil==='infinity';
+const paid=()=>lifetime22()||member?.active===true&&Date.parse(member.paidUntil)>Date.now();
 const kingEmail='teste2@dosecerta.app';
 const secondTester=()=>({id:'king-test',name:'Marina Lima',email:kingEmail,kind:'personal'});
 const testProfile=id=>!remote&&['italo','king-test'].includes(id);
@@ -22,6 +23,7 @@ function accountStatus(){
  if(!member)return 'Visitante · acesso gratuito';
  if(isBusiness())return paid()?'Profissional · mensalidade em dia':'Conta profissional';
  if(testProfile(member.id))return 'Dose Certa PRO';
+ if(lifetime22())return 'PRO vitalício';
  if(paid())return 'PRO '+(member.plan==='annual'?'anual':'mensal')+' · até '+shortDate(member.paidUntil);
  if(isTrial())return 'PRO grátis até '+shortDate(member.trialUntil);
  return 'Período gratuito encerrado';
@@ -106,7 +108,7 @@ function closeProModal(){byId('proModal').close()}
 function planView(biz){
  offerBusiness=!!biz;
  for(const [id,state] of [['businessTab',biz],['personalTab',!biz]])byId(id).setAttribute('aria-pressed',String(state));
- visible('businessOffer',biz);visible('personalOffer',!biz);
+ visible('businessOffer',biz);visible('personalOffer',!biz);byId('personalOffer').querySelector('.prices').style.display=lifetime22()?'none':'';
  byId('planHeading').textContent=biz?'Rede profissional':'Dose Certa PRO';
  byId('trialHeadline').textContent=member&&!isBusiness()?accountStatus():'7 dias grátis';
  const different=member&&isBusiness()!==biz;
@@ -122,7 +124,7 @@ function pickPlan(choice){
  planChoice=choice;
  for(const id of ['annual','monthly'])byId(id).setAttribute('aria-pressed',String(id===choice));
  const cost=choice==='annual'?'R$ 96 em uma cobrança anual. Economia de R$ 24 por ano.':'R$ 10 a cada mês.';
- byId('planNote').textContent=cost+(!member||isTrial()?' Os 7 dias grátis terminam sem cobrança automática.':'');
+ byId('planNote').textContent=lifetime22()&&!offerBusiness?'Acesso sem vencimento e sem cobrança.':cost+(!member||isTrial()?' Os 7 dias grátis terminam sem cobrança automática.':'');
  if(member&&!isBusiness()&&!isProActive&&remote&&!member.managed)byId('activateProBtn').textContent=choice==='annual'?'Assinar por R$ 96/ano':'Assinar por R$ 10/mês';
 }
 function planAction(){
