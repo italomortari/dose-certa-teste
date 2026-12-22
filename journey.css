@@ -65,3 +65,47 @@
 #panel15 .intro113 h3{margin:5px 0;font-size:21px}
 #panel15 .strip113 [aria-pressed=true]{background:#f6f1ff;color:#5d248b}
 #panel15 .slide113 input{touch-action:none}
+
+/* Alimentação e hidratação */
+#food114{scroll-margin-top:90px;color:#31194d;font-size:14px}
+#food114 .row114,#food114 .nav114,#food114 .controls114,#food114 .day114{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#food114 .row114 button,#food114 .nav114 button{border-radius:12px;color:#682ca8;background:#f4eefb;padding:8px 10px;min-height:40px;font-weight:700;font-size:13px}
+#food114 h3{font-size:16px;margin:0;font-weight:800}
+#food114 .nav114{margin:12px 0}
+#food114 .nav114 input,#food114 .controls114 select{border-radius:12px;border:1px solid #e8e1f0;min-width:0;padding:9px 6px;font-size:13px;min-height:42px;background:white;flex:1}
+#food114 .controls114 select:last-child{flex:.62}
+#food114 .nav114 button[aria-label]{font-size:21px;line-height:1;min-width:40px}
+#food114 .nav114 button:disabled{opacity:.4}
+.energy114,.water114{border-radius:18px;padding:14px}
+.energy114{background:linear-gradient(120deg,#492174,#793ab3);color:white}
+.energy114 .row114{font-size:12px;margin-bottom:6px;color:#f4e8ff}
+.energy114 strong{font-weight:800;font-size:23px;letter-spacing:-.7px}
+.macros114{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:17px 0;gap:9px;overflow-wrap:anywhere}
+.macros114 b{display:block;font-size:15px;letter-spacing:-.35px}
+.macros114 small{font-size:11px;color:#66567a}
+#food114 progress{appearance:none;display:block;margin:6px 0;border-radius:10px;background:#efeaf5;overflow:hidden;width:100%;height:7px;border:none;accent-color:var(--tone)}
+#food114 progress::-webkit-progress-bar{background:#efeaf5}
+#food114 progress::-webkit-progress-value{border-radius:9px;background:var(--tone)}
+#food114 .energy114 progress{--tone:#ffce70!important}
+.water114{background:#eaf6ff;color:#194a75;padding:10px}
+#food114 .water114 button{background:white;color:#1d5680;flex:auto;font-size:12px;padding:6px}
+#food114 .water114 [data-act]{flex:none;background:transparent}
+#food114 p,#foodDialog114 p{font-size:12px;color:#695d77;margin:9px 0;line-height:1.55}
+#food114 .meal114,#food114 .day114{display:block;width:100%;text-align:left;padding:12px 0;border-bottom:1px solid #ece6f4;overflow-wrap:anywhere}
+#food114 .meal114 small{display:block;margin:5px 0}
+#food114 .meal114 span{color:#653192;font-weight:700;font-size:12px}
+#food114 .day114{display:flex;font-size:13px}
+#food114 summary{font-weight:700;color:#682ca8;cursor:pointer;padding:12px 0}
+#food114 .bars114{display:flex;position:relative;align-items:flex-end;height:112px;border-bottom:1px solid #cfc4df;gap:3px;margin:14px 0 6px;background:linear-gradient(transparent 49%,#f3eff7 50%,transparent 51%)}
+.bars114 div{background:var(--tone);flex:1;border-radius:5px 5px 0 0}
+.bars114 span{width:100%;position:absolute;border-top:2px dashed #6d5a80}
+.inputs114{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#foodDialog114 .inputs114 label{font-size:13px;margin:6px 0}
+#foodDialog114 label{display:block;margin:12px 0}
+#foodDialog114 [role=alert]{color:#ab1e48}
+#food114 #status114{color:#316444}
+#food114 .energy114 small{color:#f5eaff;font-size:13px}
+#food114 .energy114 strong{letter-spacing:0}
+#food114 .macros114 small{font-size:clamp(10px,3vw,12px)}
+#food114 .water114 .row114{flex-wrap:wrap}
+#food114 .meal114 small{max-width:100%}
