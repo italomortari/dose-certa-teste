@@ -88,7 +88,7 @@ function db15(op,item){
 }
 async function photos15(){
  const n=++epoch15,p=byId('panel15');release15();
- p.innerHTML=`<p>As fotos ficam neste navegador. Quem usar o mesmo perfil neste aparelho poderá vê-las. Limpar os dados do site apaga o álbum. Use imagens fictícias no perfil de teste.</p><div id="album15"></div>
+ p.innerHTML=`<p>As fotos ficam neste navegador e entram no backup privado se você o ativar. Limpar os dados do site apaga o álbum local. Use imagens fictícias no perfil de teste.</p><div id="album15"></div>
  <form id="photoForm"><label>Data da foto<input name="date" type="date" required max="${day15()}" value="${day15()}"></label><label>Imagem de até 10 MB<input required name="imageFile" type="file" accept="image/jpeg,image/png,image/webp"></label><button class="dc-button">Adicionar foto</button></form>`;
  const msg=byId('msg15'),f=byId('photoForm');msg.textContent='';
  try{
@@ -115,7 +115,7 @@ async function photos15(){
    const x=items[+sel.value],url=URL.createObjectURL(x.file);urls15.push(url);
    sel.closest('div').querySelector('img').src=url;
    sel.closest('div').querySelector('button').onclick=async()=>{
-    if(current15(n)&&confirm('Excluir esta foto do aparelho?')){try{await db15('remove',x);if(current15(n))photos15()}catch{msg.textContent='Erro ao excluir foto.'}}
+    if(current15(n)&&confirm('Excluir esta foto? A próxima sincronização também vai removê-la do backup.')){try{await db15('remove',x);if(current15(n))photos15()}catch{msg.textContent='Erro ao excluir foto.'}}
    };
    sel.onchange=()=>{if(sels.length===2&&+sels[0].value>=+sels[1].value){if(i===0)sels[1].value=+sel.value+1;else sels[0].value=+sel.value-1}draw()};
    if(sels.length>1)sel.options[i===0?items.length-1:0].disabled=true;
