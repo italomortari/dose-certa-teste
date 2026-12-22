@@ -117,7 +117,7 @@ function authorPage(){
  const actions=a.own?(can()?btn('edit110','Editar perfil','Editar perfil'):''):btn('follow110','Seguir perfil',a.following?'Seguindo':'+ Seguir',a.following)
  return `<div class="line17 head17">${back}${btn('refresh','Atualizar',icon('refresh'))}</div>
  <section class="public110"><div class="line17"><div class="portrait110">${avatar}</div><div><h2>${esc(a.name)}</h2>${tag111(a)}<small>${a.count} ${a.count===1?'publicação':'publicações'}</small></div>${actions}</div>
- <div class="counts111"><span><b>${a.followers||0}</b> seguidores</span><span><b>${a.follows||0}</b> seguindo</span></div>
+ <div class="counts111"><button data-do="followers"><b>${a.followers||0}</b> seguidores</button><button data-do="follows"><b>${a.follows||0}</b> seguindo</button></div>
  ${a.bio?'<p>'+esc(a.bio)+'</p>':a.own?'<p>Adicione uma bio para se apresentar à comunidade.</p>':''}
  ${progress111(a.showcase)}${a.own&&(a.showcase?.stats.length||a.showcase?.badges.length)?btn('hide111','Ocultar resumo e medalhas','Ocultar resumo e medalhas'):''}
  ${pin?`<div class="pin110"><small>OBJETIVO EM DESTAQUE</small>
@@ -187,6 +187,114 @@ async function send(p={op:'read'}){
  }finally{if(ticket===seq)busy=false}
 }
 const btn=(a,label,text,active=false)=>`<button type="button" data-do="${a}" aria-label="${label}" aria-pressed="${!!active}">${text}</button>`;
+function rich112(x){
+ const tags=x.mentions||{}
+ return esc(x.body).replace(/@([a-z][a-z0-9_]{2,23})/gi,(full,id)=>{
+  const h=tags[id.toLowerCase()]
+  return typeof h==='string'?'<button type="button" data-do="tag112" data-key="'+esc(h)+'">'+full+'</button>':full
+ })
+}
+function comments112(x){
+ const rows=data.posts.filter(r=>r.root===x.id).reverse()
+ const byParent=new Map()
+ for(const r of rows){if(!byParent.has(r.parent))byParent.set(r.parent,[]);byParent.get(r.parent).push(r)}
+ let html='<section class="thread17"><div class="line17"><strong>Comentários · '+rows.length+'</strong>'+btn('reply','Comentar','＋ Comentar')+'</div>'
+ if(!rows.length)html+='<p>Seja a primeira pessoa a comentar.</p>'
+ for(const r of byParent.get(x.id)||[]){
+  html+=card(r,true)
+  const stack=[...(byParent.get(r.id)||[])].reverse()
+  if(!stack.length)continue
+  let replies='',n=0,open=false
+  while(stack.length&&n<rows.length){
+   const item=stack.pop(),p=data.posts.find(a=>a.id===item.parent)
+   n++;if(item.own)open=true
+   replies+='<small>Em resposta a '+esc(p?.name||'participante')+'</small>'+card(item,true)
+   stack.push(...(byParent.get(item.id)||[]).slice().reverse())
+  }
+  html+='<details class="replies112" '+(open?'open':'')+'><summary>'+n+(n===1?' resposta':' respostas')+'</summary>'+replies+'</details>'
+ }
+ return html+'</section>'
+}
+async function list112(relation){
+ if(!member)return openAccountModal('login',false)
+ const person=data.author.handle,d=sheet(relation==='followers'?'Seguidores':'Seguindo','<div class="list112"></div>'),box=d.querySelector('.list112')
+ async function show(n){
+  box.textContent='Carregando…'
+  try{
+   const {people}=await api('feed',{payload:{op:'read',person,relation,page:n}})
+   if(!d.open||owner!==who())return
+   box.innerHTML=people.slice(0,12).map((u,i)=>'<button type="button" class="row111" data-person="'+i+'"><span class="avatar17">'+(ownPic(u.pic)?'<img alt="" src="'+u.pic+'">':esc(u.name[0]))+'</span><span>'+esc(u.name)+tag111(u)+'</span></button>').join('')||'<p>Nenhum perfil público disponível.</p>'
+   box.querySelectorAll('[data-person]').forEach(b=>b.onclick=()=>{d.close();visit(people[b.dataset.person].handle)})
+   for(const ix of [n-1,n+1])if(ix>=0&&(ix<n||people.length>12)){
+    const b=document.createElement('button');b.className='dc-button dc-secondary';b.textContent=ix<n?'Anterior':'Próxima';b.onclick=()=>show(ix);box.append(b)
+   }
+   d.scrollTop=0
+  }catch{box.textContent='Não foi possível carregar a lista.'}
+ }
+ show(0)
+}
+function suggest112(field,x){
+ const list=document.createElement('div');list.className='list112';list.setAttribute('aria-live','polite')
+ field.closest('label').after(list)
+ field.placeholder='Escreva aqui. Digite @ e duas letras para buscar alguém.'
+ if(x){
+  const quote=document.createElement('p');quote.className='quote112'
+  quote.textContent='Respondendo a '+x.name+' · '+x.body.slice(0,100)
+  field.closest('label').before(quote)
+ }
+ let timer
+ field.addEventListener('input',()=>{
+  clearTimeout(timer);list.replaceChildren()
+  const before=field.value.slice(0,field.selectionStart),end=field.value.slice(field.selectionStart)
+  const m=before.match(/(?:^|\s)@([a-z][a-z0-9_]{1,23})$/i)
+  if(!m||!remote)return
+  timer=setTimeout(async()=>{
+   try{
+    const {people}=await api('feed',{payload:{op:'read',search:m[1]}})
+    if(!field.isConnected||before+end!==field.value)return
+    for(const u of people.filter(p=>p.username).slice(0,5)){
+     const b=document.createElement('button');b.type='button';b.className='row111';b.textContent='@'+u.username+' · '+u.name
+     b.onclick=()=>{
+      const prefix=before.slice(0,-m[1].length)+u.username+' '
+      field.value=prefix+end;field.focus();field.setSelectionRange(prefix.length,prefix.length)
+      field.dispatchEvent(new Event('input'))
+     };list.append(b)
+    }
+   }catch{}
+  },330)
+ })
+}
+async function socialPush112(d){
+ const b=d.querySelector('.push112'),status=d.querySelector('.socialStatus112'),uid=member?.id
+ if(!uid||!('PushManager'in window)||!('Notification'in window)||!navigator.serviceWorker){status.textContent='Push indisponível neste navegador.';return}
+ const call=(op,sub)=>{if(member?.id!==uid||!d.open)throw Error();return api('social112',{payload:{op,sub}})}
+ try{
+  const reg=await navigator.serviceWorker.getRegistration()
+  if(!reg?.active)throw Error()
+  let sub=await reg.pushManager.getSubscription()
+  const info=await call('status',{endpoint:sub?.endpoint})
+  const paint=()=>{
+   b.textContent=info.on?'Desativar push social':'Ativar push social'
+   status.textContent=info.on?'Ativo neste aparelho durante esta sessão.':'Receba avisos de interações e menções mesmo com o app fechado.'
+   b.hidden=false
+  }
+  paint()
+  b.onclick=async()=>{
+   b.disabled=true
+   try{
+    if(!info.on){
+     if(await Notification.requestPermission()!=='granted'){status.textContent='Permita notificações nas configurações do navegador e tente de novo.';return}
+     sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:info.key})
+    }
+    const result=await call(info.on?'off':'on',sub.toJSON())
+    info.on=result.on;paint()
+   }catch{status.textContent='Não foi possível alterar o push. Confira a conexão e as permissões.'}
+   finally{b.disabled=false}
+  }
+ }catch{status.textContent='Push indisponível. Reabra o app para tentar novamente.'}
+}
+
+
 function card(x,reply=false){
  const clickable=!x.anon&&x.handle&&!x.team
  const children=data.posts.filter(r=>r.parent===x.id),count=data.posts.filter(r=>r.root===x.id).length;
@@ -195,14 +303,14 @@ function card(x,reply=false){
  ${!x.own&&x.handle?btn('follow','Seguir perfil',x.following?'Seguindo':'+ Seguir',x.following):''}</div>
 
  ${!reply&&author&&x.pinned?'<small class="tag111">★ Fixada</small>':''}
- <p>${esc(x.body)}</p>${ownPic(x.pic)?'<img class="photo17" alt="Foto da publicação" src="'+x.pic+'">':''}
+ <p>${rich112(x)}</p>${ownPic(x.pic)?'<img class="photo17" alt="Foto da publicação" src="'+x.pic+'">':''}
  ${remote&&x.own&&!x.approved&&!reply?btn("review","Revisar e publicar","Revisar e publicar"):""}
  <div class="line17 actions17">${btn('like','Curtir',icon('heart')+x.likes,x.liked)}
  ${reply?btn('reply','Responder','Responder'):btn('comments','Comentários',icon('chat')+count,expanded===x.id)}
  ${!reply?btn('save','Salvar',icon('save'),x.saved):''}
  ${x.own?btn('delete','Excluir','Excluir'):btn('more','Opções','•••')}</div>
  ${!reply&&x.own&&!x.anon&&x.approved&&can()?btn('pin111','Fixar ou desafixar',x.pinned?'Desafixar do perfil':'Fixar no perfil'):''}
- ${!reply&&expanded===x.id?'<div class="thread17">'+data.posts.filter(r=>r.root===x.id).reverse().map(r=>`<small>${r.parent!==x.id?'Em resposta a '+esc(data.posts.find(t=>t.id===r.parent)?.name||'comentário'):''}</small>`+card(r,true)).join('')+btn('reply','Comentar','＋ Comentar')+'</div>':''}</article>`
+ ${!reply&&expanded===x.id?comments112(x):''}</article>`
 }
 function draw(){
  const unread=data.alerts.filter(x=>Date.parse(x.at)>(Date.parse(stored(key()+'.seen'))||0)).length;
@@ -220,6 +328,8 @@ function draw(){
  root().onclick=e=>{
  const b=e.target.closest('button[data-do]');if(!b||busy)return;
  const op=b.dataset.do,x=data.posts[b.closest('article')?.dataset.index];
+ if(op==='followers'||op==='follows')return list112(op)
+ if(op==='tag112')return visit(b.dataset.key)
  if(op==='people111'||op==='home111'){seq++;searchMode=op==='people111';if(searchMode)draw();else send();return}
  if(op==='person111')return visit(results[b.dataset.i].handle)
  if(op==='after111'||op==='before111')return find111(offset+(op==='after111'?1:-1))
@@ -265,7 +375,9 @@ function options(x){
  d.querySelectorAll('.dc-button').forEach((b,i)=>b.onclick=async()=>{if(await ask23(b.textContent+'?')){d.close();send({op:i?'block':'report',target:x.id,on:true})}})
 }
 function alerts(){
- const d=sheet('Notificações',data.alerts.map((x,i)=>'<button class="row111" type="button" data-alert="'+i+'" '+(!x.handle?'disabled':'')+'><span><b>'+esc(x.name||'Alguém')+'</b> '+({like:'curtiu sua publicação',follow:'começou a seguir você',reply:'respondeu à sua publicação'})[x.type]+'<small>'+new Date(x.at).toLocaleString('pt-BR')+'</small></span></button>').join('')||'<p>Sem novas interações. Atualize o Feed para conferir.</p>')
+ const d=sheet('Notificações',data.alerts.map((x,i)=>'<button class="row111" type="button" data-alert="'+i+'" '+(!x.handle?'disabled':'')+'><span><b>'+esc(x.name||'Alguém')+'</b> '+({like:'curtiu sua publicação',follow:'começou a seguir você',reply:'respondeu a você',mention:'mencionou você'})[x.type]+'<small>'+new Date(x.at).toLocaleString('pt-BR')+'</small></span></button>').join('')||'<p>Sem novas interações. Atualize o Feed para conferir.</p>')
+ d.querySelector('.dc-sheet-head').insertAdjacentHTML('afterend','<div class="quote112"><strong>Avisos da comunidade</strong><p class="socialStatus112" role="status">Verificando este aparelho…</p><button type="button" class="dc-button push112" hidden>Ativar push social</button></div>')
+ socialPush112(d)
  d.querySelectorAll('[data-alert]').forEach(b=>b.onclick=()=>{const h=data.alerts[b.dataset.alert].handle;if(h){d.onclose=null;d.remove();visit(h)}})
  persist(key()+'.seen',data.alerts[0]?.at||new Date().toISOString());d.addEventListener('close',()=>{if(data&&activeTab==='feed')draw()},{once:true})
 }
@@ -370,6 +482,7 @@ function editor(mode,x){
  d.classList.add('composer22');
  if(profile)pinEditor(f,u);const selected111=profile?extras111(f,u):null;
  const text=profile?a.bio:a.body,counter=f.querySelector('output');
+ if(!profile)suggest112(text,reply?x:null)
  text.oninput=()=>{counter.value=text.value.length+' / '+text.maxLength};text.oninput();
  if(!reply){
   const pick=f.querySelector('.pick22'),q=s=>pick.querySelector(s),input=q('input'),img=q('img'),choose=q('.choose22');
@@ -433,3 +546,10 @@ function editor(mode,x){
 }
 return {enter,sync,draft24,mine}
 })();
+
+navigator.serviceWorker?.addEventListener('message',e=>{
+ if(e.data?.kind==='social112'&&!document.querySelector('dialog[open]'))switchTab('feed')
+})
+window.addEventListener('load',()=>{
+ if(location.hash==='#social112'){history.replaceState(null,'',location.pathname+location.search);switchTab('feed')}
+})
