@@ -43,10 +43,19 @@ function initAccounts(){
  const saved=stored(sessionKey,sessionStorage);
  try{localStorage.removeItem(LEGACY_PRO_KEY);sessionStorage.removeItem(DEMO_SESSION_KEY)}catch{}
  if(remote){
-   if(location.hash.includes('access_token=')||location.hash.includes('error_description=')){
+   const fragment=new URLSearchParams(location.hash.slice(1));
+   const failed=fragment.has('error')||fragment.has('error_code')||fragment.has('error_description');
+   const returned=fragment.has('access_token')||fragment.has('refresh_token');
+   if(failed||returned||location.hash==='#entrar'){
+     // Discard email-link credentials. Only a normal login opens the private diary.
      history.replaceState({},'',location.pathname);
      openAccountModal('login',sessionStorage.getItem('dc13.pendingKind')==='professional');
-     byId('accountStatus').textContent='Entre com o e-mail confirmado e a senha cadastrada.';
+     if(failed){
+       byId('accountIntro').textContent='O link pode ter expirado ou já ter sido usado. Se você já confirmou o e-mail, tente entrar com sua senha.';
+     }else if(fragment.get('access_token')&&fragment.get('type')==='signup'){
+       byId('accountModalTitle').textContent='E-mail confirmado!';
+       byId('accountIntro').textContent='Entre com o e-mail e a senha que você cadastrou no Dose Certa para concluir seu perfil.';
+     }
    }
    if(saved)refreshMember(true);
  }
@@ -277,7 +286,12 @@ async function loadProfessionalDirectory(){
  filterProfessionalInfo();
 }
 async function authRequest(path,body){
- const r=await fetch(config.url+'/auth/v1/'+path,{method:'POST',headers:{'Content-Type':'application/json',apikey:config.publishableKey},body:JSON.stringify(body)});
+ // GitHub Pages hosts this app in a subdirectory. Never inherit a query or fragment.
+ if(path==='signup'){
+   const callback=new URL('./',location.href);
+   path+='?'+new URLSearchParams({redirect_to:callback.href});
+ }
+ const r=await fetch(config.url+'/auth/v1/'+path,{referrerPolicy:'no-referrer',method:'POST',headers:{'Content-Type':'application/json',apikey:config.publishableKey},body:JSON.stringify(body)});
  const a=await r.json();
  if(!r.ok)throw Error('Não foi possível entrar. Confira o e-mail, a confirmação e a senha.');
  if(!a.access_token)return null;
