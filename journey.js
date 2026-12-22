@@ -86,40 +86,143 @@ function db15(op,item){
   };
  });
 }
-async function photos15(){
- const n=++epoch15,p=byId('panel15');release15();
- p.innerHTML=`<p>As fotos ficam neste navegador e entram no backup privado se você o ativar. Limpar os dados do site apaga o álbum local. Use imagens fictícias no perfil de teste.</p><div id="album15"></div>
- <form id="photoForm"><label>Data da foto<input name="date" type="date" required max="${day15()}" value="${day15()}"></label><label>Imagem de até 10 MB<input required name="imageFile" type="file" accept="image/jpeg,image/png,image/webp"></label><button class="dc-button">Adicionar foto</button></form>`;
- const msg=byId('msg15'),f=byId('photoForm');msg.textContent='';
- try{
- const items=(await db15()).sort((a,b)=>a.date.localeCompare(b.date)||a.time-b.time);
- if(!current15(n))return;
- f.onsubmit=async e=>{
-  e.preventDefault();if(!current15(n))return;
-  const file=f.elements.imageFile.files[0];
-  if(!file||!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>10000000){msg.textContent='Escolha PNG, JPEG ou WebP de até 10 MB.';return}
-  f.querySelector('button').disabled=true;
+async function photos15(selectedId,compare=false){
+ const n=++epoch15,p=byId('panel15'),msg=byId('msg15')
+ release15();msg.textContent=''
+ p.innerHTML=`<div class="album113">
+ <div class="intro113"><span>ÁLBUM PRIVADO</span><h3>Minha evolução</h3><p>Fotos neste aparelho e no backup privado, se ativado. Limpar os dados do navegador apaga o álbum local.</p></div>
+ <details id="add113"><summary>＋ Adicionar foto</summary>
+ <form id="photoForm"><label>Data da foto<input name="date" type="date" required max="${day15()}" value="${day15()}"></label>
+ <label>JPG, PNG ou WebP · até 10 MB<input required name="imageFile" type="file" accept="image/jpeg,image/png,image/webp"></label>
+ <img hidden class="sample113" alt="Prévia da foto escolhida"><p role="alert"></p><button class="dc-button" disabled>Salvar no álbum privado</button></form></details>
+ <div id="album15">Carregando fotos…</div></div>`
+ const f=byId('photoForm'),box=byId('album15'),viewer=byId('journeyDialog'),save=f.querySelector('button'),preview=f.querySelector('img'),err=f.querySelector('[role=alert]')
+ const url=file=>{const u=URL.createObjectURL(file);urls15.push(u);return u}
+ let items
+ try{items=(await db15()).sort((a,b)=>a.date.localeCompare(b.date)||a.time-b.time)}
+ catch{box.textContent='Álbum indisponível. Confira o armazenamento do aparelho.';return}
+ if(!current15(n))return
+ let chosen=null
+ const fileInput=f.elements.imageFile
+ fileInput.onchange=async()=>{
+  const file=fileInput.files[0]
+  chosen=null;save.disabled=true;preview.hidden=true;err.textContent=''
+  if(!file)return
+  if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>10000000){err.textContent='Escolha uma imagem JPG, PNG ou WebP de até 10 MB.';return}
   try{
-   (await createImageBitmap(file)).close();if(!current15(n))return;
-   await db15('add',{id:crypto.randomUUID(),owner:owner15,date:f.elements.date.value,time:Date.now(),file});
-   if(current15(n)){photos15();byId('journeyDialog').scrollTop=0}
-  }catch{msg.textContent='Não foi possível salvar. Confira a imagem e o espaço no aparelho.';f.querySelector('button').disabled=false}
- };
- if(!items.length)return;
- const box=byId('album15'),opts=items.map((x,i)=>`<option value="${i}">${date14(x.date)} · ${i+1}</option>`).join('');
- box.innerHTML='<div class="pair15">'+(items.length>1?['Antes','Depois']:['Minha foto']).map((s,i)=>`<div><label>${s}<select>${opts}</select></label><img alt="Foto do acompanhamento"><button>Excluir foto</button></div>`).join('')+'</div>';
- const sels=[...box.querySelectorAll('select')];sels.at(-1).value=items.length-1;
+   const img=await createImageBitmap(file)
+   img.close()
+   if(!current15(n)||fileInput.files[0]!==file)return
+   preview.src=url(file);preview.hidden=false;chosen=file;save.disabled=false
+  }catch{err.textContent='Não foi possível abrir a imagem.'}
+ }
+ f.onsubmit=async e=>{
+  e.preventDefault()
+  if(!chosen||!current15(n)||save.disabled)return
+  save.disabled=true
+  try{
+   const id=crypto.randomUUID()
+   await db15('add',{id,owner:owner15,date:f.elements.date.value,time:Date.now(),file:chosen})
+   if(current15(n)){viewer.scrollTop=0;photos15(id)}
+  }catch{err.textContent='Não foi possível salvar. Confira o espaço no aparelho.';save.disabled=false}
+ }
+ if(!items.length){byId('add113').open=true;box.textContent='Adicione duas fotos para comparar sua evolução.';return}
+ const log=trackLog(),diary=getDiaryEntries()
+ const num=v=>v!=null&&v!==''&&Number.isFinite(Number(v))
+ const fmt=v=>Number(v).toLocaleString('pt-BR',{maximumFractionDigits:2})
+ const links=items.map(x=>{
+  const rows=log.filter(r=>r.at.slice(0,10)===x.date),exam=rows.filter(r=>r.kind==='bio').at(-1)
+  const weight=exam?.weight??rows.filter(r=>r.kind==='weight').at(-1)?.weight??diary.filter(r=>r.date===x.date).at(-1)?.weight
+  return {exam,weight}
+ })
+ const images=items.map(x=>url(x.file))
+ let focus=items.findIndex(x=>x.id===selectedId)
+ if(focus<0)focus=items.length-1
+ let left=0,right=items.length-1
+ const opts=items.map((x,i)=>'<option value="'+i+'">'+esc(date14(x.date))+' · '+(i+1)+'</option>').join('')
+ const short=i=>num(links[i].weight)?fmt(links[i].weight)+' kg':''
+ const stats=i=>{
+  const {exam,weight}=links[i]
+  const rows=Object.keys(bioFields).filter(k=>k!=='weight'&&num(exam?.[k])).map(k=>'<div><span>'+esc(bioFields[k][0])+'</span><b>'+fmt(exam[k])+' '+esc(bioFields[k][1])+'</b></div>')
+  return '<section class="metrics113"><b>'+esc(date14(items[i].date))+'</b><strong>'+(short(i)||'')+'</strong>'+
+   (exam?'<details><summary>Ver exame</summary>'+rows.join('')+'</details>':!num(weight)?'<p>Sem medidas nesta data.</p>':'')+'</section>'
+ }
+ const timeline=items.map((x,i)=>'<button type="button" data-photo="'+i+'"><img loading="lazy" alt="" src="'+images[i]+'"><b>'+esc(date14(x.date))+'</b><small>'+short(i)+'</small></button>').reverse().join('')
+ box.innerHTML=`<div class="modes113"><button>Linha do tempo</button><button ${items.length<2?'disabled':''}>Comparar</button></div><div id="view113"></div>
+ <p>As medidas vêm dos registros do mesmo dia. Se houver mais de um exame, usamos o último do dia.</p>
+ <div class="share113"><label>Visibilidade<select id="visibility113"><option value="private">Privado · só no álbum</option><option value="public">Público · preparar para o Feed</option></select></label>
+ <div hidden id="publish113"><p>O Feed é público. Uma cópia da imagem vai para o editor, sem acrescentar datas ou medidas. Confira o que aparece na foto antes de publicar.</p><button class="dc-button">Revisar no Feed</button></div>
+ <p role="status"></p></div>`
+ const [single,pair]=box.querySelectorAll('.modes113 button'),v=byId('view113'),visibility=byId('visibility113'),publish=byId('publish113'),share=publish.querySelector('button')
+ let revision=0
+ visibility.onchange=()=>{revision++;publish.hidden=visibility.value!=='public';share.disabled=false;publish.nextElementSibling.textContent=''}
  function draw(){
-  release15();
-  sels.forEach((sel,i)=>{
-   const x=items[+sel.value],url=URL.createObjectURL(x.file);urls15.push(url);
-   sel.closest('div').querySelector('img').src=url;
-   sel.closest('div').querySelector('button').onclick=async()=>{
-    if(current15(n)&&await ask23('Excluir esta foto? A próxima sincronização também vai removê-la do backup.')){try{await db15('remove',x);if(current15(n))photos15()}catch{msg.textContent='Erro ao excluir foto.'}}
-   };
-   sel.onchange=()=>{if(sels.length===2&&+sels[0].value>=+sels[1].value){if(i===0)sels[1].value=+sel.value+1;else sels[0].value=+sel.value-1}draw()};
-   if(sels.length>1)sel.options[i===0?items.length-1:0].disabled=true;
-  });
- }draw();
- }catch{msg.textContent='Álbum indisponível. Verifique o armazenamento do navegador.';f.hidden=true}
+  visibility.value='private';visibility.onchange()
+  single.setAttribute('aria-pressed',!compare);pair.setAttribute('aria-pressed',compare)
+  if(!compare){
+   v.innerHTML='<div class="strip113">'+timeline+'</div><img class="sample113" alt="Foto selecionada" src="'+images[focus]+'">'+stats(focus)+'<button class="remove113">Excluir foto</button>'+(items.length===1?'<p>Adicione mais uma foto para comparar.</p>':'')
+   const strip=v.querySelector('.strip113')
+   for(const b of strip.children){
+    const i=Number(b.dataset.photo)
+    b.setAttribute('aria-pressed',i===focus)
+    if(i===focus)strip.scrollLeft=b.offsetLeft-strip.offsetLeft
+    b.onclick=()=>{focus=i;draw()}
+   }
+   v.querySelector('.remove113').onclick=async()=>{
+    const item=items[focus]
+    if(!await ask23('Excluir esta foto do álbum e do próximo backup? Publicações no Feed continuam disponíveis.')||!current15(n))return
+    try{await db15('remove',item);if(current15(n))photos15()}catch{msg.textContent='Não foi possível excluir.'}
+   }
+   return
+  }
+  v.innerHTML=`<div class="select113"><label>Antes<select>${opts}</select></label><label>Depois<select>${opts}</select></label></div>
+  <div class="slide113"><img alt="Depois" src="${images[right]}"><img alt="Antes" src="${images[left]}"><span aria-hidden="true">↔</span>
+  <input type="range" aria-label="Divisor entre antes e depois" min="0" max="100" value="50"></div>
+  <p>Arraste para comparar. No Feed as fotos aparecem lado a lado.</p>
+  <div class="select113">${stats(left)}${stats(right)}</div>`
+  const [a,b]=v.querySelectorAll('select')
+  a.value=left;b.value=right;a.options[items.length-1].disabled=true;b.options[0].disabled=true
+  a.onchange=()=>{left=+a.value;right=Math.max(right,left+1);draw()}
+  b.onchange=()=>{right=+b.value;left=Math.min(left,right-1);draw()}
+  const range=v.querySelector('input')
+  const move=e=>{
+   const rect=range.getBoundingClientRect()
+   range.value=Math.round((e.clientX-rect.left)*100/rect.width)
+   range.oninput()
+  }
+  range.onpointerdown=e=>{e.preventDefault();range.setPointerCapture(e.pointerId);move(e)}
+  range.onpointermove=e=>{if(range.hasPointerCapture(e.pointerId))move(e)}
+  range.oninput=()=>range.parentElement.style.setProperty('--cut',range.value+'%')
+ }
+ single.onclick=()=>{compare=false;draw()}
+ pair.onclick=()=>{compare=true;if(focus===0)left=0;else{right=focus;left=Math.min(left,right-1)}draw()}
+ draw()
+ share.onclick=async()=>{
+  if(visibility.value!=='public'||!current15(n))return
+  const seq=revision,ids=compare?[left,right]:[focus]
+  share.disabled=true
+  try{
+   const c=document.createElement('canvas'),g=c.getContext('2d')
+   c.width=1080;c.height=compare?810:1080
+   g.fillStyle='#f4effb';g.fillRect(0,0,c.width,c.height)
+   const w=c.width/ids.length,h=compare?740:c.height
+   for(const [i,id] of ids.entries()){
+    const img=await createImageBitmap(items[id].file)
+    const scale=Math.min(w/img.width,h/img.height),dw=img.width*scale,dh=img.height*scale
+    g.drawImage(img,i*w+(w-dw)/2,(h-dh)/2,dw,dh);img.close()
+    if(compare){g.fillStyle='#492271';g.font='bold 32px sans-serif';g.textAlign='center';g.fillText(i?'Depois':'Antes',i*w+w/2,786)}
+   }
+   let pic
+   for(const size of [1080,864,648]){
+    const out=document.createElement('canvas');out.width=size;out.height=Math.round(c.height*size/1080)
+    out.getContext('2d').drawImage(c,0,0,out.width,out.height)
+    pic=out.toDataURL('image/jpeg',.81)
+    if(pic.length<=230000)break
+   }
+   if(!current15(n)||seq!==revision)return
+   if(pic.length>230000)throw Error()
+   end15();social17.draft24(compare?'Minha evolução · antes e depois':'Minha evolução',pic)
+  }catch{publish.nextElementSibling.textContent='Não foi possível preparar a imagem. Tente uma foto menor.';share.disabled=false}
+ }
 }
+
