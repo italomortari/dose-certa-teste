@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#351358" />
   <meta name="description" content="Dose Certa: informação, orientação e cuidado sobre medicamentos para controle de peso." />
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="icon" href="./v21-logo-dose-certa.svg" type="image/svg+xml"><link rel="stylesheet" href="./king.css?v=1.0.4"><link rel="preload" href="./v21-king-poses.webp" as="image">
+  <link rel="icon" href="./v21-logo-dose-certa.svg" type="image/svg+xml"><link rel="stylesheet" href="./king.css?v=1.0.5"><link rel="preload" href="./v21-king-poses.webp" as="image">
   <link rel="apple-touch-icon" href="dose-v21-192.png" />
 
   <style>@font-face{font-family:Poppins;font-style:normal;font-weight:400;font-display:swap;src:url("./poppins-latin-400-normal.woff2") format("woff2")}@font-face{font-family:Poppins;font-style:normal;font-weight:500;font-display:swap;src:url("./poppins-latin-500-normal.woff2") format("woff2")}@font-face{font-family:Poppins;font-style:normal;font-weight:600;font-display:swap;src:url("./poppins-latin-600-normal.woff2") format("woff2")}@font-face{font-family:Poppins;font-style:normal;font-weight:700;font-display:swap;src:url("./poppins-latin-700-normal.woff2") format("woff2")}@font-face{font-family:Poppins;font-style:normal;font-weight:800;font-display:swap;src:url("./poppins-latin-800-normal.woff2") format("woff2")}</style>
@@ -146,13 +146,28 @@
     .dc-nav button[data-tab="medidor"] span{font-size:clamp(8px,2.35vw,10px)}
     .dc-nav button[data-tab="diario"]{color:#6830a8}
     .dc-nav button[data-tab="diario"][aria-current="page"] .dc-diary-icon{outline:3px solid #e5d8f7;outline-offset:2px}
-    .dc-menu-overlay{position:fixed;inset:0;z-index:120;display:flex;justify-content:center;align-items:flex-end;background:#25134390}
-    .dc-menu-sheet{width:min(100%,480px);max-height:min(84dvh,760px);overflow:auto;background:#fff;border-radius:26px 26px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -14px 40px #28115435;color:#281154}
-    .dc-menu-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
-    .dc-menu-top h2{font-size:20px;font-weight:800;margin:0}.dc-menu-top button{background:#f4eef9;border:0;border-radius:50%;height:40px;width:40px;font-size:22px;color:#6830a8}
-    .dc-menu-profile{padding:14px;border-radius:16px;background:#f4eef9;display:flex;flex-direction:column;gap:5px}
-    .dc-menu-profile strong{font-size:15px}.dc-menu-profile p{font-size:12px;margin:0;color:#655776}
-    .dc-menu-group{margin-top:14px}.dc-menu-group h3{margin:0 0 6px;font-size:11px;font-weight:800;color:#756983;text-transform:uppercase;letter-spacing:.04em}
+
+    body:has(#tab-menu.active) :is(#education105,#headerPlan){display:none}
+    #moreMenu{padding:3px 0 22px;color:#291944}
+    .heading105{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+    .heading105 h2{font-size:23px;font-weight:800;letter-spacing:-.6px}
+    .heading105 small{color:#6c6180;font-weight:500;font-size:11px}
+    .hero105{background:linear-gradient(120deg,#462078,#7137ac);color:white;padding:20px;border-radius:22px;display:grid;grid-template-columns:52px minmax(0,1fr);gap:15px;align-items:center}
+    #initials105{display:grid;place-items:center;height:52px;background:#f3e9ff;color:#55238a;font-weight:800;border-radius:50%;font-size:19px}
+    #menuProfileName{font-size:17px;font-weight:700;line-height:1.3;overflow-wrap:anywhere}
+    #menuProfileStatus{color:#efe4ff;font-size:12px;margin-top:4px}
+    .hero105 .dc-button{grid-column:1/-1;background:white;color:#59278e;margin:0;min-height:44px}
+    #moreMenu :is(.settings105,.dc-menu-group){border:1px solid #eee8f4;border-radius:18px;margin:12px 0;background:white;overflow:hidden;padding:0 14px}
+    #settings105 button:not([hidden]),#moreMenu summary{display:flex;align-items:center;gap:12px;background:white;margin:0;text-align:left;min-height:50px;cursor:pointer;color:#35234e;font-size:13px;font-weight:600;padding:10px 1px;border-radius:0}
+    #settings105 button:not(:last-child){border-bottom:1px solid #eeeaf3}
+    #settings105 button:after,#moreMenu summary:after{content:'›';font:23px/1 sans-serif;color:#9887ac;margin-left:auto}
+    #moreMenu summary::-webkit-details-marker{display:none}
+    #moreMenu summary:after{transform:rotate(90deg)}
+    #moreMenu details[open] summary:after{transform:rotate(270deg)}
+    #moreMenu details[open] summary{color:#65309f}
+    #moreMenu .icon105{height:21px;width:21px;flex-shrink:0;color:#713ab0}
+    #menuLogoutBtn:not(.hidden){display:flex;align-items:center;justify-content:center;gap:9px;color:#ad294a;background:#fff;border:1px solid #f2d9e0;min-height:48px;margin:22px 0 0}
+    #menuLogoutBtn .icon105{color:inherit}
     .dc-menu-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:11px 7px;border:0;background:#fff;border-bottom:1px solid #f0ebf6;color:#281154;font-size:13px;font-weight:700;cursor:pointer;min-height:44px}
     .dc-menu-row svg{width:20px;height:20px;color:#6830a8;flex-shrink:0}
     .dc-menu-row .dc-arrow{margin-left:auto;color:#9283a6;font-size:17px}.dc-pro-tag{font-size:9px;font-weight:800;border-radius:6px;padding:3px 5px;color:#854b00;background:#fff0c9;white-space:nowrap}
@@ -241,16 +256,16 @@
     .dc-syringe-visual.compact .barrel{width:145px;height:42px}
 
   </style>
-  <link href="./account.css?v=1.0.4" rel="stylesheet">
-  <script src="./config.js?v=1.0.4"></script>
+  <link href="./account.css?v=1.0.5" rel="stylesheet">
+  <script src="./config.js?v=1.0.5"></script>
 <link rel="stylesheet" href="./tracking.css"><link rel="stylesheet" href="./journey.css">
 <style>.brand-symbol.brand19 img{position:static;width:100%;height:100%;object-fit:contain}</style></head>
 <body>
-  <div id="kingCover" role="status" aria-label="Dose Certa, versão 1.0.4">
+  <div id="kingCover" role="status" aria-label="Dose Certa, versão 1.0.5">
     <img src="./dose-v21-192.png" alt="" width="86" height="86" fetchpriority="high">
     <strong>Dose Certa</strong><span>Seu cuidado, no seu ritmo.</span>
     <i class="king-pose" data-pose="1" aria-hidden="true"></i>
-    <small>Versão 1.0.4</small>
+    <small>Versão 1.0.5</small>
   </div>
   <script>
   (()=>{
@@ -399,8 +414,7 @@
           
     </header>
 
-    <!-- BANNER MÉDICO CONSTANTE -->
-    <div class="mx-4 mt-3 px-3.5 py-2.5 rounded-2xl bg-brand-soft border border-brand-light flex items-center gap-2.5">
+    <div id="education105" class="mx-4 mt-3 px-3.5 py-2.5 rounded-2xl bg-brand-soft border border-brand-light flex items-center gap-2.5">
       <svg class="w-4 h-4 text-brand shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z" />
       </svg>
@@ -438,11 +452,11 @@
               'Toque no Diário, no centro da barra, para registrar como foi seu dia.',
               'No Diário PRO, toque em + Exame para importar uma foto da bioimpedância. Confira os valores antes de salvar.',
               'O calendário do Diário reúne registros e lembretes. Toque em uma data para ver os detalhes.',
-              'Em Mais, abra o Papo Reto para testar seus conhecimentos.',
+              'Em Perfil, abra o Papo Reto para testar seus conhecimentos.',
               'Na Rede, filtre por cidade e especialidade para encontrar profissionais.',
               'No relatório do Diário, escolha o período e confira a prévia antes de gerar o PDF.',
               'Em Fotos, selecione duas datas para comparar seus registros no aparelho.',
-              'Em Mais, você encontra o Guia e a calculadora gratuita de IMC.'
+              'Em Perfil, você encontra o Guia e a calculadora gratuita de IMC.'
             ];
             let pos=-1;
             function next(){
@@ -1091,18 +1105,24 @@
 </form></details><button class="dc-link" id="withdraw" onclick="withdrawListing()">Retirar perfil da Rede</button></div>
 </div></section>
 
+<section class="tab-panel" id="tab-menu" aria-labelledby="menuTitle">
+ <div id="moreMenu">
+ <div class="heading105"><h2 id="menuTitle">Meu perfil</h2><small>Versão 1.0.5</small></div>
+ <div class="hero105"><div id="initials105" aria-hidden="true">DC</div><div><strong id="menuProfileName">Visitante</strong><p id="menuProfileStatus">Plano gratuito</p></div>
+ <button id="menuLoginBtn" type="button" class="dc-button" onclick="openAccountModal('login')">Entrar ou criar perfil PRO</button><button type="button" id="menuAccount" class="dc-button hidden" onclick="handleHomeAccount()">Meu perfil</button></div>
+ <div class="settings105" id="settings105"></div>
+ <details class="dc-menu-group"><summary>Meu acompanhamento</summary><button class="dc-menu-row" type="button" onclick="switchTab('diario')"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M6 3h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M8 2v4M16 2v4M4 9h16m-12 6 3 3 5-5"/></svg><span>Diário</span><span class="dc-pro-tag">PRO</span><span class="dc-arrow" aria-hidden="true">›</span></button><button class="dc-menu-row" type="button" onclick="openPart('diario','diary-goals')"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg><span>Minha Jornada</span><span class="dc-pro-tag">PRO</span><span class="dc-arrow" aria-hidden="true">›</span></button><button class="dc-menu-row" type="button" onclick="switchTab('lembretes')"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 5 2 7 2 7H4s2-2 2-7zm4 11a2 2 0 0 0 4 0"/></svg><span>Meus lembretes</span><span class="dc-pro-tag">PRO</span><span class="dc-arrow" aria-hidden="true">›</span></button><button class="dc-menu-row" type="button" onclick="openProModal(false)"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m3 8 5 4 4-7 4 7 5-4-2 12H5z"/></svg><span>Conhecer o PRO</span><span class="dc-arrow" aria-hidden="true">›</span></button></details><details class="dc-menu-group"><summary>Explore</summary><button class="dc-menu-row" type="button" onclick="switchTab('guia')"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 7v14M3 5c4-1 7 0 9 2 2-2 5-3 9-2v14c-4-1-7 0-9 2-2-2-5-3-9-2z"/></svg><span>Guia</span><span class="dc-arrow" aria-hidden="true">›</span></button><button class="dc-menu-row" type="button" onclick="switchTab('imc')"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h2m4 0h2m-8 4h2m4 0h2"/></svg><span>Calculadora de IMC</span><span class="dc-arrow" aria-hidden="true">›</span></button><button class="dc-menu-row" type="button" onclick="switchTab('papo')"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M20 11a7 7 0 0 1-7 7H8l-5 3 1-6a7 7 0 0 1-1-4 8 8 0 0 1 8-8h1a8 8 0 0 1 8 8z"/><path d="M8 11h.01M12 11h.01M16 11h.01"/></svg><span>Papo Reto</span><span class="dc-arrow" aria-hidden="true">›</span></button><button class="dc-menu-row" type="button" onclick="switchTab('informacoes')"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M6 3h10l4 4v14H6zM16 3v5h4M9 12h7m-7 4h7"/></svg><span>Fontes e referências</span><span class="dc-arrow" aria-hidden="true">›</span></button><button class="dc-menu-row" type="button" onclick="openPart('guia','pregnancyCard')"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 7v14M3 5c4-1 7 0 9 2 2-2 5-3 9-2v14c-4-1-7 0-9 2-2-2-5-3-9-2z"/></svg><span>Gravidez e contracepção</span><span class="dc-arrow" aria-hidden="true">›</span></button></details><details class="dc-menu-group"><summary>Ajuda e aplicativo</summary><button class="dc-menu-row" type="button" onclick="openPart('home','safetyCard')"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 4h.01"/></svg><span>Orientações de segurança</span><span class="dc-arrow" aria-hidden="true">›</span></button><button class="dc-menu-row" type="button" onclick="openEmergencyModal()"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 4h.01"/></svg><span>SOS — sinais de alerta</span><span class="dc-arrow" aria-hidden="true">›</span></button><button class="dc-menu-row" type="button" onclick="installFromMenu()"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M12 7v7m-3-3 3 3 3-3M11 18h2"/></svg><span>Instalar Dose Certa</span><span class="dc-arrow" aria-hidden="true">›</span></button></details>
+ <div id="bottom105"><button id="menuLogoutBtn" type="button" class="dc-button dc-secondary hidden" onclick="logoutDemo()">Sair da conta</button></div>
+ </div>
+ </section>
     </main>
 
     <!-- NAVEGAÇÃO INFERIOR FIXA -->
-<nav class="dc-nav" aria-label="Navegação principal"><button type="button" onclick="switchTab('home')" data-tab="home" class="nav-btn text-brand" aria-current="page"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Início</span></button><button type="button" onclick="switchTab('medidor')" data-tab="medidor" class="nav-btn"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-6 10a1.3 1.3 0 0 0 1.2 2h13.6a1.3 1.3 0 0 0 1.2-2L14 9V3M8 14h8M7 17h3M14 18h3"/></svg><span>Medidor</span></button><button type="button" onclick="switchTab('feed')" data-tab="feed" class="nav-btn"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 11a9 9 0 0 1-12 9l-6 1 1-6a9 9 0 1 1 17-4ZM8 10h8m-8 4h5"/></svg><span>Feed</span></button><button type="button" onclick="switchTab('diario')" data-tab="diario" class="nav-btn"><span class="dc-diary-icon"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M6 3h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M8 2v4M16 2v4M4 9h16m-12 6 3 3 5-5"/></svg></span><span>Diário</span></button><button type="button" onclick="switchTab('medicamentos')" aria-label="Medicamentos" data-tab="medicamentos" class="nav-btn"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m8.5 14.5 7-7"/><path d="M6 18.5a5 5 0 0 1-.5-7.5l5.5-5.5a5 5 0 0 1 7.5 7L13 19a5 5 0 0 1-7-.5Z"/></svg><span>Medicamentos</span></button><button type="button" onclick="switchTab('profissionais')" data-tab="profissionais" class="nav-btn"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v1"/></svg><span>Rede</span></button><button type="button" onclick="openMenu()" data-tab="menu" class="nav-btn" id="moreMenuBtn" aria-controls="moreMenu" aria-expanded="false"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Mais</span></button></nav>
+<nav class="dc-nav" aria-label="Navegação principal"><button type="button" onclick="switchTab('home')" data-tab="home" class="nav-btn text-brand" aria-current="page"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Início</span></button><button type="button" onclick="switchTab('medidor')" data-tab="medidor" class="nav-btn"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-6 10a1.3 1.3 0 0 0 1.2 2h13.6a1.3 1.3 0 0 0 1.2-2L14 9V3M8 14h8M7 17h3M14 18h3"/></svg><span>Medidor</span></button><button type="button" onclick="switchTab('feed')" data-tab="feed" class="nav-btn"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 11a9 9 0 0 1-12 9l-6 1 1-6a9 9 0 1 1 17-4ZM8 10h8m-8 4h5"/></svg><span>Feed</span></button><button type="button" onclick="switchTab('diario')" data-tab="diario" class="nav-btn"><span class="dc-diary-icon"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M6 3h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M8 2v4M16 2v4M4 9h16m-12 6 3 3 5-5"/></svg></span><span>Diário</span></button><button type="button" onclick="switchTab('medicamentos')" aria-label="Medicamentos" data-tab="medicamentos" class="nav-btn"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m8.5 14.5 7-7"/><path d="M6 18.5a5 5 0 0 1-.5-7.5l5.5-5.5a5 5 0 0 1 7.5 7L13 19a5 5 0 0 1-7-.5Z"/></svg><span>Medicamentos</span></button><button type="button" onclick="switchTab('profissionais')" data-tab="profissionais" class="nav-btn"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v1"/></svg><span>Rede</span></button><button type="button" onclick="openMenu()" data-tab="menu" class="nav-btn" id="moreMenuBtn" aria-controls="tab-menu"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 6 0 0 1 16 0v2"/></svg><span>Perfil</span></button></nav>
   </div>
 
 
-<div id="moreMenu" class="dc-menu-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="menuTitle" onclick="if(event.target===this)closeMenu()">
-<div class="dc-menu-sheet"><div class="dc-menu-top"><h2 id="menuTitle">Menu <small style="font-size:11px;color:#6830a8">· Versão 1.0.4</small></h2><button id="menuCloseBtn" type="button" onclick="closeMenu()" aria-label="Fechar menu">×</button></div>
-<div class="dc-menu-profile"><strong id="menuProfileName">Visitante</strong><p id="menuProfileStatus">Plano gratuito</p><button id="menuLoginBtn" type="button" class="dc-button" onclick="closeMenu();openAccountModal('login')">Entrar ou criar perfil PRO</button><button type="button" id="menuAccount" class="dc-button hidden" onclick="closeMenu();handleHomeAccount()">Meu perfil</button><button id="menuLogoutBtn" type="button" class="dc-button dc-secondary hidden" onclick="closeMenu();logoutDemo()">Sair da conta</button></div>
-<div class="dc-menu-group"><h3>Explore</h3><button class="dc-menu-row" type="button" onclick="closeMenu();switchTab('home')"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Início</span><span class="dc-arrow" aria-hidden="true">›</span></button><button class="dc-menu-row" type="button" onclick="closeMenu();switchTab('medidor')"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-6 10a1.3 1.3 0 0 0 1.2 2h13.6a1.3 1.3 0 0 0 1.2-2L14 9V3M8 14h8M7 17h3M14 18h3"/></svg><span>Medidor interativo</span><span class="dc-arrow" aria-hidden="true">›</span></button><button class="dc-menu-row" type="button" onclick="closeMenu();switchTab('medicamentos')"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m8.5 14.5 7-7"/><path d="M6 18.5a5 5 0 0 1-0.5-7.5l5.5-5.5a5 5 0 0 1 7.5 7L13 19a5 5 0 0 1-7-.5Z"/></svg><span>Medicamentos</span><span class="dc-arrow" aria-hidden="true">›</span></button><button class="dc-menu-row" type="button" onclick="closeMenu();switchTab('guia')"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 7v14M3 5c4-1 7 0 9 2 2-2 5-3 9-2v14c-4-1-7 0-9 2-2-2-5-3-9-2z"/></svg><span>Guia</span><span class="dc-arrow" aria-hidden="true">›</span></button><button class="dc-menu-row" type="button" onclick="closeMenu();switchTab('profissionais')"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v1"/></svg><span>Rede profissional</span><span class="dc-arrow" aria-hidden="true">›</span></button><button class="dc-menu-row" type="button" onclick="closeMenu();switchTab('imc')"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h2m4 0h2m-8 4h2m4 0h2"/></svg><span>Calculadora de IMC</span><span class="dc-arrow" aria-hidden="true">›</span></button><button class="dc-menu-row" type="button" onclick="closeMenu();switchTab('papo')"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M20 11a7 7 0 0 1-7 7H8l-5 3 1-6a7 7 0 0 1-1-4 8 8 0 0 1 8-8h1a8 8 0 0 1 8 8z"/><path d="M8 11h.01M12 11h.01M16 11h.01"/></svg><span>Papo Reto</span><span class="dc-arrow" aria-hidden="true">›</span></button><button class="dc-menu-row" type="button" onclick="closeMenu();switchTab('informacoes')"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M6 3h10l4 4v14H6zM16 3v5h4M9 12h7m-7 4h7"/></svg><span>Fontes e referências</span><span class="dc-arrow" aria-hidden="true">›</span></button><button class="dc-menu-row" type="button" onclick="closeMenu();openPart('guia','pregnancyCard')"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 7v14M3 5c4-1 7 0 9 2 2-2 5-3 9-2v14c-4-1-7 0-9 2-2-2-5-3-9-2z"/></svg><span>Gravidez e contracepção</span><span class="dc-arrow" aria-hidden="true">›</span></button></div><div class="dc-menu-group"><h3>Meu acompanhamento</h3><button class="dc-menu-row" type="button" onclick="closeMenu();switchTab('diario')"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M6 3h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M8 2v4M16 2v4M4 9h16m-12 6 3 3 5-5"/></svg><span>Diário</span><span class="dc-pro-tag">PRO</span><span class="dc-arrow" aria-hidden="true">›</span></button><button class="dc-menu-row" type="button" onclick="closeMenu();openPart('diario','diary-goals')"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg><span>Minha Jornada</span><span class="dc-pro-tag">PRO</span><span class="dc-arrow" aria-hidden="true">›</span></button><button class="dc-menu-row" type="button" onclick="closeMenu();switchTab('lembretes')"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 5 2 7 2 7H4s2-2 2-7zm4 11a2 2 0 0 0 4 0"/></svg><span>Meus lembretes</span><span class="dc-pro-tag">PRO</span><span class="dc-arrow" aria-hidden="true">›</span></button><button class="dc-menu-row" type="button" onclick="closeMenu();openProModal(false)"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m3 8 5 4 4-7 4 7 5-4-2 12H5z"/></svg><span>Conhecer o PRO</span><span class="dc-arrow" aria-hidden="true">›</span></button></div><div class="dc-menu-group"><h3>Ajuda e aplicativo</h3><button class="dc-menu-row" type="button" onclick="closeMenu();openPart('home','safetyCard')"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 4h.01"/></svg><span>Orientações de segurança</span><span class="dc-arrow" aria-hidden="true">›</span></button><button class="dc-menu-row" type="button" onclick="closeMenu();openEmergencyModal()"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 4h.01"/></svg><span>SOS — sinais de alerta</span><span class="dc-arrow" aria-hidden="true">›</span></button><button class="dc-menu-row" type="button" onclick="closeMenu();installFromMenu()"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M12 7v7m-3-3 3 3 3-3M11 18h2"/></svg><span>Instalar Dose Certa</span><span class="dc-arrow" aria-hidden="true">›</span></button></div></div></div>
-  <script src="./account.js?v=1.0.4"></script>
+  <script src="./account.js?v=1.0.5"></script>
   <script>
     /* ================= ESTADO GLOBAL ================= */
     document.addEventListener('DOMContentLoaded', () => { const splash = document.getElementById('landingScreen'); if (splash) splash.remove(); });
@@ -1195,10 +1215,10 @@
     const mythAnswers = {};
     /* ================= NAVEGAÇÃO, SEMÁFORO, CHECKLIST & EMERGÊNCIA ================= */
     let activeTab='home';
-    let menuReturnFocus=null;
+
     function switchTab(tabId) {
       const target=document.getElementById('tab-'+tabId);if(!target)return;
-      closeMenu(false);activeTab=tabId;social17.enter(tabId);
+      activeTab=tabId;social17.enter(tabId);
       document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));target.classList.add('active');
       const direct=['home','medidor','feed','diario','medicamentos','profissionais'].includes(tabId)?tabId:'menu';
       document.querySelectorAll('.nav-btn').forEach(btn=>{
@@ -1208,20 +1228,7 @@
       if(tabId==='diario'&&isProActive)drawTracking();
       window.scrollTo({top:0,behavior:'smooth'});
     }
-    function openMenu(){
-      menuReturnFocus=document.activeElement;const menu=byId('moreMenu');menu.classList.remove('hidden');byId('moreMenuBtn').setAttribute('aria-expanded','true');
-      document.body.style.overflow='hidden';byId('menuCloseBtn').focus();
-    }
-    function closeMenu(restore=true){
-      const menu=document.getElementById('moreMenu');if(!menu||menu.classList.contains('hidden'))return;
-      menu.classList.add('hidden');document.getElementById('moreMenuBtn').setAttribute('aria-expanded','false');document.body.style.overflow='';
-      if(restore)menuReturnFocus?.focus();
-    }
-    document.addEventListener('keydown',e=>{
-      const menu=document.getElementById('moreMenu');if(!menu||menu.classList.contains('hidden'))return;
-      if(e.key==='Escape'){e.preventDefault();closeMenu();}
-      if(e.key==='Tab'){const a=Array.from(menu.querySelectorAll('button:not(.hidden)'));if(!a.length)return;if(e.shiftKey&&document.activeElement===a[0]){e.preventDefault();a[a.length-1].focus();}else if(!e.shiftKey&&document.activeElement===a[a.length-1]){e.preventDefault();a[0].focus();}}
-    });
+    function openMenu(){switchTab('menu')}
     function installFromMenu(){if(deferredInstallPrompt){installAppBtn.click();}else showInstallHelp();}
     function selectOrigin(level) {
       const msg = document.getElementById('originMessage');
@@ -1639,8 +1646,8 @@
 
   </script>
   <dialog class="dc-sheet" id="trackDialog" aria-labelledby="trackTitle"></dialog>
-  <dialog class="dc-sheet" id="journeyDialog" aria-labelledby="title15"></dialog><link rel="stylesheet" href="./feed.css"><script src="./feed.js?v=1.0.4"></script><script src="./journey.js?v=1.0.4"></script><script src="./tracking.js?v=1.0.4"></script><script src="./tesseract.min.js"></script><script src="./update.js?v=1.0.4"></script><link rel="stylesheet" href="./update.css">
-  <script src="./panel.js?v=1.0.4"></script>
+  <dialog class="dc-sheet" id="journeyDialog" aria-labelledby="title15"></dialog><link rel="stylesheet" href="./feed.css"><script src="./feed.js?v=1.0.5"></script><script src="./journey.js?v=1.0.5"></script><script src="./tracking.js?v=1.0.5"></script><script src="./tesseract.min.js"></script><script src="./update.js?v=1.0.5"></script><link rel="stylesheet" href="./update.css">
+  <script src="./panel.js?v=1.0.5"></script>
   <script>
     
     // Boot inicial
