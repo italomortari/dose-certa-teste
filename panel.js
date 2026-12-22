@@ -1,4 +1,8 @@
 ;(()=>{
+ const icon105=path=>'<svg class="icon105" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>'
+ byId('menuLogoutBtn').insertAdjacentHTML('afterbegin',icon105('M9 4H4v16h5 M9 12h12m-4-4 4 4-4 4'))
+ const icons105=['M3 4h18v16H3z M7 15v-3m5 3V8m5 7v-5','M3 9v6h4l13 4V5L7 9z M7 9v6l2 5h3l-1-4','M4 4h16v13H9l-5 4z M9 9h6m-6 4h3','M12 2 4 5v6q0 7 8 11 8-4 8-11V5z M9 12l2 2 4-5','M5 3h10l4 4v14H5z M9 11h6m-6 4h6']
+ const setupIcons105=()=>Array.from(byId('settings105').children).forEach((b,i)=>b.insertAdjacentHTML('afterbegin',icon105(icons105[i])))
  if(!remote)return
  const el=(tag,parent,text,cls)=>{
   const n=document.createElement(tag)
@@ -45,13 +49,13 @@
  }
  const close=btn(top,'×',()=>{});close.setAttribute('aria-label','Fechar');close.onclick=()=>dlg.close()
  const menu=(id,label,fn)=>{
-  const b=btn(byId('menuLogoutBtn').parentNode,label,fn,'dc-button dc-secondary')
-  byId('menuLogoutBtn').before(b);b.id=id;b.hidden=true;return b
+  const b=btn(byId('settings105')||byId('menuLogoutBtn').parentNode,label,fn,'dc-button dc-secondary')
+  b.id=id;b.hidden=true;return b
  }
  const admin=menu('menuAdmin102','Administração',()=>open(true))
  const news=menu('menuNews102','Comunicados',()=>open(false))
  const feedback=menu('menuFeedback103','Ajuda e feedback',async()=>{
-  closeMenu(false);title.textContent='Ajuda e feedback';dlg.showModal();await tickets(false,0)
+  title.textContent='Ajuda e feedback';dlg.showModal();await tickets(false,0)
  })
  const pref=()=> 'dc.usage103.'+uid
  let marked=''
@@ -171,7 +175,7 @@
   info=await rpc('status',{sub:sub?{endpoint:sub.endpoint}:null})
   admin.hidden=!info.admin
   const latest=info.news?.[0]
-  const newer=latest?.version&&latest.version.localeCompare('1.0.4','pt-BR',{numeric:true})>0
+  const newer=latest?.version&&latest.version.localeCompare('1.0.5','pt-BR',{numeric:true})>0
   banner.hidden=!latest
   banner.textContent=latest?(latest.version?(newer?'Nova versão ':'Versão ')+latest.version:'Comunicado')+' · '+latest.body.slice(0,72)+(latest.body.length>72?'…':''):''
   return {reg,sub}
@@ -200,13 +204,13 @@
   return ()=>{const b=btn(f,label,()=>{},'primary');b.onclick=null;b.type='submit';return b}
  }
  async function open(owner){
-  closeMenu(false);title.textContent=owner?'Administração':'Comunicados'
+  title.textContent=owner?'Administração':'Comunicados'
   dlg.showModal()
   if(!owner)return updates()
   return reauth('admin')
  }
  const safety=menu('devices104','Segurança e dispositivos',async()=>{
-  closeMenu(false);title.textContent='Segurança e dispositivos';dlg.showModal();await devices()
+  title.textContent='Segurança e dispositivos';dlg.showModal();await devices()
  })
  async function devices(){
   msg.textContent='Consultando sessões…'
@@ -349,15 +353,15 @@
   })
   const i=input(a.lastChild,'Digite EXCLUIR');i.autocomplete='off';submit().className='danger'
  }
- const about=el('button',byId('menuLogoutBtn').parentNode,'Privacidade, termos e versões','dc-button dc-secondary')
- about.type='button';about.id='about104'
+ const about=el('button',byId('settings105')||byId('menuLogoutBtn').parentNode,'Privacidade, termos e versões','dc-button dc-secondary')
+ about.type='button';about.id='about104';if(byId('settings105'))setupIcons105()
  function showInfo(topic){
-  closeMenu(false)
+
   const d=el('dialog',document.body,null,'dc-sheet')
   d.setAttribute('aria-label','Sobre o Dose Certa')
   const a=el('div',d,null,'dc-card')
   a.style.cssText='max-height:82dvh;overflow:auto;line-height:1.6;font-size:14px'
-  const h=el('div',a,null,'dc-sheet-head');el('h2',h,'Dose Certa • 1.0.4')
+  const h=el('div',a,null,'dc-sheet-head');el('h2',h,'Dose Certa • 1.0.5')
   const close=el('button',h,'×');close.setAttribute('aria-label','Fechar');close.onclick=()=>d.close()
   d.onclose=()=>d.remove()
   function group(label,paragraphs){
@@ -380,8 +384,9 @@
    'Proteja sua senha e o autenticador. Publique apenas conteúdo autorizado. Não divulgue dados de terceiros, prescrições, comércio irregular ou material ofensivo. A equipe pode remover publicações ou suspender o acesso após análise.',
    'Cortesias não geram cobranças. Preços apresentados no teste são informativos. As condições comerciais precisam ser revistas antes do lançamento.'])
   group('Histórico de versões',[
+   '1.0.5 • Página de perfil, saída no rodapé e preenchimento da data da bioimpedância.',
    '1.0.4 • Autenticador administrativo, sessões, exclusão de conta, privacidade e termos.',
-   '1.0.4 • Feedback privado, recuperação de senha e indicadores de uso.',
+   '1.0.3 • Feedback privado, recuperação de senha e indicadores de uso.',
    '1.0.2 • Administração, cortesias, moderação e comunicados.',
    '1.0.1 • Ajustes no login e na ordem dos exames no relatório.',
    '1.0 • Lembretes por notificação e opção de manter a sessão.'])
@@ -513,7 +518,7 @@
   line(a,'Visível para contas conectadas. O envio de push é opcional e separado.')
   const submit=form(a,'Publicar no app',()=>act('publish',{body:t.value.trim(),version:v.value.trim()},'Publicar','Publicar para todas as contas?'))
   const f=a.lastChild,t=input(f,'Mensagem','textarea');t.maxLength=400;t.minLength=3;t.rows=3
-  const v=input(f,'Versão anunciada (opcional)');v.required=false;v.placeholder='1.0.4';v.pattern='[0-9]{1,3}[.][0-9]{1,3}[.][0-9]{1,3}'
+  const v=input(f,'Versão anunciada (opcional)');v.required=false;v.placeholder='1.0.5';v.pattern='[0-9]{1,3}[.][0-9]{1,3}[.][0-9]{1,3}'
   el('small',f,'Anunciar a versão não atualiza o código. O app mostra os cinco avisos mais recentes.')
   submit()
   line(body,data.devices+' inscrição(ões) de push')
