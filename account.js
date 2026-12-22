@@ -95,6 +95,8 @@ async function renew10(previous){
 function initAccounts(){
  if(remote){
   byId('accountStatus').insertAdjacentHTML('beforebegin','<label id="stayWrap10" class="dc-accept"><input id="stay10" type="checkbox"><span><b>Manter conectado neste aparelho</b><br>Use só em um aparelho pessoal. Para encerrar, toque em Sair.</span></label>');
+  byId('stayWrap10').insertAdjacentHTML('beforebegin','<button type="button" class="dc-button dc-secondary" id="forgot103">Esqueci minha senha</button>')
+  byId('forgot103').onclick=recover103
   window.addEventListener('storage',e=>{if(!e.key||e.key===rememberKey)watch10()});
   window.addEventListener('pageshow',watch10);
   window.addEventListener('online',retryLogin101);
@@ -123,6 +125,9 @@ function initAccounts(){
    if(emailReturn){
      // Discard email-link credentials. Only a normal login opens the private diary.
      history.replaceState({},'',location.pathname);
+     if(!failed&&fragment.get('type')==='recovery'&&fragment.get('access_token')){
+       reset103(fragment.get('access_token'))
+     }else{
      openAccountModal('login',sessionStorage.getItem('dc13.pendingKind')==='professional');
      if(failed){
        byId('accountIntro').textContent='O link pode ter expirado ou já ter sido usado. Se você já confirmou o e-mail, tente entrar com sua senha.';
@@ -130,6 +135,7 @@ function initAccounts(){
        byId('accountModalTitle').textContent='E-mail confirmado!';
        byId('accountIntro').textContent='Entre com o e-mail e a senha que você cadastrou no Dose Certa para concluir seu perfil.';
      }
+   }
    }
    if(saved&&!emailReturn)refreshMember(true);
  }
@@ -228,7 +234,7 @@ function switchAccountKind(){
 }
 function setAccountMode(mode){
  authMode=mode;
- if(remote){byId('stayWrap10').hidden=mode!=='login';byId('stay10').checked=false}
+ if(remote){byId('forgot103').classList.toggle('hidden',mode!=='login');byId('stayWrap10').hidden=mode!=='login';byId('stay10').checked=false}
  const editing=mode==='edit',registration=mode==='register',personal=!accountBusiness&&(registration||editing);
  byId('accountModalTitle').textContent=editing?'Meu perfil PRO':accountBusiness?'Área profissional':registration?'Criar perfil PRO':'Entrar no Dose Certa';
  byId('accountIntro').textContent=editing?accountStatus():accountBusiness?'Médicos e nutricionistas · divulgação por R$ 10/mês após verificação.':registration?'7 dias grátis, sem cartão. '+(planChoice==='annual'?'Anual de R$ 96 (R$ 8/mês).':'Mensal de R$ 10.')+' Apenas nome, e-mail e senha são obrigatórios.':'Entre para acessar seu Diário, seus lembretes e suas metas.';
@@ -239,6 +245,8 @@ function setAccountMode(mode){
  byId('accountName').readOnly=testProfile(member?.id);
  byId('accountEmail').readOnly=editing;
  byId('accountPassword').parentElement.hidden=editing;byId('accountPassword').disabled=editing;
+ byId('accountPassword').minLength=registration?12:8;
+ byId('accountPassword').placeholder=registration?'12 caracteres ou mais':'Sua senha';
  byId('accountPassword').autocomplete=registration?'new-password':'current-password';
  byId('accountPassword').value='';byId('accountConfirm').value='';
  visible('confirmWrap',registration);byId('accountConfirm').required=registration;
@@ -277,6 +285,7 @@ async function handleOptionalAccount(e){
  try{
    if(!edit&&member&&email===member.email?.toLowerCase()&&member.kind!==kind)throw Error('Este e-mail já está associado ao perfil '+(isBusiness()?'profissional':'pessoal')+'. Use outro e-mail. Sua sessão continua aberta.');
    if((reg||edit)&&name.length<2)throw Error('Informe seu nome completo.');
+   if(reg&&(password.length<12||new TextEncoder().encode(password).length>72))throw Error('Use pelo menos 12 caracteres e no máximo 72 bytes na senha.');
    if(reg&&password!==byId('accountConfirm').value)throw Error('As senhas são diferentes.');
    const details=(reg||edit)&&!accountBusiness?getFormDetails():null;
    let user;
@@ -454,6 +463,7 @@ async function refreshMember(boot=false){
 async function billingAction(plan){
  if(!remote||!member||busy)return;
  const message=byId(isBusiness()?'networkMessage':'proModalStatus');
+ if(!member.managed&&(paid()||isTrial())){message.textContent='Você já tem acesso ativo. Nenhuma cobrança foi iniciada.';return}
  message.textContent='Abrindo pagamento…';busy=true;
  try{
    const {url}=await api(member.managed?'portal':'checkout',{plan});
@@ -689,6 +699,7 @@ function firstAccess24(token,temporary){
    e.preventDefault();
    const name=form.elements.nick.value.trim(),password=form.elements.pass.value;
    if(name.length<2){msg.textContent='Informe um nome com pelo menos duas letras.';return}
+   if(new TextEncoder().encode(password).length>72){msg.textContent='Use uma senha mais curta, de até 72 bytes.';return}
    if(password!==form.elements.again.value||password===temporary){msg.textContent='Escolha uma senha diferente da provisória e repita a nova senha.';return}
    form.inert=true;msg.textContent='Salvando…';
    try{
@@ -700,4 +711,58 @@ function firstAccess24(token,temporary){
   };
   document.body.append(d);d.showModal()
  })
+}
+
+// O link de recuperação serve somente para trocar a senha. Não cria uma sessão local.
+async function recover103(){
+ const email=byId('accountEmail'),btn=byId('forgot103'),status=byId('accountStatus')
+ if(!email.value.trim()||!email.reportValidity()){email.focus();return}
+ if(busy)return
+ byId('accountPassword').value=''
+ busy=true;btn.disabled=true;status.textContent='Solicitando o link…'
+ try{
+  const redirect=new URL('./',location.href).href
+  const r=await fetch(config.url+'/auth/v1/recover?'+new URLSearchParams({redirect_to:redirect}),{
+   method:'POST',headers:{apikey:config.publishableKey,'Content-Type':'application/json'},
+   body:JSON.stringify({email:email.value.trim().toLowerCase()}),cache:'no-store',signal:AbortSignal.timeout(18000)})
+  status.textContent=r.status===429?'Muitas solicitações. Aguarde antes de tentar novamente.':
+   r.ok?'Se o endereço estiver cadastrado e autorizado, você receberá um link. Confira também o spam.':'Não foi possível solicitar o link. No teste fechado, o envio de e-mails pode ser restrito à equipe.'
+ }catch{status.textContent='Confira a conexão e tente novamente.'}
+ finally{busy=false;btn.disabled=false}
+}
+function reset103(access){
+ const d=document.createElement('dialog')
+ d.className='dc-sheet';d.setAttribute('aria-label','Recuperar senha')
+ d.innerHTML='<form class="dc-card"><div class="dc-sheet-head"><h2>Nova senha</h2><button type="button" aria-label="Cancelar">×</button></div><p>Validando o link…</p><fieldset hidden disabled><label>Nova senha<input type="password" required minlength="12" maxlength="72" autocomplete="new-password" placeholder="12 caracteres ou mais"></label><label>Repita a senha<input type="password" required maxlength="72" autocomplete="new-password"></label><p class="fine">A senha do backup privado continua a mesma.</p><button class="dc-button">Salvar nova senha</button></fieldset><p role="status"></p></form>'
+ document.body.append(d)
+ const f=d.querySelector('form'),title=f.querySelector('p'),box=f.querySelector('fieldset'),msg=f.querySelector('[role=status]'),[pass,again]=f.querySelectorAll('input')
+ const headers={apikey:config.publishableKey,Authorization:'Bearer '+access,'Content-Type':'application/json'}
+ let pending=false
+ const quit=()=>{if(!pending)d.close()}
+ f.querySelector('button').onclick=quit
+ d.oncancel=e=>{if(pending)e.preventDefault()}
+ d.onclose=()=>{f.reset();d.remove();headers.Authorization='';if(d.returnValue==='ok'){logoutDemo();openAccountModal('login');byId('accountStatus').textContent='Senha alterada. Entre com a nova senha.'}else if(!member)openAccountModal('login')}
+ d.showModal()
+ const endpoint=config.url+'/auth/v1/user'
+ fetch(endpoint,{headers,cache:'no-store',signal:AbortSignal.timeout(15000)}).then(async r=>{
+  if(!r.ok)throw Error()
+  const user=await r.json()
+  if(!user.email)throw Error()
+  title.textContent='Alterar a senha de '+user.email
+  box.hidden=box.disabled=false;pass.focus()
+ }).catch(()=>{title.textContent='Link inválido ou expirado. Feche esta tela e solicite outro link.'})
+ f.onsubmit=async e=>{
+  e.preventDefault()
+  if(pending||box.disabled)return
+  if(pass.value!==again.value){msg.textContent='As senhas são diferentes.';return}
+  if(new TextEncoder().encode(pass.value).length>72){msg.textContent='Use uma senha mais curta e confira os caracteres especiais.';return}
+  pending=true;box.disabled=true;msg.textContent='Salvando…'
+  try{
+   const r=await fetch(endpoint,{method:'PUT',headers,body:JSON.stringify({password:pass.value}),cache:'no-store',signal:AbortSignal.timeout(20000)})
+   if(!r.ok)throw Error()
+   fetch(config.url+'/auth/v1/logout?scope=local',{method:'POST',headers}).catch(()=>{})
+   d.close('ok')
+  }catch{msg.textContent='Não foi possível trocar a senha. Confira o link e use uma senha nova.'}
+  finally{pending=false;box.disabled=false}
+ }
 }
