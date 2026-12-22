@@ -79,7 +79,7 @@ function draw(){
  if(op==='refresh')return send();
  if(op==='comments'){expanded=expanded===x.id?'':x.id;draw();return}
  if(op==='more')return options(x);
- if(op==='delete'){if(confirm('Excluir publicação e respostas?'))send({op,target:x.id});return}
+ if(op==='delete'){ask23('Excluir publicação e respostas?').then(ok=>{if(ok&&owner===who()&&can())send({op,target:x.id})});return}
  if(!guard())return;
  if(op==='alerts')return alerts();
  if(['new','profile','reply'].includes(op))return editor(op,x);
@@ -94,7 +94,7 @@ function sheet(title,html){
 function options(x){
  if(!member)return openAccountModal('login',false);
  const d=sheet('Opções','<p>Denúncias ocultam a publicação. Bloquear também oculta outras publicações desse perfil.</p><button class="dc-button">Denunciar</button><button class="dc-button dc-secondary">Bloquear perfil</button>');
- d.querySelectorAll('.dc-button').forEach((b,i)=>b.onclick=()=>{if(confirm(b.textContent+'?')){d.close();send({op:i?'block':'report',target:x.id,on:true})}})
+ d.querySelectorAll('.dc-button').forEach((b,i)=>b.onclick=async()=>{if(await ask23(b.textContent+'?')){d.close();send({op:i?'block':'report',target:x.id,on:true})}})
 }
 function alerts(){
  const d=sheet('Notificações',data.alerts.map(x=>'<p>'+({like:'Curtiram sua publicação',follow:'Alguém começou a seguir você',reply:'Responderam à sua publicação'})[x.type]+' · '+new Date(x.at).toLocaleString('pt-BR')+'</p>').join('')||'<p>Sem novas interações. Atualize o feed para conferir.</p>');
@@ -191,8 +191,8 @@ function editor(mode,x){
  ${isNew?imagePicker(false):''}
  ${isNew&&entitled()?'<button id="progress17" type="button">＋ Incluir minha evolução</button><div id="preview17"></div>':''}
  ${profile?'':'<label class="dc-accept"><input type="checkbox" name="anon">Publicar como anônimo</label><small class="anon22">Seu nome fica oculto. Fotos e texto podem identificar você.</small>'}
- <p class="fine info22">${remote?reply?'A resposta aprovada fica pública.':'O conteúdo aprovado fica público. Só enviamos a foto ao servidor após sua confirmação.':'Visível apenas neste aparelho.'} Evite dados pessoais e orientações de dose.</p>
- <p role="alert"></p><button class="dc-button" type="submit">${remote?(profile?'Verificar e salvar':'Verificar e publicar'):profile?'Salvar perfil':'Publicar aqui'}</button></form>
+ <p class="fine info22">${remote?reply?'A resposta aprovada fica pública.':'O conteúdo aprovado fica público. Ao enviar, o filtro automático verifica o texto e a foto.':'Visível apenas neste aparelho.'} Evite dados pessoais e orientações de dose.</p>
+ <p role="alert"></p><button class="dc-button" type="submit">${remote?(profile?'Salvar perfil':reply?'Responder':'Publicar'):profile?'Salvar perfil':'Publicar aqui'}</button></form>
  ${profile?data.blocked.map((_,i)=>'<button class="unblock17">Desbloquear perfil '+(i+1)+'</button>').join(''):''}`);
  const f=d.querySelector('form'),a=f.elements,err=f.querySelector('[role=alert]'),submit=f.querySelector('[type=submit]');
  d.querySelectorAll('.unblock17').forEach((b,i)=>b.onclick=()=>{d.close();send({op:'unblock',target:data.blocked[i]})});
@@ -250,7 +250,7 @@ function editor(mode,x){
  e.preventDefault();if(submit.disabled||!d.open||!can()||owner!==who())return;
  const payload=profile?{op:'profile',name:a.nick.value.trim(),bio:a.bio.value.trim(),pic}:{op:'post',body:a.body.value.trim(),anon:a.anon.checked,topic:reply?x.topic:a.topic.value,pic,target:reply?x?.id:undefined,replace:isNew?x?.id:undefined};
  if(profile?payload.name.length<2:!payload.body){err.textContent='Confira o preenchimento.';return}
- if(remote&&!confirm('Se aprovado pelo filtro automático, o conteúdo ficará público. Continuar?'))return;
+
  submit.disabled=true;err.textContent='Verificando…';f.inert=true;
  send(payload).then(msg=>{if(d.open){f.inert=false;submit.disabled=false;err.textContent=msg||'Atualize o feed antes de reenviar.'}})
  }
