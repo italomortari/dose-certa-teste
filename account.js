@@ -220,7 +220,17 @@ async function handleOptionalAccount(e){
        setAccountMode('login');status.textContent='Confirme o e-mail e entre nesta aba para concluir o cadastro e recuperar os campos opcionais.';return;
      }
      persist(sessionKey,token,sessionStorage);
-     user=await api('account');
+     try{user=await api('account')}
+     catch(err){
+       sessionStorage.removeItem(sessionKey);
+       if(reg||err.message!=='Cadastro incompleto.')throw err;
+       if(kind!=='personal')throw Error('Selecione a área pessoal para concluir a conta de teste.');
+       if(!byId('accountModal').open)return;
+       const ready=await firstAccess24(token,password);
+       if(!ready)return;
+       persist(sessionKey,token,sessionStorage);
+       try{user=await api('account')}catch(e){sessionStorage.removeItem(sessionKey);throw Error('Senha atualizada. Entre de novo com a nova senha.')}
+     }
      if(user.kind!==kind){sessionStorage.removeItem(sessionKey);throw Error('Selecione a área correspondente à sua conta.')}
    }else{throw Error('Conexão indisponível. Reabra o aplicativo.');}
    const pending='dc13.awaiting.'+email;
@@ -565,3 +575,36 @@ const vault22=(()=>{
  window.addEventListener('online',()=>tick(true));
  return {paint}
 })();
+
+// Perfis pessoais criados pelo administrador no painel de autenticação.
+function firstAccess24(token,temporary){
+ return new Promise(resolve=>{
+  const d=document.createElement('dialog');d.className='dc-sheet';d.setAttribute('aria-label','Primeiro acesso');
+  d.innerHTML=`<form class="dc-card">
+   <div class="dc-sheet-head"><h2>Primeiro acesso</h2><button type="button" aria-label="Cancelar">×</button></div>
+   <p>Bem-vindo ao teste do Dose Certa! Escolha seu nome e substitua a senha provisória. Use dados fictícios durante o teste.</p>
+   <label>Nome ou apelido<input name="nick" autocomplete="nickname" required minlength="2" maxlength="80"></label>
+   <label>Nova senha<input name="pass" type="password" autocomplete="new-password" required minlength="12" maxlength="72" placeholder="12 caracteres ou mais"></label>
+   <label>Repita a nova senha<input name="again" type="password" autocomplete="new-password" required maxlength="72"></label>
+   <p class="fine">Perfil pessoal com 7 dias de PRO grátis, sem cobrança automática.</p>
+   <p role="status"></p><button class="dc-button" type="submit">Concluir e entrar</button></form>`;
+  const form=d.querySelector('form'),msg=d.querySelector('[role=status]');
+  form.querySelector('button').onclick=()=>d.close();
+  d.oncancel=e=>{if(form.inert)e.preventDefault()};
+  d.onclose=()=>{form.reset();d.remove();resolve(d.returnValue==='ready')};
+  form.onsubmit=async e=>{
+   e.preventDefault();
+   const name=form.elements.nick.value.trim(),password=form.elements.pass.value;
+   if(name.length<2){msg.textContent='Informe um nome com pelo menos duas letras.';return}
+   if(password!==form.elements.again.value||password===temporary){msg.textContent='Escolha uma senha diferente da provisória e repita a nova senha.';return}
+   form.inert=true;msg.textContent='Salvando…';
+   try{
+    const r=await fetch(config.url+'/auth/v1/user',{method:'PUT',headers:{apikey:config.publishableKey,Authorization:'Bearer '+token.access,'Content-Type':'application/json'},body:JSON.stringify({password,data:{name,kind:'personal',plan:'monthly'}}),cache:'no-store',signal:AbortSignal.timeout(25000)});
+    if(!r.ok)throw Error();
+    d.close('ready')
+   }catch{msg.textContent='Não foi possível concluir. Confira a conexão e a senha ou entre novamente.'}
+   finally{form.inert=false}
+  };
+  document.body.append(d);d.showModal()
+ })
+}
