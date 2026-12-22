@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#351358" />
   <meta name="description" content="Dose Certa: informação, orientação e cuidado sobre medicamentos para controle de peso." />
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="icon" href="./v21-logo-dose-certa.svg" type="image/svg+xml"><link rel="stylesheet" href="./king.css?v=1.1.3"><link rel="preload" href="./v21-king-poses.webp" as="image">
+  <link rel="icon" href="./v21-logo-dose-certa.svg" type="image/svg+xml"><link rel="stylesheet" href="./king.css?v=1.1.4"><link rel="preload" href="./v21-king-poses.webp" as="image">
   <link rel="apple-touch-icon" href="dose-v21-192.png" />
 
   <style>@font-face{font-family:Poppins;font-style:normal;font-weight:400;font-display:swap;src:url("./poppins-latin-400-normal.woff2") format("woff2")}@font-face{font-family:Poppins;font-style:normal;font-weight:500;font-display:swap;src:url("./poppins-latin-500-normal.woff2") format("woff2")}@font-face{font-family:Poppins;font-style:normal;font-weight:600;font-display:swap;src:url("./poppins-latin-600-normal.woff2") format("woff2")}@font-face{font-family:Poppins;font-style:normal;font-weight:700;font-display:swap;src:url("./poppins-latin-700-normal.woff2") format("woff2")}@font-face{font-family:Poppins;font-style:normal;font-weight:800;font-display:swap;src:url("./poppins-latin-800-normal.woff2") format("woff2")}</style>
@@ -256,16 +256,16 @@
     .dc-syringe-visual.compact .barrel{width:145px;height:42px}
 
   </style>
-  <link href="./account.css?v=1.1.3" rel="stylesheet">
-  <script src="./config.js?v=1.1.3"></script>
-<link rel="stylesheet" href="./tracking.css"><link rel="stylesheet" href="./journey.css?v=1.1.3">
+  <link href="./account.css?v=1.1.4" rel="stylesheet">
+  <script src="./config.js?v=1.1.4"></script>
+<link rel="stylesheet" href="./tracking.css"><link rel="stylesheet" href="./journey.css?v=1.1.4">
 <style>.brand-symbol.brand19 img{position:static;width:100%;height:100%;object-fit:contain}</style></head>
 <body>
-  <div id="kingCover" role="status" aria-label="Dose Certa, versão 1.1.3">
+  <div id="kingCover" role="status" aria-label="Dose Certa, versão 1.1.4">
     <img src="./dose-v21-192.png" alt="" width="86" height="86" fetchpriority="high">
     <strong>Dose Certa</strong><span>Seu cuidado, no seu ritmo.</span>
     <i class="king-pose" data-pose="1" aria-hidden="true"></i>
-    <small>Versão 1.1.3</small>
+    <small>Versão 1.1.4</small>
   </div>
   <script>
   (()=>{
@@ -818,18 +818,6 @@
             </button>
           </div>
 
-          <!-- Contador rápido de água diária -->
-          <div class="p-3 rounded-2xl bg-sky-50 border border-sky-200 flex items-center justify-between">
-            <div>
-              <p class="text-[11px] font-extrabold text-sky-900">Água hoje</p>
-              <p id="waterCounterDisplay" class="text-sm font-extrabold text-sky-700">0,0 L</p>
-            </div>
-            <div class="flex items-center gap-1.5">
-              <button type="button" onclick="adjustWater(-0.25)" class="w-8 h-8 rounded-xl bg-white border border-sky-200 text-sky-800 font-extrabold text-sm">−</button>
-              <button type="button" onclick="adjustWater(0.25)" class="px-2.5 h-8 rounded-xl bg-sky-600 text-white font-bold text-[11px]">+250 ml</button>
-            </div>
-          </div>
-
           <div class="grid grid-cols-2 gap-2.5">
             <div>
               <label class="text-[11px] font-bold text-slate-600 block mb-1">Data</label>
@@ -881,8 +869,7 @@
               <input id="dWorkout" type="text" placeholder="Ex: Musculação 45min" class="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs outline-none focus:border-brand" />
             </div>
             <div>
-              <label class="text-[11px] font-bold text-slate-600 block mb-1">Água (litros/dia)</label>
-              <input id="dWater" type="number" step="0.01" min="0" oninput="byId('waterCounterDisplay').textContent=(Number(this.value)||0).toFixed(2).replace('.',',')+' L'" placeholder="Ex: 2.5" class="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs outline-none focus:border-brand" />
+              <button type="button" class="dc-button dc-secondary" onclick="food114.waterOn(byId('dDate').value)">Água do dia</button><small>Salva separadamente</small>
             </div>
           </div>
 
@@ -1107,7 +1094,7 @@
 
 <section class="tab-panel" id="tab-menu" aria-labelledby="menuTitle">
  <div id="moreMenu">
- <div class="heading105"><h2 id="menuTitle">Meu perfil</h2><small>Versão 1.1.3</small></div>
+ <div class="heading105"><h2 id="menuTitle">Meu perfil</h2><small>Versão 1.1.4</small></div>
  <div class="hero105"><div id="initials105" aria-hidden="true">DC</div><div><strong id="menuProfileName">Visitante</strong><p id="menuProfileStatus">Plano gratuito</p></div>
  <div id="social110" hidden><p id="bio110"></p><div><button type="button" onclick="social17.mine(false)">Ver perfil público</button><button type="button" id="edit110" onclick="social17.mine(true)">Editar perfil</button></div></div>
  <button id="menuLoginBtn"  type="button" class="dc-button" onclick="openAccountModal('login')">Entrar ou criar perfil PRO</button><button type="button" id="menuAccount" class="dc-button hidden" onclick="handleHomeAccount()">Meu perfil</button></div>
@@ -1123,14 +1110,14 @@
   </div>
 
 
-  <script src="./account.js?v=1.1.3"></script>
+  <script src="./account.js?v=1.1.4"></script>
   <script>
     /* ================= ESTADO GLOBAL ================= */
     document.addEventListener('DOMContentLoaded', () => { const splash = document.getElementById('landingScreen'); if (splash) splash.remove(); });
     
     let isProActive = false;
     let authMode = 'register';
-    let waterToday = 0;
+    
 
     /* ================= TELA INICIAL & AUTH ================= */
     
@@ -1286,15 +1273,8 @@
       paintAccount();social17.sync();
       if(!isProActive){clearTracking();closeEmergencyModal();byId('emergencyText').textContent='';byId('reminderDate').value=day15();byId('reminderRepeat').value='once';for(const id of ['goalStart','goalTarget','goalDate','goalUnit','goalType']){const el=byId(id);if(el.tagName==='SELECT')el.selectedIndex=0;else el.value=''}}
       if(isProActive){if(!byId('dDate').value)byId('dDate').value=day15();if(!byId('reminderDate').value)byId('reminderDate').value=day15();renderDiary();renderGoals();renderReminders();}
-      else{for(const id of ['diaryList','tracking','goalList','reminderList'])byId(id).replaceChildren();byId('reminderPermissionStatus').textContent='';for(const id of ['reminderTitle','reminderTime','goalTitle','goalStart','goalTarget','goalDate'])byId(id).value='';byId('diaryForm').reset();waterToday=0;byId('waterCounterDisplay').textContent='0,00 L';}
+      else{for(const id of ['diaryList','tracking','goalList','reminderList'])byId(id).replaceChildren();byId('reminderPermissionStatus').textContent='';for(const id of ['reminderTitle','reminderTime','goalTitle','goalStart','goalTarget','goalDate'])byId(id).value='';byId('diaryForm').reset();}
       updateHomePanel();
-    }
-
-    /* ================= CONTADOR DE ÁGUA ================= */
-    function adjustWater(delta) {if(!requirePro())return;
-      waterToday = Math.max(0, Math.round((Number(byId('dWater').value||0) + delta) * 100) / 100);
-      document.getElementById('waterCounterDisplay').textContent = waterToday.toFixed(2).replace('.', ',') + ' L';
-      document.getElementById('dWater').value = waterToday.toFixed(2);
     }
 
     /* ================= DIÁRIO COM LOCALSTORAGE ================= */
@@ -1328,7 +1308,7 @@
         weight: parseFloat(document.getElementById('dWeight').value) || 0,
         muscle: parseFloat(document.getElementById('dMuscle').value) || 0,
         workout: document.getElementById('dWorkout').value.trim(),
-        water: document.getElementById('dWater').value,
+        water: '',
         waist: document.getElementById('dWaist').value,
         hip: document.getElementById('dHip').value,
         height: document.getElementById('dHeight').value,
@@ -1347,7 +1327,7 @@
         openEmergencyModal('Você registrou um sinal de alerta grave (' + symptoms.join(', ') + '). Não espere passar sozinho: procure atendimento médico imediatamente.');
       }
 
-      document.getElementById('diaryForm').reset();waterToday=0;byId('waterCounterDisplay').textContent='0,00 L';
+      document.getElementById('diaryForm').reset();
       document.getElementById('dDate').value = day15();
       byId('fullLog').open=false;renderDiary();
     }
@@ -1380,7 +1360,7 @@
               <div class="flex items-center gap-3 mt-0.5 text-xs font-extrabold text-slate-900">
                 <span>${r.weight} kg</span>
                 ${r.muscle ? `<span class="text-amber-600">${r.muscle}% músculo</span>` : ''}
-                ${r.water ? `<span class="text-sky-600">${r.water} L água</span>` : ''}
+                
               </div>
             </div>
             <button onclick="deleteDiaryEntry('${r.id}')" class="text-[11px] font-bold text-slate-400 hover:text-risk-red px-2 py-1">Excluir</button>
@@ -1646,9 +1626,9 @@
     }
 
   </script>
-  <dialog class="dc-sheet" id="trackDialog" aria-labelledby="trackTitle"></dialog>
-  <dialog class="dc-sheet" id="journeyDialog" aria-labelledby="title15"></dialog><link rel="stylesheet" href="./feed.css?v=1.1.3"><script src="./feed.js?v=1.1.3"></script><script src="./journey.js?v=1.1.3"></script><script src="./tracking.js?v=1.1.3"></script><script src="./tesseract.min.js"></script><script src="./update.js?v=1.1.3"></script><link rel="stylesheet" href="./update.css">
-  <script src="./panel.js?v=1.1.3"></script>
+  <dialog class="dc-sheet" id="foodDialog114" aria-label="Diário alimentar"></dialog><dialog class="dc-sheet" id="trackDialog" aria-labelledby="trackTitle"></dialog>
+  <dialog class="dc-sheet" id="journeyDialog" aria-labelledby="title15"></dialog><link rel="stylesheet" href="./feed.css?v=1.1.4"><script src="./feed.js?v=1.1.4"></script><script src="./journey.js?v=1.1.4"></script><script src="./tracking.js?v=1.1.4"></script><script src="./tesseract.min.js"></script><script src="./update.js?v=1.1.4"></script><link rel="stylesheet" href="./update.css">
+  <script src="./panel.js?v=1.1.4"></script>
   <script>
     
     // Boot inicial
