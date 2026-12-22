@@ -37,6 +37,12 @@ function setMember(next){
  syncProUI();
 }
 function initAccounts(){
+ if(remote){
+  byId('homeAccessText').setAttribute('aria-live','polite');
+  byId('personalFields').querySelector('p.fine').textContent='Nome, e-mail e plano ficam no servidor. Os campos opcionais e o Diário ficam só neste navegador. Limpar os dados do site pode apagá-los.';
+  const note=byId('accountModal').querySelector('#backPlans + p');
+  if(note)note.textContent='Teste online · Use dados fictícios. O perfil público e as interações do Feed ficam no servidor.';
+ }
  document.querySelectorAll('.localOnly').forEach(e=>e.hidden=remote);
  byId('accountModal').addEventListener('cancel',e=>{e.preventDefault();closeAccountModal()});
  byId('state').innerHTML=byId('proState').innerHTML;
@@ -93,7 +99,7 @@ function paintAccount(){
  visible('menuLoginBtn',!member);visible('menuLogoutBtn',!!member);visible('menuAccount',!!member);
  byId('headerPlan').textContent=business?'Rede':isProActive?'Perfil':'PRO';
  byId('headerPlan').onclick=member?handleHomeAccount:()=>openProModal();
- byId('homeAccessText').textContent=member?accountStatus()+(isProActive?' · Seus registros ficam neste aparelho.':''):'O Medidor, o IMC, os guias e a busca de profissionais são gratuitos e dispensam cadastro.';
+ byId('homeAccessText').textContent=member?accountStatus()+(isProActive?' · Diário e exames só neste navegador. Conta e Feed no servidor.':''):'O Medidor, o IMC, os guias e a busca de profissionais são gratuitos e dispensam cadastro.';
  byId('homePlans').textContent=business?'Ver minha divulgação':member?'Ver assinatura':'PRO a partir de R$ 8/mês no anual · Ver planos';
  byId('homePlans').onclick=business?handleHomeAccount:()=>openProModal();
  visible('networkJoin',!business);visible('networkLogin',!member);visible('networkPrivate',business);
