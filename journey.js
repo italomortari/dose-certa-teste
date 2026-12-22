@@ -23,9 +23,9 @@ function calendar15(){
  const rows=trackLog(),full=getDiaryEntries(),alarms=readList(RKEY).filter(a=>a.enabled!==false);
  function events(date){
   const dow=new Date(date+'T12:00').getDay();
-  return [...rows.filter(x=>x.at.startsWith(date)).map(x=>[x.at.slice(11),labels14[x.kind],describe14(x)]),
+  return [...rows.filter(x=>x.at.startsWith(date)).map(x=>['',labels14[x.kind],describe14(x)]),
   ...full.filter(x=>x.date===date).map(x=>['','Diário',[x.med,x.weight?fmt14(x.weight)+' kg':'',...(x.symptoms||[])].filter(Boolean).join(' · ')]),
-  ...alarms.filter(a=>a.date===date||(a.date<date&&(a.repeat==='daily'||a.repeat==='weekly'&&new Date(a.date+'T12:00').getDay()===dow))).map(a=>[a.time,'Lembrete',a.title])].sort((a,b)=>a[0].localeCompare(b[0]));
+  ...alarms.filter(a=>occurs23(a,date)).map(a=>[a.time,'Lembrete',a.title])].sort((a,b)=>a[0].localeCompare(b[0]));
  }
  let days='<span></span>'.repeat(first.getDay());
  for(let i=1;i<=count;i++){
@@ -53,10 +53,10 @@ function editStock15(i){
  const f=byId('stockForm'),e=f.elements,r=readList(key15('stock'))[i];f.dataset.index=i;
  e.itemName.value=r.name;e.qty.value=r.count;e.unit.value=r.unit;e.limit.value=r.limit;byId('stockHeading').textContent='Editar item';e.itemName.focus();
 }
-function adjust15(i,d){
+async function adjust15(i,d){
  if(!current15(epoch15))return;
  const rows=readList(key15('stock'));
- if(!d){if(!confirm('Excluir item do estoque?'))return;rows.splice(i,1)}
+ if(!d){if(!await ask23('Excluir item do estoque?', 'Excluir'))return;rows.splice(i,1)}
  else rows[i].count=Math.max(0,Math.min(9999,rows[i].count+d));
  persist(key15('stock'),rows);stock15();
 }
@@ -115,7 +115,7 @@ async function photos15(){
    const x=items[+sel.value],url=URL.createObjectURL(x.file);urls15.push(url);
    sel.closest('div').querySelector('img').src=url;
    sel.closest('div').querySelector('button').onclick=async()=>{
-    if(current15(n)&&confirm('Excluir esta foto? A próxima sincronização também vai removê-la do backup.')){try{await db15('remove',x);if(current15(n))photos15()}catch{msg.textContent='Erro ao excluir foto.'}}
+    if(current15(n)&&await ask23('Excluir esta foto? A próxima sincronização também vai removê-la do backup.')){try{await db15('remove',x);if(current15(n))photos15()}catch{msg.textContent='Erro ao excluir foto.'}}
    };
    sel.onchange=()=>{if(sels.length===2&&+sels[0].value>=+sels[1].value){if(i===0)sels[1].value=+sel.value+1;else sels[0].value=+sel.value-1}draw()};
    if(sels.length>1)sel.options[i===0?items.length-1:0].disabled=true;
