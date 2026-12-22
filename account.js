@@ -29,6 +29,8 @@ function accountStatus(){
  return 'Período gratuito encerrado';
 }
 function setMember(next){
+ clearTimeout(retry101);
+ if(byId('restore101'))byId('restore101').hidden=true;
  member=next;
  isProActive=entitled();
  const suffix=member?.id==='italo'?'':'.'+(member?.id||'guest');
@@ -36,7 +38,17 @@ function setMember(next){
  if(member?.plan&&member.plan!=='network')planChoice=member.plan;
  syncProUI();
 }
-const rememberKey='dc.reopen.'+location.pathname.replace(/index\.html$/,'');
+const rememberKey='dc.reopen.'+new URL('./',location.href).pathname;
+let retry101,restoring101=false;
+function pending101(){
+ return remote&&!member&&!busy&&!!stored(sessionKey,sessionStorage)&&!byId('accountModal').open
+}
+function retryLogin101(){
+ if(pending101())refreshMember(true)
+}
+function saveSession101(t){
+ persist(rememberKey,{device:t.device,refresh:t.refresh,access:t.access,until:t.until})
+}
 function forget10(t){
  if(t?.device&&stored(rememberKey)?.device===t.device)localStorage.removeItem(rememberKey)
 }
@@ -47,7 +59,7 @@ function resume10(){
  if(active?.device&&active.device!==saved?.device)sessionStorage.removeItem(sessionKey);
  else if(active)return active;
  if(saved?.device&&saved.refresh){
-  const token={device:saved.device,refresh:saved.refresh,until:0};
+  const token={device:saved.device,refresh:saved.refresh,access:saved.access,until:saved.access?saved.until||0:0};
   persist(sessionKey,token,sessionStorage);return token
  }
 }
@@ -55,7 +67,7 @@ function keep10(keep){
  const t=stored(sessionKey,sessionStorage);
  if(!t?.refresh||!keep){localStorage.removeItem(rememberKey);return}
  t.device=crypto.randomUUID();
- persist(rememberKey,{device:t.device,refresh:t.refresh});
+ saveSession101(t);
  persist(sessionKey,t,sessionStorage)
 }
 function watch10(){
@@ -68,11 +80,12 @@ async function renew10(previous){
   if(!cur||cur.refresh!==previous.refresh)throw Error('Sessão encerrada.');
   const latest=cur.device?stored(rememberKey):cur;
   if(!latest?.refresh||cur.device!==latest.device)throw Error('Entre novamente.');
-  const next=await authRequest('token?grant_type=refresh_token',{refresh_token:latest.refresh});
+  const next=latest.access&&latest.refresh!==cur.refresh&&latest.until>Date.now()+60000
+   ?{...latest}:await authRequest('token?grant_type=refresh_token',{refresh_token:latest.refresh});
   if(!next?.refresh||stored(sessionKey,sessionStorage)?.refresh!==cur.refresh)throw Error('Sessão encerrada.');
   if(cur.device){
    if(stored(rememberKey)?.device!==cur.device)throw Error('Sessão encerrada.');
-   next.device=cur.device;persist(rememberKey,{device:cur.device,refresh:next.refresh})
+   next.device=cur.device;saveSession101(next)
   }
   persist(sessionKey,next,sessionStorage);
   return next
@@ -84,7 +97,10 @@ function initAccounts(){
   byId('accountStatus').insertAdjacentHTML('beforebegin','<label id="stayWrap10" class="dc-accept"><input id="stay10" type="checkbox"><span><b>Manter conectado neste aparelho</b><br>Use só em um aparelho pessoal. Para encerrar, toque em Sair.</span></label>');
   window.addEventListener('storage',e=>{if(!e.key||e.key===rememberKey)watch10()});
   window.addEventListener('pageshow',watch10);
-  window.addEventListener('online',()=>{if(!member&&!busy&&stored(sessionKey,sessionStorage))refreshMember(true)})
+  window.addEventListener('online',retryLogin101);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)retryLogin101()});
+  byId('homeAccess').insertAdjacentHTML('afterend','<button type="button" id="restore101" class="dc-button dc-secondary" hidden></button>');
+  byId('restore101').onclick=retryLogin101
  }
  if(remote){
   byId('homeAccessText').setAttribute('aria-live','polite');
@@ -171,8 +187,8 @@ function planView(biz){
  const different=member&&isBusiness()!==biz;
  const action=byId('activateProBtn');
  visible('planLogin',!member);visible('activateProBtn',true);action.disabled=false;
- byId('proModalStatus').textContent=different?'Para mudar de área, saia e entre com a conta correspondente.':'';
- action.textContent=different?'Sair e trocar de conta':biz?(member?'Abrir área profissional':'Criar conta profissional'):!member?'Começar 7 dias grátis':isProActive?'Abrir meu Diário':'Assinar PRO';
+ byId('proModalStatus').textContent=different?'Cada área usa um e-mail diferente. Sua conta atual continua aberta até o outro acesso ser confirmado.':'';
+ action.textContent=different?'Acessar com outra conta':biz?(member?'Abrir área profissional':'Criar conta profissional'):!member?'Começar 7 dias grátis':isProActive?'Abrir meu Diário':'Assinar PRO';
  if(member&&!different&&!biz&&remote&&member.managed)action.textContent='Gerenciar assinatura';
  if(member&&!different&&!biz&&!remote&&!isProActive){action.disabled=true;action.textContent='Pagamento indisponível'}
  pickPlan(planChoice);
@@ -185,7 +201,7 @@ function pickPlan(choice){
  if(member&&!isBusiness()&&!isProActive&&remote&&!member.managed)byId('activateProBtn').textContent=choice==='annual'?'Assinar por R$ 96/ano':'Assinar por R$ 10/mês';
 }
 function planAction(){
- if(member&&offerBusiness!==isBusiness()){logoutDemo();openAccountModal('login',offerBusiness);return}
+ if(member&&offerBusiness!==isBusiness()){openAccountModal('login',offerBusiness);return}
  if(!member){openAccountModal('register',offerBusiness);return}
  if(isBusiness()){closeProModal();handleHomeAccount();return}
  if(remote&&(member.managed||!isProActive)){billingAction(planChoice);return}
@@ -206,8 +222,9 @@ function closeAccountModal(){
  byId('accountModal').close();byId('accountForm').reset();byId('healthDetails').open=false;
 }
 function switchAccountKind(){
- if(member){openProModal();return}
- openAccountModal(authMode,!accountBusiness);
+ if(member&&authMode==='edit'){openProModal();return}
+ if(member){closeAccountModal();return}
+ const email=byId('accountEmail').value,keep=byId('stay10')?.checked;openAccountModal(authMode,!accountBusiness);byId('accountEmail').value=email;if(remote)byId('stay10').checked=!!keep;
 }
 function setAccountMode(mode){
  authMode=mode;
@@ -227,6 +244,8 @@ function setAccountMode(mode){
  visible('confirmWrap',registration);byId('accountConfirm').required=registration;
  visible('personalFields',personal);byId('personalFields').querySelectorAll('input,select,textarea').forEach(e=>e.disabled=!personal);
  byId('accountAlternate').textContent=editing?'Minha assinatura':accountBusiness?'Acessar perfil pessoal':'Sou médico ou nutricionista';
+ if(!editing&&accountBusiness)byId('accountIntro').textContent+=' Use um e-mail diferente do perfil pessoal.';
+ if(member&&!editing)byId('accountAlternate').textContent='Voltar à minha conta';
  byId('backPlans').onclick=()=>openProModal(accountBusiness);visible('backPlans',!editing);
  byId('accountSubmit').textContent=editing?'Salvar alterações':!registration?'Entrar':accountBusiness?'Criar conta profissional':'Criar perfil e iniciar 7 dias grátis';
  byId('accountStatus').textContent='';
@@ -256,6 +275,7 @@ async function handleOptionalAccount(e){
  const reg=authMode==='register',edit=authMode==='edit',kind=accountBusiness?'professional':'personal';
  busy=true;btn.disabled=true;status.textContent='Aguarde…';
  try{
+   if(!edit&&member&&email===member.email?.toLowerCase()&&member.kind!==kind)throw Error('Este e-mail já está associado ao perfil '+(isBusiness()?'profissional':'pessoal')+'. Use outro e-mail. Sua sessão continua aberta.');
    if((reg||edit)&&name.length<2)throw Error('Informe seu nome completo.');
    if(reg&&password!==byId('accountConfirm').value)throw Error('As senhas são diferentes.');
    const details=(reg||edit)&&!accountBusiness?getFormDetails():null;
@@ -265,28 +285,30 @@ async function handleOptionalAccount(e){
      user=remote?await api('rename',{name}):{...member,name};
      if(!remote&&!testProfile(member.id))persist(memberKey+email,user);
    }else if(remote){
-     const token=await authenticate(email,password,reg?{name,kind,plan:planChoice}:null);
+     let token=await authenticate(email,password,reg?{name,kind,plan:planChoice}:null);
      if(!token){
        sessionStorage.setItem('dc13.pendingKind',kind);
-       if(details)persist('dc13.awaiting.'+email,details,sessionStorage);
-       setAccountMode('login');status.textContent='Confirme o e-mail e entre nesta aba para concluir o cadastro e recuperar os campos opcionais.';return;
+       if(details)persist('dc13.awaiting.'+kind+'.'+email,details,sessionStorage);
+       setAccountMode('login');status.textContent='Se o endereço estiver disponível, confirme o e-mail recebido e entre nesta aba. Se já usa esse e-mail em outra área, escolha outro endereço.';return;
      }
-     persist(sessionKey,token,sessionStorage);
-     try{user=await api('account')}
+     try{user=await api('account',{},token)}
      catch(err){
-       sessionStorage.removeItem(sessionKey);
        if(reg||err.message!=='Cadastro incompleto.')throw err;
        if(kind!=='personal')throw Error('Selecione a área pessoal para concluir a conta de teste.');
        if(!byId('accountModal').open)return;
-       const ready=await firstAccess24(token,password);
-       if(!ready)return;
-       persist(sessionKey,token,sessionStorage);
-       try{user=await api('account')}catch(e){sessionStorage.removeItem(sessionKey);throw Error('Senha atualizada. Entre de novo com a nova senha.')}
+       if(!await firstAccess24(token,password))return;
+       try{user=await api('account',{},token)}catch{throw Error('Senha atualizada. Entre de novo com a nova senha.')}
      }
-     if(user.kind!==kind){sessionStorage.removeItem(sessionKey);throw Error('Selecione a área correspondente à sua conta.')}
-     try{keep10(keep)}catch{sessionStorage.removeItem(sessionKey);throw Error('Não foi possível manter a sessão. Desmarque a opção e entre de novo.')}
+     if(!byId('accountModal').open||email!==byId('accountEmail').value.trim().toLowerCase()||accountBusiness!==(kind==='professional'))return;
+     if(user.kind!==kind){
+      fetch(config.url+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:config.publishableKey,Authorization:'Bearer '+token.access}}).catch(()=>{});
+      throw Error('Este e-mail pertence ao perfil '+(user.kind==='personal'?'pessoal. Para a área profissional':'profissional. Para a área pessoal')+', use outro e-mail.')
+     }
+     const previous=stored(sessionKey,sessionStorage);
+     persist(sessionKey,token,sessionStorage);
+     try{keep10(keep)}catch{if(previous)persist(sessionKey,previous,sessionStorage);else sessionStorage.removeItem(sessionKey);throw Error('Não foi possível manter a sessão. Desmarque a opção e entre de novo.')}
    }else{throw Error('Conexão indisponível. Reabra o aplicativo.');}
-   const pending='dc13.awaiting.'+email;
+   const pending='dc13.awaiting.'+kind+'.'+email;
    const optional=details||(remote&&!accountBusiness&&!stored(extraKey(user.id))?stored(pending,sessionStorage):null);
    if(optional)persist(extraKey(user.id),optional);
    sessionStorage.removeItem(pending);sessionStorage.removeItem('dc13.pendingKind');
@@ -374,9 +396,10 @@ function authenticate(email,password,data){
  return authRequest(data?'signup':'token?grant_type=password',{email,password,data:data||undefined});
 }
 let pendingRefresh;
-async function api(action,args={}){
+async function api(action,args={},loginToken=null){
  const headers={'Content-Type':'application/json',apikey:config.publishableKey};
- if(action!=='directory'&&action!=='feedPublic'){
+ if(loginToken)headers.Authorization='Bearer '+loginToken.access;
+ else if(action!=='directory'&&action!=='feedPublic'){
    let t=stored(sessionKey,sessionStorage);if(!t)throw Error('Entre novamente na conta.');
    if(Date.now()+60000>=t.until){
      pendingRefresh??=renew10(t).finally(()=>pendingRefresh=null);
@@ -392,23 +415,41 @@ async function api(action,args={}){
  return result;
 }
 async function refreshMember(boot=false){
- if(busy)return;
+ if(busy||restoring101)return;
  const session=stored(sessionKey,sessionStorage);
+ if(!session)return;
+ const same=()=>{const t=stored(sessionKey,sessionStorage);return t&&(session.device?t.device===session.device:!t.device)};
+ const hint=byId('restore101');
+ restoring101=true;
  try{
-   const updated=await api('account');
-   if(!stored(sessionKey,sessionStorage)||busy||(!boot&&member?.id!==updated.id)||(boot&&member))return;
-   if(!member||JSON.stringify(member)!==JSON.stringify(updated)){
-     setMember(updated);
-     if(byId('proModal').open)planView(offerBusiness);
-   }
-   if(boot&&location.search.includes('assinatura=')){
-     history.replaceState({},'',location.pathname);
-     if(isBusiness())handleHomeAccount();else openProModal(false);
-   }
+  if(boot){hint.hidden=false;hint.textContent='Retomando sua sessão…'}
+  let updated;
+  try{updated=await api('account')}catch(err){
+   if(!err.invalid||!same()||!session.refresh||!session.access||busy)throw err;
+   const current=stored(sessionKey,sessionStorage);
+   if(current.refresh!==session.refresh)throw err;
+   persist(sessionKey,{...current,until:0},sessionStorage);
+   updated=await api('account')
+  }
+  if(!same()||busy||(!boot&&member?.id!==updated.id)||(boot&&member))return;
+  if(boot&&byId('accountModal').open)return;
+  if(!member||JSON.stringify(member)!==JSON.stringify(updated)){
+   setMember(updated);
+   if(byId('proModal').open)planView(offerBusiness)
+  }
+  if(boot&&location.search.includes('assinatura=')){
+   history.replaceState({},'',location.pathname);
+   if(isBusiness())handleHomeAccount();else openProModal(false)
+  }
  }catch(e){
-   const cur=stored(sessionKey,sessionStorage);
-   if(!busy&&cur&&session&&session.device===cur.device&&e.invalid&&(session.device||cur.refresh===session.refresh))logoutDemo()
- }
+  if(!busy&&same()){
+   if(e.invalid){logoutDemo();byId('homeAccessText').textContent='Sua sessão expirou. Entre novamente para continuar.'}
+   else if(boot&&!member){
+    hint.textContent='Não foi possível conectar. Tentar novamente';
+    clearTimeout(retry101);retry101=setTimeout(retryLogin101,8000)
+   }
+  }
+ }finally{restoring101=false}
 }
 async function billingAction(plan){
  if(!remote||!member||busy)return;
