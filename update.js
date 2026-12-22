@@ -1,12 +1,16 @@
 function parseBio16(text){
  const out={},seen=new Set();
+ // Alguns laudos dividem o rótulo em duas linhas e alinham o valor à primeira.
+ text=text.replace(/(massa muscular)\s+(\d+(?:[.,]\d+)?)\s*\n\s*esquel[eé]tica\s*(\((?:kg|%)\))[^\n]*/gi,'$1 esquelética$3 $2');
  text=text.replace(/^(\s*(?:peso(?: corporal| atual)?\s*\(?kg\)?|imc|bmi|altura(?: atual)?\s*\(?cm\)?))[^\S\n]*\n[ \t]*(?=\d)/gim,'$1 ');
  for(const raw of text.split('\n')){
   const s=raw.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()
    .replace(/\s+[-–—|\s”"']+$/,'').replace(/kg\s*\/\s*m\s*[²2?]?/g,'')
    .replace(/\bindice de massa corporal\b/g,'imc');
+  if(/(?:saudavel|alto|baixo|excelente|suavemente)\s*[1il!|]*$/.test(s)&&!/[0-9]\s+(?:saudavel|alto|baixo|excelente)/.test(s))continue;
   if(/vo\s*[2₂]|classif|relacao|\brcq\b|risco|abaixo|acima|normal|peso.*altura|idade real|residual/.test(s))continue;
-  const numbers=s.match(/\d+(?:[.,]\d+)?/g);
+  const numbers=s.replace(/^\d{1,2}\s+(?=(?:percentual|registro) de\s*|percentual da )/,'').match(/\d+(?:[.,]\d+)?/g);
+  if(/\d[.,](?!\d)/.test(s))continue;
   if(numbers?.length!==1||/[-+]|meta|ideal|controle|variacao|anterior|recomend|diferenca|objetivo/.test(s))continue;
   const v=Number(numbers[0].replace(',','.')),pct=s.includes('%'),kg=/kg/.test(s);
   if(pct&&kg)continue;
@@ -26,7 +30,7 @@ function parseBio16(text){
   else if(/abdomen/.test(s)&&/cm/.test(s))k='abdomen';
   else if(/quadril/.test(s)&&/cm/.test(s))k='hip';
   else if(/cintura/.test(s)&&/cm/.test(s))k='waist';
-  else if(/^peso\s*(?:(?:corporal|atual)\s*)?[( ]*kg|^peso\s+\d.*kg/.test(s))k='weight';
+  else if(/^(?:[a-z]\s+)?peso\s*(?:(?:corporal|atual)\s*)?[( ]*kg|^peso\s+\d.*kg/.test(s))k='weight';
   if(!k||k==="bmi"&&(v<5||v>120)||k==="weight"&&v>600||k==="height"&&(v<40||v>260)||v<=0||pct&&v>100||numbers[0].length>9)continue;
   if(out[k]?.v===v)continue;
   if(seen.has(k)){delete out[k];continue}
@@ -47,6 +51,29 @@ async function readExam22(worker,canvas){
   c.width=Math.floor(w*1.5);c.height=Math.floor(h*1.5);
   c.getContext('2d').drawImage(canvas,x,y,w,h,0,0,c.width,c.height);
   return norm((await worker.recognize(c)).data.text);
+ }
+ // Releitura da tabela em prints longos, sem a coluna de ícones nem as barras de classificação.
+ if(H>3*W&&/massa muscular/i.test(data.text)){
+  const start=words.find(a=>a.x<W*.45&&/^peso\s*\(?kg/.test(a.text));
+  if(start&&start.x>W*.1){
+   const left=Math.max(0,start.x-W*.025),y=Math.max(0,start.y-W*.065);
+   const c=document.createElement('canvas');
+   c.width=Math.floor((.96*W-left)*2);c.height=Math.floor(Math.min(H-y,W*3.25)*2);
+   const ctx=c.getContext('2d');
+   ctx.drawImage(canvas,left,y,c.width/2,c.height/2,0,0,c.width,c.height);
+   const pixels=ctx.getImageData(0,0,c.width,c.height),p=pixels.data;
+   for(let i=0;i<p.length;i+=4){
+    const gray=Math.max(p[i],p[i+1],p[i+2])<174?0:255;
+    p[i]=p[i+1]=p[i+2]=gray;
+   }
+   ctx.putImageData(pixels,0,0);
+   const table=(await worker.recognize(c)).data.text;
+   const extra=parseBio16(table);
+   for(const [k,x] of Object.entries(extra)){
+    if(!out[k])out[k]=x;
+    else if(out[k].v!==x.v)delete out[k];
+   }
+  }
  }
  // Cards with adjacent columns: read just the three headings and their data row.
  const header=words.find(a=>a.text==='peso'&&a.x<W*.3&&words.some(b=>b.text==='imc'&&Math.abs(a.y-b.y)<a.h));
@@ -91,15 +118,20 @@ async function readExam22(worker,canvas){
  }
  return out;
 }
-function import16(f,dlg){
+function import16(f,dlg,editing=false){
  const box=document.createElement('div');box.className='ocr16';
  f.querySelector('.hint').before(box);
  box.innerHTML=`<label>Importar foto ou print do exame<input type="file" accept="image/jpeg,image/png,image/webp"></label><p>Leitura neste aparelho. Use um recorte nítido da tabela com unidades. A imagem não é salva no Diário.</p><p role="status"></p><div></div>`;
  const file=box.querySelector('input'),status=box.querySelector('[role=status]'),list=box.querySelector('div'),save=f.querySelector('.foot14 button');
- let worker,closed=false;
+ const when=f.elements.at;
+ let worker,closed=false,manual=editing,suggested='';
+ const initial=when.value;
+ when.addEventListener('input',()=>{manual=true});
  dlg.addEventListener('close',()=>{closed=true;worker?.terminate();box.remove()},{once:true});
  file.onchange=async()=>{
   const img=file.files[0];if(!img)return;
+  if(suggested&&!manual&&when.value===suggested)when.value=initial;
+  suggested='';
   file.disabled=save.disabled=true;list.replaceChildren();status.textContent='Lendo imagem…';
   try{
    if(img.size>12000000||!['image/jpeg','image/png','image/webp'].includes(img.type))throw Error();
@@ -113,15 +145,17 @@ function import16(f,dlg){
    await worker.setParameters({tessedit_pageseg_mode:'6'});
    const result=await readExam22(worker,canvas);
    if(closed)return;
+   const auto=result.at&&!manual&&when.value===initial;
+   if(auto){suggested=result.at.v;when.value=suggested;delete result.at}
    const rows=Object.entries(result).filter(([k])=>k==='at'||!f.elements[k].value).sort(([a],[b])=>Number(b==='at')-Number(a==='at'));
-   status.textContent=rows.length?(result.at?'Confira e marque a data e as medidas corretas.':'Sem data segura na imagem. Confira a data manualmente e marque as medidas corretas.'):'Nenhuma medida nova identificada. Recorte a tabela ou preencha manualmente.';
+   status.textContent=auto?'Data preenchida pelo exame · '+date14(suggested)+'. Confira antes de salvar.'+(rows.length?' Marque as medidas corretas.':''):rows.length?(result.at?'Confira e marque a data e as medidas corretas.':'Sem data segura na imagem. Confira a data manualmente e marque as medidas corretas.'):'Nenhuma medida nova identificada. Recorte a tabela ou preencha manualmente.';
    if(rows.length){
     list.innerHTML=rows.map(([k,x])=>`<label><input type="checkbox" value="${k}"> ${k==='at'?'Data do exame':fieldTitle(k)} · ${k==='at'?date14(x.v):fmt14(x.v)}<small>${esc(x.raw)}</small></label>`).join('')+'<button type="button" class="dc-button">Preencher selecionadas</button>';
     list.querySelector('button').onclick=()=>{
      let count=0;
      for(const [k,x] of rows)if(list.querySelector('[value="'+k+'"]').checked&&(k==='at'||!f.elements[k].value)){f.elements[k].value=String(x.v).replace('.',',');count++}
      if(!count){status.textContent='Selecione os campos para preencher.';return}
-     list.replaceChildren();status.textContent=count+' campo(s) preenchido(s). Revise o formulário e salve.';
+     list.replaceChildren();status.textContent=(suggested&&!manual?'Data do exame · '+date14(suggested)+'. ':'')+count+' campo(s) preenchido(s). Revise o formulário e salve.';
     };
    }
   }catch{status.textContent='Falha na leitura. Tente uma imagem PNG, JPEG ou WebP de até 12 MB ou digite os valores.'}
@@ -204,16 +238,19 @@ function ask23(message,label='Confirmar'){
  })
 }
 function examDate23(text){
- const primary=new Set(),other=new Set();
+ const primary=new Set(),other=new Set();let previous='';
  for(const line of text.split('\n')){
   const s=line.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-  if(/nasc|emiss|impress|validade|agendam|retorno|anterior/.test(s))continue;
+  if(!s.trim())continue;
+  const excluded=/nasc|emiss|impress|validade|agendam|retorno|anterior|comparad|comparacao|ultima vez|historico/;
+  const prior=previous;previous=s;
+  if(excluded.test(s)||excluded.test(prior)&&!/[0-9]{4}/.test(prior)&&!/[a-z]{3}/.test(s))continue;
   for(const m of s.matchAll(/\b(\d{4}|\d{1,2})\s*[-/.]\s*(\d{1,2})\s*[-/.]\s*(\d{4}|\d{1,2})\b/g)){
    let [,d,mo,y]=m;if(d.length===4)[d,y]=[y,d];
    if(y.length!==4||d.length>2)continue;
    const date=y+'-'+mo.padStart(2,'0')+'-'+d.padStart(2,'0');
    if(date<'1900-01-01'||date>day15()||!Number.isFinite(Date.parse(date))||new Date(date).toISOString().slice(0,10)!==date)continue;
-   (/exame|avaliacao|medicao|realiza|coleta|afericao/.test(s)?primary:other).add(date)
+   (/exame|avaliacao|medicao|realiza|coleta|afericao/.test(s)||/^\s*\d{1,2}:\d{2}(?::\d{2})?\b/.test(s.slice(m.index+m[0].length))&&/\d+[.,]\d+\s*(?:[.]|kg)?\s*$/.test(prior)?primary:other).add(date)
   }
  }
  const found=primary.size?primary:other;return found.size===1?[...found][0]:null
