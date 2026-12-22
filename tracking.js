@@ -54,7 +54,7 @@ function trackerForm(kind,id=''){
  else form='<label>Sintoma<input name="symptom" required maxlength="80" placeholder="Ex. Náusea"></label><label>Intensidade · <output id="level14"></output>/10<input type="range" min="1" max="10" name="level" value="1"></label><p>1 indica a menor intensidade e 10, a maior.</p>';
  dlg.innerHTML='<form class="dc-card" id="record14"><div class="dc-sheet-head"><h2 id="trackTitle">'+(id?'Editar registro':kind==='dose'?'Registrar dose':labels14[kind])+'</h2><button type="button" aria-label="Fechar" onclick="byId(\'trackDialog\').close()">×</button></div><label>Data<input type="date" name="at" required min="1900-01-01" max="'+day15()+'" value="'+day15()+'"></label>'+form+'<label>Observações (opcional)<textarea rows="2" name="note" maxlength="350"></textarea></label><p class="hint">Registro local com backup privado opcional. Use dados fictícios durante o teste.</p><div class="foot14"><p id="trackError" role="alert"></p><button class="dc-button">'+(id?'Salvar alterações':'Salvar registro')+'</button></div></form>';
  const f=byId('record14'),el=f.elements;
- if(kind==='bio')import16(f,dlg);
+ if(kind==='bio')import16(f,dlg,!!id);
  for(const k of Object.keys(x))if(el.namedItem(k))el.namedItem(k).value=k==='at'?x[k].slice(0,10):x[k];
  if(kind==='dose'){
    const setRoute=()=>{map15(el,id);
