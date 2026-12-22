@@ -656,6 +656,15 @@ const journey23=(()=>{
  window.drawTracking=function(){draw();if(entitled())render()};
  const prior=window.paintAccount;
  window.paintAccount=function(){prior();if(!entitled()){hero.replaceChildren();hub.replaceChildren();editor.open=false;source.value='';configure();byId('cancelEdit23').click();byId('pushTip10').hidden=true;byId('goalError23').textContent='';byId('preview23').textContent='';byId('days23').value='';byId('period23').hidden=true}}
- return {add,render}
+ function publicGoals(){
+  if(!entitled())return [];
+  const entries=records();
+  return readList(GKEY).map(g=>linked(g,entries)).map(g=>{
+   const current=g.habit?(g.history||[]).length:(g.current??g.start);
+   const pct=g.done?100:g.target!==''&&g.start!==''&&+g.start!==+g.target?Math.round(100*(current-g.start)/(g.target-g.start)):NaN;
+   return {title:g.title,pct:Math.max(0,Math.min(100,pct))}
+  }).filter(g=>Number.isFinite(g.pct))
+ }
+ return {add,render,publicGoals}
 })();
 renderGoals=journey23.render;addGoal=journey23.add;
