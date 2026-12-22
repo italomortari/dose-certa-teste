@@ -9,7 +9,7 @@ const trackKey=()=> 'dc14.log.'+member.id;
 const trackLog=()=>entitled()?readList(trackKey()).sort((a,b)=>a.at.localeCompare(b.at)):[];
 const fmt14=v=>Number(v).toLocaleString('pt-BR',{maximumFractionDigits:3});
 const date14=t=>t.slice(0,10).split('-').reverse().join('/');
-const time14=t=>date14(t)+' · '+t.slice(11,16);
+const time14=date14;
 const delta14=n=>(n>0?'+':'')+fmt14(n);
 const fieldTitle=k=>bioFields[k][0]+' ('+bioFields[k][1]+')';
 const getExams=()=>trackLog().filter(x=>x.kind==='bio').reverse();
@@ -22,20 +22,13 @@ function nextReminder14(){
  const now=new Date(),list=[];
  for(const r of readList(RKEY)){
    if(r.enabled===false)continue;
-   let dt=new Date(r.date+'T'+r.time);
-   if(isNaN(dt))continue;
-   if(dt<now&&['daily','weekly'].includes(r.repeat)){
-     const weekday=dt.getDay();
-     dt=new Date(local14().slice(0,10)+'T'+r.time);
-     if(r.repeat==='weekly')dt.setDate(dt.getDate()+(weekday-dt.getDay()+7)%7);
-     if(dt<now)dt.setDate(dt.getDate()+(r.repeat==='weekly'?7:1));
-   }
+   const dt=next23(r,now);if(!dt)continue;
    if(dt>=now)list.push({dt,title:r.title});
  }
  const first=list.sort((a,b)=>a.dt-b.dt)[0];
  if(!first)return '<p>Próximo lembrete</p><b>Sem horário agendado</b><p>Defina um horário em Meus lembretes.</p>';
  const m=Math.ceil((first.dt-now)/60000);
- return '<p>Próximo lembrete · '+esc(first.title)+'</p><b>Em '+(m>=1440?Math.floor(m/1440)+' d ':'')+Math.floor(m%1440/60)+' h '+m%60+' min</b><p>'+time14(local14(first.dt))+'</p>';
+ return '<p>Próximo lembrete · '+esc(first.title)+'</p><b>Em '+(m>=1440?Math.floor(m/1440)+' d ':'')+Math.floor(m%1440/60)+' h '+m%60+' min</b><p>'+date14(local14(first.dt))+' · '+local14(first.dt).slice(11)+'</p>';
 }
 setInterval(()=>{if(entitled()&&activeTab==='diario'&&byId('next14'))byId('next14').innerHTML=nextReminder14()},15000);
 function describe14(x){
@@ -59,10 +52,10 @@ function trackerForm(kind,id=''){
  }else if(kind==='weight')form=input('weight');
  else if(kind==='dose')form='<p>Registre somente uma dose que já tomou.</p><label>Medicamento<select required name="med"><option value="">Selecione</option>'+byId('dMed').innerHTML.split('<option value="Sem medicamento"')[0]+'</select></label><label>Dose tomada (mg)<input required name="dose" inputmode="decimal" maxlength="10"></label><label>Via de administração<select name="route" required><option value="">Selecione</option><option>Injetável</option><option>Oral</option></select></label><label id="site14">Local registrado<select name="site"><option value="">Não informado</option>'+byId('dSite').innerHTML.split('<option value="Não apliquei hoje"')[0]+'</select></label>';
  else form='<label>Sintoma<input name="symptom" required maxlength="80" placeholder="Ex. Náusea"></label><label>Intensidade · <output id="level14"></output>/10<input type="range" min="1" max="10" name="level" value="1"></label><p>1 indica a menor intensidade e 10, a maior.</p>';
- dlg.innerHTML='<form class="dc-card" id="record14"><div class="dc-sheet-head"><h2 id="trackTitle">'+(id?'Editar registro':kind==='dose'?'Registrar dose':labels14[kind])+'</h2><button type="button" aria-label="Fechar" onclick="byId(\'trackDialog\').close()">×</button></div><label>Data e hora<input type="datetime-local" name="at" required min="1900-01-01T00:00" max="'+local14()+'" value="'+local14()+'"></label>'+form+'<label>Observações (opcional)<textarea rows="2" name="note" maxlength="350"></textarea></label><p class="hint">Salvo apenas neste navegador. Use dados fictícios na conta compartilhada.</p><div class="foot14"><p id="trackError" role="alert"></p><button class="dc-button">'+(id?'Salvar alterações':'Salvar registro')+'</button></div></form>';
+ dlg.innerHTML='<form class="dc-card" id="record14"><div class="dc-sheet-head"><h2 id="trackTitle">'+(id?'Editar registro':kind==='dose'?'Registrar dose':labels14[kind])+'</h2><button type="button" aria-label="Fechar" onclick="byId(\'trackDialog\').close()">×</button></div><label>Data<input type="date" name="at" required min="1900-01-01" max="'+day15()+'" value="'+day15()+'"></label>'+form+'<label>Observações (opcional)<textarea rows="2" name="note" maxlength="350"></textarea></label><p class="hint">Registro local com backup privado opcional. Use dados fictícios durante o teste.</p><div class="foot14"><p id="trackError" role="alert"></p><button class="dc-button">'+(id?'Salvar alterações':'Salvar registro')+'</button></div></form>';
  const f=byId('record14'),el=f.elements;
  if(kind==='bio')import16(f,dlg);
- for(const k of Object.keys(x))if(el.namedItem(k))el.namedItem(k).value=x[k];
+ for(const k of Object.keys(x))if(el.namedItem(k))el.namedItem(k).value=k==='at'?x[k].slice(0,10):x[k];
  if(kind==='dose'){
    const setRoute=()=>{map15(el,id);
      byId('site14').hidden=el.route.value!=='Injetável';
@@ -90,13 +83,14 @@ function trackerForm(kind,id=''){
      }
      obj[k]=v;
    }
-   if(!obj.at||obj.at>local14())return error('Escolha uma data e hora já passadas.');
+   if(!obj.at||obj.at>day15())return error('Escolha hoje ou uma data anterior.');
    if(kind==='symptom'&&!obj.symptom)return error('Informe o sintoma.');
    if(kind==='dose'&&obj.route!=='Injetável')delete obj.site;
    if(kind==='dose'&&!obj.dose)return error('Informe a dose registrada.');
    if(['weight','bio'].includes(kind)&&!Object.keys(bioFields).some(k=>obj[k]!=null))return error('Preencha ao menos uma medida.');
    const all=trackLog().filter(r=>r.id!==id);
-   if(all.some(r=>r.kind===kind&&r.at===obj.at&&(kind!=='symptom'||r.symptom===obj.symptom)&&(kind!=='dose'||r.med===obj.med)))return error('Já existe um registro nesse horário. Edite pelo histórico.');
+   if(all.some(r=>r.kind===kind&&r.at.slice(0,10)===obj.at&&(kind!=='symptom'||r.symptom===obj.symptom)&&(kind!=='dose'||r.med===obj.med)))return error('Já existe um registro nessa data. Edite pelo histórico.');
+   if(x.at?.startsWith(obj.at))obj.at=x.at;
    try{persist(trackKey(),[...all,obj])}catch{return error('Não foi possível salvar. Confira o espaço neste aparelho.')}
    if(kind==='bio'){selectedExam=obj.id;previousExam=''}
    if(['bio','weight'].includes(kind)){metric=Object.keys(bioFields).find(k=>obj[k]!=null);period=0;focusPoint=-1}
@@ -105,8 +99,8 @@ function trackerForm(kind,id=''){
  };
  dlg.showModal();dlg.scrollTop=0;
 }
-function remove14(id){
- if(!requirePro()||!confirm('Excluir este registro do aparelho?'))return;
+async function remove14(id){
+ if(!requirePro()||!await ask23('Excluir este registro?', 'Excluir'))return;
  persist(trackKey(),trackLog().filter(r=>r.id!==id));focusPoint=-1;drawTracking();updateHomePanel();
 }
 function drawTracking(){
