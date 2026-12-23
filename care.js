@@ -83,6 +83,12 @@
   wa.href='https://wa.me/?text='+encodeURIComponent('Convite para o teste fechado do Dose Certa. Confira o código '+code+' para testar o PRO por 30 dias se sua conta for elegível. Use apenas dados fictícios. '+link)
  }
  function patients(data){
+  const bar=el('div');bar.style.cssText='display:grid;grid-template-columns:repeat(3,1fr);gap:6px'
+  for(const [label,n,i] of [['Ativos',data.links.filter(x=>x.accepted).length,3],['Pedidos',data.links.filter(x=>!x.accepted).length,1],['Novos laudos',data.links.filter(x=>x.fresh).length,2]]){
+   const b=el('button','',bar);b.type='button';b.style.cssText='border-radius:14px;padding:10px 2px;background:#9364ce21;font-size:11px;font-weight:600'
+   const t=el('b',n,b);t.style.cssText='display:block;font-size:22px';b.append(label)
+   b.onclick=()=>{search.value='';select.selectedIndex=select.selectedIndex===i?0:i;select.onchange()}
+  }
   const search=el('input');search.type='search';search.placeholder='Pesquisar paciente';search.setAttribute('aria-label',search.placeholder)
   const select=el('select');select.setAttribute('aria-label','Filtrar pacientes')
   for(const item of ['Todos','Solicitações','Relatórios novos','Pacientes ativos'])select.add(new Option(item))
@@ -139,7 +145,7 @@
  function startDemo(){
   demo={verified:true,stats:{checks:6,starts:2},links:[
    {id:'new',name:'Lucas • Exemplo',accepted:false,available:true},
-   {id:'example',name:'Ana • Exemplo',accepted:true,available:true,fresh:true,sent:new Date().toISOString(),report:'01/11/2026 • Peso 75 kg\n01/12/2026 • Peso 74 kg',history:[{id:'prev',sent:'2026-11-02T15:00Z',report:'01/11/2026 • Peso 75 kg'}]}
+   {id:'example',name:'Ana • Exemplo',visits124:[{at:new Date(Date.now()-86400000).toISOString(),kind:'Consulta',status:'Realizada'}],accepted:true,available:true,fresh:true,sent:new Date().toISOString(),report:'01/11/2026 • Peso 75 kg\n01/12/2026 • Peso 74 kg',history:[{id:'prev',sent:'2026-11-02T15:00Z',report:'01/11/2026 • Peso 75 kg'}]}
   ]}
   return list()
  }
@@ -151,7 +157,9 @@
   if(op==='note'||op==='goal')x[op]=q.value
   if(op==='ask')x.requested=true
   if(op==='visit')Object.assign(x,{visit:q.when,kind:q.kind})
-  if(op==='cancel')x.visit=null
+  if(op==='cancel'||op==='complete124'){
+   x.visits124=[{at:x.visit,kind:x.kind,status:op==='cancel'?'Cancelada':'Realizada'},...x.visits124||[]];x.visit=null
+  }
   if(op==='read'){x.fresh=false;return {report:x.report}}
   if(op==='history')return x.history[0]
   return {}
@@ -215,8 +223,9 @@
    el('small','Apague o texto e salve para remover. A observação não entra no PDF.',box)
   }
   if(x.visit){
-   el('p',x.kind+' · '+new Date(x.visit).toLocaleString('pt-BR')+' · '+(x.confirmed?'Confirmada':'Aguardando confirmação'),a)
+   el('p',x.kind+' · '+new Date(x.visit).toLocaleString('pt-BR')+' · '+(Date.parse(x.visit)<=Date.now()?'Aguardando registro do profissional':x.confirmed?'Confirmada':'Aguardando confirmação'),a)
    if(!pro&&!x.confirmed&&Date.parse(x.visit)>Date.now())action('Confirmar horário',()=>update('confirm',{when:x.visit}),a)
+   if(pro&&Date.parse(x.visit)<=Date.now())action('Marcar como realizada',async()=>{if(await ask23('Registrar a consulta como realizada no histórico de ambos?','Registrar'))await update('complete124',{when:x.visit})},box,true)
    action('Cancelar horário',async()=>{if(await ask23('Cancelar este horário?','Sim'))await update('cancel',{when:x.visit})},box)
   }else if(pro){
    const kind=el('select','',box);kind.setAttribute('aria-label','Tipo de atendimento')
@@ -321,6 +330,25 @@
     action('Voltar',()=>list())
    },a,true)
   }
+  const timeline=data.links.flatMap(x=>[...(x.visit?[{at:x.visit,kind:x.kind,status:Date.parse(x.visit)<=Date.now()?'Aguardando registro':x.confirmed?'Confirmada':'A confirmar'}]:[]),...(x.visits124||[])].map(v=>({...v,name:x.name})))
+  if(timeline.length){
+   const a=card('Consultas e retornos')
+   const sel=el('select','',a);sel.setAttribute('aria-label','Período das consultas')
+   for(const label of ['Próximas','Histórico','Canceladas'])sel.add(new Option(label))
+   const rows=el('div','',a)
+   const group=v=>v.status==='Cancelada'?2:Date.parse(v.at)>Date.now()?0:1
+   sel.selectedIndex=Math.min(...timeline.map(group))
+   sel.onchange=()=>{
+    rows.replaceChildren()
+    const i=sel.selectedIndex
+    for(const v of timeline.filter(v=>group(v)===i).sort((a,b)=>(i?-1:1)*(Date.parse(a.at)-Date.parse(b.at)))){
+     const row=el('div','',rows);row.style.cssText='padding:12px 0;border-bottom:1px solid #aa91bf55'
+     el('b',v.kind+' · '+v.name,row);el('p',new Date(v.at).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})+' · '+v.status,row)
+    }
+    if(!rows.childElementCount)el('p','Nenhuma consulta nesta seção.',rows)
+   }
+   sel.onchange()
+  }
   el('h3',pro?'Solicitações e pacientes':'Meus profissionais')
   if(!data.links.length)el('p','Nenhum vínculo por enquanto.')
   if(pro&&data.links.length)patients(data)
@@ -338,7 +366,7 @@
    if(!pro&&x.accepted&&x.available)action(x.sent?'Atualizar relatório':'Preparar relatório',()=>{if(entitled())prepare(x);else{dlg.close();openProModal(false)}},a,!x.sent)
    if(x.accepted&&x.available)tools(x,a,pro)
    const label=x.accepted?'Encerrar vínculo':pro?'Recusar':'Cancelar solicitação'
-   action(label,async()=>{if(await ask23(x.accepted?'Encerrar o vínculo e apagar relatórios, meta, horário e observação privada? Cópias já feitas não podem ser recuperadas. Seu plano não muda.':label+'?',label)){await call('remove',{id});await list('Vínculo removido.')}},a)
+   action(label,async()=>{if(await ask23(x.accepted?'Encerrar o vínculo e apagar relatórios, meta, horários, histórico de consultas e observação privada? Cópias já feitas não podem ser recuperadas. Seu plano não muda.':label+'?',label)){await call('remove',{id});await list('Vínculo removido.')}},a)
   }
   action('Atualizar lista',()=>list())
  }
