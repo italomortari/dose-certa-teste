@@ -1,6 +1,6 @@
 const social17=(()=>{
 const topics=['Rotina','Movimento','Receitas','Evolução'],root=()=>byId('tab-feed'),who=()=>member?.id||'guest',can=()=>entitled()||isBusiness()&&paid()&&member.verified;
-let data,owner='',view='Tudo',seq=0,expanded='',busy=false,notice='';
+let filter126='',data,owner='',view='Tudo',seq=0,expanded='',busy=false,notice='';
 const key=()=> 'dc17.'+owner,ownPic=x=>/^data:image\/jpeg;base64,[a-zA-Z0-9+/]+=*$/.test(x||'')?x:'';
 const icons={heart:'M12 21 3 12A5.5 5.5 0 0 1 12 5a5.5 5.5 0 0 1 9 7Z',chat:'M21 11a9 9 0 0 1-12 9l-6 1 1-6a9 9 0 1 1 17-4Z',save:'M6 3h12v18l-6-4-6 4Z',bell:'M4 17h16l-2-3V9A6 6 0 0 0 6 9v5ZM10 21h4',user:'M4 21a8 7 0 0 1 16 0M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0',refresh:'M20 10a8 8 0 1 0-1 7M20 4v6h-6'};
 const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+icons[k]+'"/></svg>';
@@ -94,7 +94,7 @@ function cards111(a){
  const items=data.posts.filter(x=>!x.parent&&!x.anon&&x.approved&&x.handle===a.handle)
  if(!items.length)return '<p class="empty17">Nenhuma publicação nesta página.</p>'
  if(!photos)return items.map(x=>card(x)).join('')
- return '<div class="grid111">'+items.filter(x=>ownPic(x.pic)).map(x=>'<button type="button" data-do="photo111" data-i="'+data.posts.indexOf(x)+'"><img alt="Abrir foto da publicação" src="'+x.pic+'"></button>').join('')+'</div>'
+ return '<div class="grid111">'+items.filter(x=>ownPic(x.pic)).map(x=>'<button type="button" data-do="photo111" data-i="'+index126.get(x)+'"><img alt="Abrir foto da publicação" src="'+x.pic+'"></button>').join('')+'</div>'
 }
 
 
@@ -116,7 +116,7 @@ function authorPage(){
  const avatar=ownPic(a.pic)?'<img src="'+a.pic+'" alt="">':esc(a.name.slice(0,1))
  const actions=a.own?(can()||a.showcase?.stats.length||a.showcase?.badges.length?btn('edit110','Editar perfil','Editar perfil'):''):btn('follow110','Seguir perfil',a.following?'Seguindo':'+ Seguir',a.following)
  return `<div class="line17 head17">${back}${btn('refresh','Atualizar',icon('refresh'))}</div>
- <section class="public110"><div class="line17"><div class="portrait110">${avatar}</div><div><h2>${esc(a.name)}</h2>${tag111(a)}<small>${a.count} ${a.count===1?'publicação':'publicações'}</small></div>${actions}</div>
+ <section class="public110">${ownPic(a.cover)?'<img class="cover126" alt="Capa do perfil" src="'+a.cover+'">'+(a.own?btn('noCover126','Remover capa','Remover capa'):''):''}<div class="line17"><div class="portrait110">${avatar}</div><div><h2>${esc(a.name)}</h2>${tag111(a)}<small>${a.count} ${a.count===1?'publicação':'publicações'}</small></div>${actions}</div>
  <div class="counts111"><button data-do="followers"><b>${a.followers||0}</b> seguidores</button><button data-do="follows"><b>${a.follows||0}</b> seguindo</button></div>
  ${a.bio?'<p>'+esc(a.bio)+'</p>':a.own?'<p>Adicione uma bio para se apresentar à comunidade.</p>':''}
  ${progress111(a.showcase)}
@@ -127,7 +127,7 @@ function authorPage(){
  ${a.own?btn('unpin','Remover destaque','Remover destaque'):''}</div>`:''}</section>
  <div id="status17" role="status">${esc(notice)}</div>
  <div class="line17 section110"><h3>Publicações</h3>${a.own&&can()?btn('new','Publicar','＋ Publicar'):''}</div>
- ${a.own?'<small>Só aparecem aqui publicações públicas com seu nome.</small>':''}
+ ${a.own?'<small>Aqui aparecem seus posts com nome. Para definir a capa, escolha uma foto de uma publicação pública.</small>':''}
  <div class="tabs17">${btn('list111','Publicações','Lista',!photos)}${btn('photos111','Grade de fotos','Fotos · '+(a.photos||0),photos)}</div>
  ${cards111(a)}
  <div class="line17">${page?btn('prev110','Mais recentes','← Mais recentes'):''}${(page+1)*12<(photos?a.photos:a.count)?btn('next110','Mais antigas','Mais antigas →'):''}</div><div id="editor17"></div>`
@@ -150,6 +150,7 @@ function pinEditor(f,u){
 
 let openAlerts123=false;
 function enter(tab){
+ filter126=''
  openAlerts123=false;
  searchMode=photos=more=false;term='';results=[];offset=0;fromProfile=!!launch;editing=!!launch?.edit;launch=null;author=fromProfile?'self':'';page=0;scrollBack=0;
 
@@ -167,15 +168,24 @@ async function send(p={op:'read'}){
  if(!data)root().innerHTML='<p>Carregando comunidade…</p>';
  try{
  if(author)p={...p,author,page,photos};
+ else if(filter126&&member&&!(p.op==='post'&&!p.target))p.find126=filter126
+ const anchor=p.target&&data?.posts.findIndex(x=>x.id===p.target)
+ const top126=anchor>=0?root().querySelector('article[data-index="'+anchor+'"]')?.getBoundingClientRect().top:null
+
  const next=remote?await api(member?'feed':'feedPublic',{payload:p}):local(p);
  if(ticket!==seq||owner!==who())return;
  if(p.op==='profile'&&member&&next.profile){
   const {name,bio,pic}=next.profile;member.social={nickname:name,avatar:pic,bio};paintAccount()
  }
  data=next;window.hub123?.feed(data.alerts||[]);notice=remote&&['post','profile'].includes(p.op)?(p.op==='profile'?'Perfil aprovado e atualizado.':'Publicado após verificação automática.'):p.op==='report'?(remote?'Denúncia enviada.':'Ocultado apenas neste aparelho.'):p.op==='profile'?'Perfil atualizado.':p.op==='post'?'Publicado neste aparelho.':'';
+ if(p.mode126==='cover')notice=p.on?'Capa atualizada. Confira seu perfil.':'Capa removida.'
  if(p.op==='pin111'&&author&&page&&p.on){busy=false;page=0;window.scrollTo(0,0);return send()}
- if(p.op==='post'&&!p.target){view='Tudo';if(author){page=0;photos=false;if(p.anon)author='';busy=false;return send()}}
+ if(p.op==='post'&&!p.target){filter126='';view='Tudo';if(author){page=0;photos=false;if(p.anon)author='';busy=false;return send()}}
  draw()
+ if(top126!=null&&['post','save','like'].includes(p.op)){
+  const idx=data.posts.findIndex(x=>x.id===p.target),el=root().querySelector('article[data-index="'+idx+'"]')
+  if(el)window.scrollBy({top:el.getBoundingClientRect().top-top126,behavior:'instant'})
+ }
  if(openAlerts123){openAlerts123=false;alerts()}
  if(editing&&data.author?.own&&can()){editing=false;editor('profile')}
  if(pending24?.ticket===ticket&&pending24.uid===who()&&entitled()){
@@ -209,7 +219,7 @@ function comments112(x){
   if(!stack.length)continue
   let replies='',n=0,open=false
   while(stack.length&&n<rows.length){
-   const item=stack.pop(),p=data.posts.find(a=>a.id===item.parent)
+   const item=stack.pop(),p=post126.get(item.parent)
    n++;if(item.own)open=true
    replies+='<small>Em resposta a '+esc(p?.name||'participante')+'</small>'+card(item,true)
    stack.push(...(byParent.get(item.id)||[]).slice().reverse())
@@ -300,37 +310,47 @@ async function socialPush112(d){
 
 function card(x,reply=false){
  const clickable=!x.anon&&x.handle&&!x.team
- const children=data.posts.filter(r=>r.parent===x.id),count=data.posts.filter(r=>r.root===x.id).length;
- return `<article class="${reply?'reply17':'post17'}" data-index="${data.posts.indexOf(x)}"><div class="line17">${clickable?'<button type="button" data-do="visit110" aria-label="Ver perfil de '+esc(x.name)+'" class="by110">':''}<span class="avatar17">${x.team?'<img src="./v21-king.webp" alt="">':ownPic(x.avatar)?'<img src="'+x.avatar+'" alt="">':esc(x.name.slice(0,1).toUpperCase())}</span>
+ const count=counts126.get(x.id)||0;
+ return `<article class="${reply?'reply17':'post17'}" data-index="${index126.get(x)}"><div class="line17">${clickable?'<button type="button" data-do="visit110" aria-label="Ver perfil de '+esc(x.name)+'" class="by110">':''}<span class="avatar17">${x.team?'<img src="./v21-king.webp" alt="">':ownPic(x.avatar)?'<img src="'+x.avatar+'" alt="">':esc(x.name.slice(0,1).toUpperCase())}</span>
  <span class="identity17"><b>${esc(x.name)}${x.badge?' · ✓ '+esc(x.badge):''}</b>${x.anon?'':tag111(x)}<small>${!x.approved?'Somente você · ':''}${x.team?'Equipe':new Date(x.created).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})} · ${esc(x.topic)}</small></span>${clickable?'</button>':''}
  ${!x.own&&x.handle?btn('follow','Seguir perfil',x.following?'Seguindo':'+ Seguir',x.following):''}</div>
 
  ${!reply&&author&&x.pinned?'<small class="tag111">★ Fixada</small>':''}
- <p>${rich112(x)}</p>${ownPic(x.pic)?'<img class="photo17" alt="Foto da publicação" src="'+x.pic+'">':''}
+ ${!reply?'<small class="scope126">'+(x.audience==='followers'?'Só seguidores':'Pública')+'</small>':''}
+ <p>${rich112(x)}</p>${ownPic(x.pic)?'<img loading="lazy" decoding="async" class="photo17" alt="Foto da publicação" src="'+x.pic+'">':''}
  ${remote&&x.own&&!x.approved&&!reply?btn("review","Revisar e publicar","Revisar e publicar"):""}
  <div class="line17 actions17">${btn('like','Curtir',icon('heart')+x.likes,x.liked)}
  ${reply?btn('reply','Responder','Responder'):btn('comments','Comentários',icon('chat')+count,expanded===x.id)}
  ${!reply?btn('save','Salvar',icon('save'),x.saved):''}
  ${x.own?btn('delete','Excluir','Excluir'):btn('more','Opções','•••')}</div>
  ${!reply&&x.own&&!x.anon&&x.approved&&can()?btn('pin111','Fixar ou desafixar',x.pinned?'Desafixar do perfil':'Fixar no perfil'):''}
+ ${!reply&&x.own&&ownPic(x.pic)&&!x.anon&&x.approved&&can()&&x.audience==='public'?btn('cover126','Usar foto como capa','Usar como capa'):''}
  ${!reply&&expanded===x.id?comments112(x):''}</article>`
 }
+let index126=new Map(),post126=new Map(),counts126=new Map()
 function draw(){
+ index126=new Map();post126=new Map();counts126=new Map()
+ data.posts.forEach((p,i)=>{index126.set(p,i);post126.set(p.id,p);if(p.root)counts126.set(p.root,1+(counts126.get(p.root)||0))})
+
  const unread=data.alerts.filter(x=>Date.parse(x.at)>(Date.parse(stored(key()+'.seen'))||0)).length;
- const filters=['Tudo','Seguindo',...topics,'Salvos'],posts=data.posts.filter(x=>!x.parent&&(view==='Tudo'||view===x.topic||view==='Seguindo'&&x.following||view==='Salvos'&&x.saved));
+ const filters=['Tudo','Seguindo',...topics,'Salvos'],posts=data.posts.filter(x=>!x.parent&&(member&&remote||!filter126||(x.topic+' '+x.body).toLocaleLowerCase().includes(filter126.toLocaleLowerCase()))&&(view==='Tudo'||view===x.topic||view==='Seguindo'&&x.following||view==='Salvos'&&x.saved));
  const days=entitled()?new Set([...trackLog().map(r=>r.at.slice(0,10)),...getDiaryEntries().map(r=>r.date)]).size:0;
  root().innerHTML=author?authorPage():searchMode?peoplePage():`<div class="line17 head17"><h2>Comunidade</h2>${btn('refresh','Atualizar',icon('refresh'))}${btn('alerts','Notificações',icon('bell')+(unread?'<span class="unread111">'+unread+'</span>':''))}${btn('profile','Meu perfil público',icon('user'))}</div>
  <div class="tabs17">${btn('home111','Feed','Feed',true)}${btn('people111','Pesquisar pessoas','Pessoas')}</div>
- <div class="compose17"><button data-do="new">＋　Compartilhar com a comunidade</button><small>${remote?'Filtro automático ativo. O conteúdo aprovado fica público.':'Modo local · só este perfil vê o que você publica aqui.'}</small></div>
+ <form id="find126"><input type="search" maxlength="80" aria-label="Buscar publicações" placeholder="${member?'Buscar texto ou assunto':'Buscar nos posts recentes'}"  value="${esc(filter126)}"><button>Buscar</button>${filter126?'<button type="button" data-do="clear126">Limpar</button>':''}</form>
+ <div class="compose17"><button data-do="new">＋　Compartilhar com a comunidade</button><small>${remote?'Escolha quem pode ver antes de publicar. Filtro automático ativo.':'Modo local · só este perfil vê o que você publica aqui.'}</small></div>
  <div class="tabs17">${filters.map((g,i)=>btn('tab'+i,g,g,g===view)).join('')}</div>
  <div id="status17" role="status">${esc(notice)}</div>
  ${posts.map(x=>card(x)).join('')||'<div class="empty17">Nenhuma publicação aqui ainda.</div>'}
  ${entitled()?'<div class="streak16">★ '+days+' dia(s) de registro · '+[1,3,7,30].filter(x=>days>=x).length+'/4 conquistas<small>Somente você vê estes dados.</small></div>':''}
  <div id="editor17"></div>`;
+ if(byId('find126'))byId('find126').onsubmit=e=>{e.preventDefault();if(busy)return;filter126=e.target.querySelector('input').value.trim();view='Tudo';if(member&&remote)send();else draw()}
  if(byId('find111'))byId('find111').onsubmit=e=>{e.preventDefault();find111(0)}
  root().onclick=e=>{
  const b=e.target.closest('button[data-do]');if(!b||busy)return;
  const op=b.dataset.do,x=data.posts[b.closest('article')?.dataset.index];
+ if(op==='clear126'){filter126='';return send()}
+ if(op==='cover126'||op==='noCover126')return send({op:'pin111',mode126:'cover',target:x?.id,on:!!x})
  if(op==='followers'||op==='follows')return list112(op)
  if(op==='tag112')return visit(b.dataset.key)
  if(op==='people111'||op==='home111'){seq++;searchMode=op==='people111';if(searchMode)draw();else send();return}
@@ -345,7 +365,7 @@ function draw(){
  if(op==='list111'||op==='photos111'){photos=op==='photos111';return visit(author)}
  if(op==='photo111'){
   const item=data.posts[b.dataset.i]
-  return sheet('Publicação','<img class="photo17" alt="Foto" src="'+ownPic(item.pic)+'"><p>'+esc(item.body)+'</p>')
+  return sheet('Publicação','<img loading="lazy" decoding="async" class="photo17" alt="Foto" src="'+ownPic(item.pic)+'"><p>'+esc(item.body)+'</p>')
  }
  if(op==='back110'){
   if(searchMode){author='';photos=false;page=0;draw();find111(offset);return}
@@ -362,13 +382,25 @@ function draw(){
  if(op.startsWith('tab')){view=filters[+op.slice(3)];notice='';draw();return}
  if(op==='review')return editor('new',x);
  if(op==='refresh')return send();
- if(op==='comments'){expanded=expanded===x.id?'':x.id;draw();return}
+ if(op==='comments'){
+  const article=b.closest('article'),opening=expanded!==x.id
+  root().querySelector('.thread17')?.remove()
+  root().querySelectorAll('[data-do=comments]').forEach(el=>el.setAttribute('aria-pressed','false'))
+  expanded=opening?x.id:''
+  if(opening){b.setAttribute('aria-pressed','true');article.insertAdjacentHTML('beforeend',comments112(x));article.querySelector('[data-do=reply]')?.scrollIntoView({block:'nearest'})}
+  return
+ }
  if(op==='more')return options(x);
  if(op==='delete'){ask23('Excluir publicação e respostas?').then(ok=>{if(ok&&owner===who()&&can())send({op,target:x.id})});return}
  if(op==='alerts'&&member)return alerts();
  if(!guard())return;
  if(['new','profile','reply'].includes(op))return editor(op,x);
- if(['like','save','follow'].includes(op))send({op,target:op==='follow'?x.handle:x.id,on:!x[{like:'liked',save:'saved',follow:'following'}[op]]});
+ if(op==='like'){
+  const old=b.innerHTML,pressed=b.getAttribute('aria-pressed')
+  b.setAttribute('aria-pressed',String(!x.liked));b.innerHTML=icon('heart')+(Number(x.likes||0)+(x.liked?-1:1))
+  return send({op,target:x.id,on:!x.liked}).finally(()=>{if(b.isConnected){b.innerHTML=old;b.setAttribute('aria-pressed',pressed)}})
+ }
+ if(['save','follow'].includes(op))send({op,target:op==='follow'?x.handle:x.id,on:!x[{like:'liked',save:'saved',follow:'following'}[op]]});
  };
 }
 function sheet(title,html){
@@ -475,17 +507,18 @@ function editor(mode,x){
  <form>${profile?imagePicker(true):''}${profile?`<label>Nome público ou apelido<input name="nick" required minlength="2" maxlength="32" value="${esc(u.approved?u.name:'')}"></label><p class="fine">Seu nome público e sua foto aparecem no perfil e nas publicações identificadas. O nome do cadastro fica privado.</p><label>Biografia<textarea name="bio" placeholder="Conte um pouco sobre você" maxlength="160">${esc(u.bio)}</textarea></label>`:
  `${isNew?'<label>Assunto<select name="topic">'+topics.map(t=>'<option>'+t+'</option>').join('')+'</select></label>':''}
  <label>${reply?'Resposta':'Texto da publicação'}<textarea name="body" required maxlength="500" rows="4" placeholder="Compartilhe sua experiência…"></textarea></label>`}
+ ${isNew?'<label>Quem pode ver?<select name="audience"><option value="public">Pública · qualquer pessoa</option><option value="followers">Somente seguidores</option></select></label><small>Qualquer pessoa que começar a seguir você poderá ver seus posts para seguidores. A restrição vale também para fotos e respostas.</small>':''}
  <output class="count22"></output>
  ${isNew?imagePicker(false):''}
  ${isNew&&entitled()?'<button id="progress17" type="button">＋ Incluir minha evolução</button><div id="preview17"></div>':''}
  ${profile?'':'<label class="dc-accept"><input type="checkbox" name="anon">Publicar como anônimo</label><small class="anon22">Seu nome fica oculto. Fotos e texto podem identificar você.</small>'}
- <p class="fine info22">${remote?reply?'A resposta aprovada fica pública.':'O conteúdo aprovado fica público. Ao enviar, o filtro automático verifica o texto e a foto.':'Visível apenas neste aparelho.'} Evite dados pessoais e orientações de dose.</p>
+ <p class="fine info22">${remote?reply?'A resposta segue a visibilidade da publicação.':'O filtro automático verifica o texto e a foto antes de publicar.':'Visível apenas neste aparelho.'} Evite dados pessoais e orientações de dose.</p>
  <p role="alert"></p><button class="dc-button" type="submit">${remote?(profile?'Salvar perfil':reply?'Responder':'Publicar'):profile?'Salvar perfil':'Publicar aqui'}</button></form>
  ${profile?data.blocked.map((_,i)=>'<button class="unblock17">Desbloquear perfil '+(i+1)+'</button>').join(''):''}`);
  const f=d.querySelector('form'),a=f.elements,err=f.querySelector('[role=alert]'),submit=f.querySelector('[type=submit]');
  d.querySelectorAll('.unblock17').forEach((b,i)=>b.onclick=()=>{d.close();send({op:'unblock',target:data.blocked[i]})});
  let pic=profile?ownPic(u.pic):isNew?ownPic(x?.pic):'';
- if(isNew&&x){a.body.value=x.body;a.topic.value=x.topic;a.anon.checked=x.anon}
+ if(isNew&&x){a.audience.value=x.audience||'public';a.body.value=x.body;a.topic.value=x.topic;a.anon.checked=x.anon}
  d.classList.add('composer22');
  if(profile)pinEditor(f,u);const selected111=profile?extras111(f,u):null;
  const text=profile?a.bio:a.body,counter=f.querySelector('output');
@@ -539,6 +572,7 @@ function editor(mode,x){
  f.onsubmit=e=>{
  e.preventDefault();if(submit.disabled||!d.open||!can()||owner!==who())return;
  const payload=profile?{op:'profile',name:a.nick.value.trim(),bio:a.bio.value.trim(),pic}:{op:'post',body:a.body.value.trim(),anon:a.anon.checked,topic:reply?x.topic:a.topic.value,pic,target:reply?x?.id:undefined,replace:isNew?x?.id:undefined};
+ if(isNew)payload.audience=a.audience.value
  if(profile){
   const id=a.username.value.trim().replace(/^@/,'').toLowerCase()
   if(id||u.username)payload.username=id
