@@ -215,7 +215,7 @@ window.hub123=(()=>{
   const start=!stored(key125('intro'))&&(!member||entitled()&&!trackLog().length&&!getDiaryEntries().length&&!readList(GKEY).length)
   openWeek.hidden=!entitled()
   byId('backupFreq125').hidden=!entitled()
-  byId('new125').classList.toggle('dot123',!!member&&stored(key125('release'))!=='1.2.5')
+  byId('new125').classList.toggle('dot123',!!member&&stored(key125('release'))!=='1.2.6')
   welcome.hidden=!start
   if(!start)return
   hero.after(welcome)
@@ -311,17 +311,18 @@ window.hub123=(()=>{
   for(const v of [7,14,30,0])s.add(new Option(v?v+' dias':'Desativado',v))
   s.value=stored(key125('freq'))??7
   const at=stored(key125('last'))
-  node('small',at?'Última cópia gerada aqui em '+new Date(at).toLocaleDateString('pt-BR')+'. Confira se o arquivo foi guardado.':'Nenhuma cópia gerada aqui desde a versão 1.2.5.')
+  node('small',at?'Última cópia gerada aqui em '+new Date(at).toLocaleDateString('pt-BR')+'. Confira se o arquivo foi guardado.':'Nenhuma cópia gerada aqui desde a versão 1.2.6.')
   btn('Salvar frequência',()=>{persist(key125('freq'),+s.value);dlg.close();paint()}).className='dc-button'
   btn('Abrir backup e restauração',closeGo(()=>{openPart('menu','backups124');byId('backups124').open=true})).className='dc-button dc-secondary'
  }
  function releases(){
   title('Novidades','news125')
-  persist(key125('release'),'1.2.5');byId('new125').classList.remove('dot123')
-  node('small','VERSÃO 1.2.5')
-  node('h3','Sua semana no Dose Certa')
+  persist(key125('release'),'1.2.6');byId('new125').classList.remove('dot123')
+  node('small','VERSÃO 1.2.6');btn('Conferir frasco e seringa',closeGo(()=>switchTab('medidor'))).className='dc-button dc-secondary'
+  node('h3','Comunidade e objetivos')
   for(const [name,desc,go] of [
-   ['Guia do King','Conheça o aplicativo e personalize seu início.',guide],
+   ['Comunidade','Escolha quem vê o post, pesquise publicações e use uma foto pública como capa.',closeGo(()=>switchTab('feed'))],
+   ['Minha Jornada','Edite metas e crie cartões de conquista.',closeGo(()=>openPart('diario','diary-goals'))],
    ['Resumo semanal','Confira dias com registros, refeições e medidas.',()=>week()],
    ['Lembrete de backup','Escolha a frequência do aviso no sino.',cadence],
    ['Relatório e gráficos','Compare medidas e confira o novo PDF.',closeGo(()=>openReportModal())]
