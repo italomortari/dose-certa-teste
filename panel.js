@@ -175,7 +175,7 @@
   info=await rpc('status',{sub:sub?{endpoint:sub.endpoint}:null})
   admin.hidden=!info.admin
   const latest=info.news?.[0]
-  const newer=latest?.version&&latest.version.localeCompare('1.2.0','pt-BR',{numeric:true})>0
+  const newer=latest?.version&&latest.version.localeCompare('1.2.1','pt-BR',{numeric:true})>0
   banner.hidden=!latest
   banner.textContent=latest?(latest.version?(newer?'Nova versão ':'Versão ')+latest.version:'Comunicado')+' · '+latest.body.slice(0,72)+(latest.body.length>72?'…':''):''
   return {reg,sub}
@@ -361,7 +361,7 @@
   d.setAttribute('aria-label','Sobre o Dose Certa')
   const a=el('div',d,null,'dc-card')
   a.style.cssText='max-height:82dvh;overflow:auto;line-height:1.6;font-size:14px'
-  const h=el('div',a,null,'dc-sheet-head');el('h2',h,'Dose Certa • 1.2.0')
+  const h=el('div',a,null,'dc-sheet-head');el('h2',h,'Dose Certa • 1.2.1')
   const close=el('button',h,'×');close.setAttribute('aria-label','Fechar');close.onclick=()=>d.close()
   d.onclose=()=>d.remove()
   function group(label,paragraphs){
@@ -374,7 +374,7 @@
    'Teste fechado • 22/12/2026. Equipe Dose Certa. Use somente dados fictícios. Contato pelo menu Ajuda e feedback.',
    'O GitHub Pages entrega o app. O Supabase mantém o login, o perfil de conta, o plano e as informações necessárias para controlar o acesso. Esses serviços podem processar dados técnicos de conexão. Manter conectado grava credenciais de sessão neste navegador.',
    'Diário, fotos de evolução, medidas e objetivos ficam neste navegador. A leitura de exames é local. O backup opcional envia ao servidor uma cópia cifrada com senha própria. A senha da conta não recupera essa cópia.',
-   'A indicação registra o uso do teste. A solicitação de acompanhamento identifica o paciente pelo nome. O relatório autorizado fica no servidor para consulta pelo paciente e pelo profissional escolhido. Você pode retirar o relatório ou encerrar o vínculo pelo Perfil.',
+   'A indicação registra o uso do teste e totais de conferências e ativações por profissional. O painel indica relatórios ainda não abertos. O código de convite pode ficar temporariamente nesta aba. A solicitação de acompanhamento identifica o paciente pelo nome. O relatório autorizado fica no servidor para consulta pelo paciente e pelo profissional escolhido. Você pode retirar o relatório ou encerrar o vínculo pelo Perfil.',
    'Fotos e textos publicados passam por moderação e ficam no servidor. Visitantes podem ver o nome público, a foto, a bio, as publicações identificadas e o objetivo que você escolher destacar. Remova o destaque no perfil público. Não compartilhe informações de saúde. Anúncios profissionais aprovados e ativos ficam visíveis na rede.',
    'Ao ativar lembretes em segundo plano ou avisos, o servidor registra a inscrição do aparelho e, quando necessário, os horários de envio. O serviço de notificações do navegador participa da entrega.',
    'O administrador gerencia cadastros, planos, anúncios, moderação e respostas privadas. A participação nas estatísticas é opcional e permite registrar datas de uso vinculadas à conta. Para apagar essas datas, desative a opção em Ajuda e feedback.',
@@ -385,6 +385,7 @@
    'Proteja sua senha e o autenticador. Publique apenas conteúdo autorizado. Não divulgue dados de terceiros, prescrições, comércio irregular ou material ofensivo. A equipe pode remover publicações ou suspender o acesso após análise.',
    'Cortesias não geram cobranças. Preços apresentados no teste são informativos. As condições comerciais precisam ser revistas antes do lançamento.'])
   group('Histórico de versões',[
+   '1.2.1 • Painel de pacientes, avisos, gráficos e convite por QR Code ou WhatsApp.',
    '1.2.0 • Indicação profissional, 30 dias de PRO e relatórios com autorização.',
    '1.1.5 • Calendário de aplicações, mapa por local, estoque e lembretes vinculados.',
    '1.1.4 • Refeições, metas, água, gráficos e relatório alimentar.',
@@ -526,7 +527,7 @@
   line(a,'Visível para contas conectadas. O envio de push é opcional e separado.')
   const submit=form(a,'Publicar no app',()=>act('publish',{body:t.value.trim(),version:v.value.trim()},'Publicar','Publicar para todas as contas?'))
   const f=a.lastChild,t=input(f,'Mensagem','textarea');t.maxLength=400;t.minLength=3;t.rows=3
-  const v=input(f,'Versão anunciada (opcional)');v.required=false;v.placeholder='1.2.0';v.pattern='[0-9]{1,3}[.][0-9]{1,3}[.][0-9]{1,3}'
+  const v=input(f,'Versão anunciada (opcional)');v.required=false;v.placeholder='1.2.1';v.pattern='[0-9]{1,3}[.][0-9]{1,3}[.][0-9]{1,3}'
   el('small',f,'Anunciar a versão não atualiza o código. O app mostra os cinco avisos mais recentes.')
   submit()
   line(body,data.devices+' inscrição(ões) de push')
