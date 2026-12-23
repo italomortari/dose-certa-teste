@@ -7,7 +7,7 @@
  const body=byId('careBody'),msg=dlg.lastChild
  let owner,seq=0
  dlg.querySelector('button').onclick=()=>dlg.close()
- function reset(){body.onchange=null;seq++;body.replaceChildren();body.inert=false;msg.textContent=''}
+ function reset(){demo=null;body.onchange=null;seq++;body.replaceChildren();body.inert=false;msg.textContent=''}
  dlg.onclose=()=>{if(!dlg.open)reset()}
  const banner=el('div','',byId('tab-home'))
  byId('tab-home').prepend(banner);banner.id='invite121';banner.hidden=true
@@ -62,7 +62,7 @@
  document.addEventListener('visibilitychange',()=>poll(true))
  function stats(data){
   const n=data.links.filter(x=>x.accepted).length,pending=data.links.length-n,fresh=data.links.filter(x=>x.fresh).length
-  last=Date.now();badge(fresh+pending)
+  if(!demo){last=Date.now();badge(fresh+pending)}
   const grid=el('div');grid.className='summary121'
   const checks=data.stats?.checks||0,starts=data.stats?.starts||0
   for(const [value,label] of [[n,'Pacientes'],[pending,'Solicitações'],[fresh,'Relatórios novos'],[checks,'Conferências'],[starts,'Testes ativados'],[checks?fmt14(Math.round(1000*starts/checks)/10)+'%':'—','Conversão']]){
@@ -135,6 +135,103 @@
   }
   pick.onchange()
  }
+ let demo=null
+ function startDemo(){
+  demo={verified:true,stats:{checks:6,starts:2},links:[
+   {id:'new',name:'Lucas • Exemplo',accepted:false,available:true},
+   {id:'example',name:'Ana • Exemplo',accepted:true,available:true,fresh:true,sent:new Date().toISOString(),report:'01/11/2026 • Peso 75 kg\n01/12/2026 • Peso 74 kg',history:[{id:'prev',sent:'2026-11-02T15:00Z',report:'01/11/2026 • Peso 75 kg'}]}
+  ]}
+  return list()
+ }
+ function simulate(op,q){
+  if(op==='list')return demo
+  const x=demo.links.find(a=>a.id===q.id)
+  if(op==='remove')demo.links=demo.links.filter(a=>a!==x)
+  if(op==='accept')x.accepted=true
+  if(op==='note'||op==='goal')x[op]=q.value
+  if(op==='ask')x.requested=true
+  if(op==='visit')Object.assign(x,{visit:q.when,kind:q.kind})
+  if(op==='cancel')x.visit=null
+  if(op==='read'){x.fresh=false;return {report:x.report}}
+  if(op==='history')return x.history[0]
+  return {}
+ }
+ function devices(){
+  const box=el('details');el('summary','Avisos com o app fechado',box)
+  const line=el('p','Avisos genéricos de acompanhamento durante sua sessão neste aparelho. Dependem de internet e da permissão do sistema.',box)
+  let info,sub,reg
+  const toggle=action('Verificar notificações',async()=>{
+   try{
+    if(!info){
+     reg=await navigator.serviceWorker.getRegistration()
+     if(!reg?.active||!reg.pushManager)throw Error()
+     sub=await reg.pushManager.getSubscription()
+     info=await call('device',{mode:'status',sub:{endpoint:sub?.endpoint}})
+    }else{
+     if(!info.on){
+      if(await Notification.requestPermission()!=='granted'){line.textContent='Permita notificações nas configurações do navegador.';return}
+      sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:info.key})
+     }
+     info=await call('device',{mode:info.on?'off':'on',sub:sub.toJSON()})
+    }
+    line.textContent=info.on?'Ativados para esta sessão.':'Desativados neste aparelho.'
+    toggle.textContent=info.on?'Desativar avisos':'Ativar avisos'
+   }catch{line.textContent='Confira a conexão e as permissões. Reabra o app para tentar de novo.'}
+  },box)
+ }
+ function showReport(x,r,stamp){
+  if(!r.report)throw Error(errors.denied)
+  page('Relatório');el('h3',x.name);el('small','Dados informados pelo paciente em '+new Date(stamp).toLocaleString('pt-BR'))
+  chart(r.report);el('pre',r.report)
+  action('Imprimir / Salvar PDF',()=>{
+   const paper=el('article','',document.body);paper.id='print122'
+   el('h1','Dose Certa · Acompanhamento'+(demo?' · Demonstração':''),paper)
+   el('h2',(demo||isBusiness()?x.name:profileName())+' · '+new Date(stamp).toLocaleString('pt-BR'),paper)
+   el('pre',r.report,paper);el('p','Registros informados pelo paciente. Sem avaliação clínica.',paper)
+   try{window.print()}finally{paper.remove()}
+  })
+  action('Voltar',()=>list())
+ }
+ function tools(x,a,pro){
+  const id=x.id,box=el('details','',a)
+  el('summary','Metas, consultas e histórico',box)
+  const update=async(op,args={})=>{await call(op,{id,...args});await list(demo?'Simulação atualizada.':'Acompanhamento atualizado.')}
+  if(x.requested){
+   el('strong',pro?'Atualização solicitada':'O profissional pediu um novo relatório.',a)
+   if(!pro)action('Dispensar pedido',()=>update('dismiss'),a)
+  }else if(pro)action('Solicitar novo relatório',()=>update('ask'),box)
+  function editor(key,title,max){
+   const label=el('label',title,box),field=el('textarea','',box)
+   field.id=key+'-'+id;label.htmlFor=field.id;field.maxLength=max;field.value=x[key]||''
+   action('Salvar '+(key==='note'?'observação':'meta'),()=>update(key,{value:field.value.trim()}),box)
+  }
+  if(x.goal){
+   el('p',(x.done?'Meta concluída · ':'Meta compartilhada · ')+x.goal,a)
+   if(!pro)action(x.done?'Reabrir meta':'Concluir meta',()=>update('done',{goal:x.goal}),a)
+  }
+  if(pro){
+   editor('goal','Meta compartilhada com o paciente',180)
+   editor('note','Observação privada do profissional',2000)
+   el('small','Apague o texto e salve para remover. A observação não entra no PDF.',box)
+  }
+  if(x.visit){
+   el('p',x.kind+' · '+new Date(x.visit).toLocaleString('pt-BR')+' · '+(x.confirmed?'Confirmada':'Aguardando confirmação'),a)
+   if(!pro&&!x.confirmed&&Date.parse(x.visit)>Date.now())action('Confirmar horário',()=>update('confirm',{when:x.visit}),a)
+   action('Cancelar horário',async()=>{if(await ask23('Cancelar este horário?','Sim'))await update('cancel',{when:x.visit})},box)
+  }else if(pro){
+   const kind=el('select','',box);kind.setAttribute('aria-label','Tipo de atendimento')
+   for(const k of ['Consulta','Retorno'])kind.add(new Option(k))
+   const date=el('input','',box);date.type='datetime-local';date.required=true;date.min=local14();date.setAttribute('aria-label','Data e hora local')
+   el('small','Horário local do aparelho · '+Intl.DateTimeFormat().resolvedOptions().timeZone,box)
+   action('Propor horário',()=>{if(!date.value||new Date(date.value)<=new Date()){el('p','Escolha data e hora futuras.',box);return}return update('visit',{when:new Date(date.value).toISOString(),kind:kind.value})},box)
+  }
+  el('b','Relatórios anteriores',box)
+  if(!x.history?.length)el('small','Nenhuma versão anterior compartilhada.',box)
+  for(const h of x.history||[]){
+   action('Abrir · '+new Date(h.sent).toLocaleString('pt-BR'),async()=>showReport(x,await call('history',{id,entry:h.id}),h.sent),box)
+   if(!pro)action('Retirar esta versão',async()=>{if(await ask23('Remover esta versão anterior?','Retirar'))await update('erase',{entry:h.id})},box)
+  }
+ }
  const paint=window.paintAccount
  window.paintAccount=function(){
   paint()
@@ -145,6 +242,7 @@
  }
  const errors={invalid_code:'Código inválido ou indisponível. Confira com o profissional.',used:'Você já usou um código de teste.',existing_plan:'Seu PRO atual já cobre este benefício.',denied:'Acesso indisponível. Atualize a lista.',linked:'Já existe um vínculo. Confira a lista antes de solicitar novamente.',session:'Entre novamente com uma conta confirmada.'}
  async function call(op,args={}){
+  if(demo)return simulate(op,args)
   const token=seq,headers=await api('vault22')
   const check=()=>{if(token!==seq||!dlg.open||owner!==member?.id)throw Error()}
   check()
@@ -170,11 +268,19 @@
  }
  function card(title){const a=el('section');el('h3',title,a);return a}
  async function list(note=''){
-  const data=await call('list'),pro=isBusiness()
+  const data=await call('list'),pro=!!demo||isBusiness()
   page(pro?'Meus pacientes':'Acompanhamento')
   if(note)el('strong',note)
   el('small','Teste fechado · Use apenas dados fictícios.')
-  if(pro){
+  if(demo){
+   el('strong','Painel de demonstração · Nenhuma alteração é enviada. Ao fechar, os exemplos são reiniciados.')
+   action('Voltar à minha conta',()=>{demo=null;return list()})
+   stats(data)
+  }else{
+   if(data.demo)action('Testar painel profissional',startDemo,body,true)
+   devices()
+  }
+  if(pro&&!demo){
    if(data.verified)stats(data)
    const a=card('Seu código de indicação')
    if(!data.verified)el('p','Envie seus dados na Rede e aguarde a verificação para gerar seu código.',a)
@@ -189,7 +295,7 @@
      await call('generate');await list()
     },a,!data.code)
    }
-  }else{
+  }else if(!demo){
    const a=card('Recebeu um código?')
    el('p','Confira o nome do profissional antes de continuar. Você escolhe se quer pedir acompanhamento.',a)
    const input=el('input','',a);input.placeholder='Código de indicação';input.setAttribute('aria-label',input.placeholder);input.autocomplete='off';input.maxLength=24;input.value=invite
@@ -225,13 +331,14 @@
    if(pro&&!x.accepted)action('Aceitar',async()=>{await call('accept',{id});await list('Vínculo aceito.')},a,true)
    if(x.sent){
     action('Ver relatório',async()=>{
-     const r=await call('read',{id});page('Relatório');el('h3',x.name);el('small','Dados informados pelo paciente em '+shortDate(x.sent));chart(r.report);if(pro)poll(true);el('pre',r.report);action('Voltar',()=>list())
+     const r=await call('read',{id});showReport(x,r,x.sent);if(pro&&!demo)poll(true)
     },a,true)
-    if(!pro)action('Retirar relatório',async()=>{if(await ask23('Apagar o relatório compartilhado e manter o vínculo?','Retirar')){await call('clear',{id});await list('Relatório retirado.')}},a)
+    if(!pro)action('Retirar relatório',async()=>{if(await ask23('Retirar todos os relatórios deste vínculo?','Retirar')){await call('clear',{id});await list('Relatório retirado.')}},a)
    }
    if(!pro&&x.accepted&&x.available)action(x.sent?'Atualizar relatório':'Preparar relatório',()=>{if(entitled())prepare(x);else{dlg.close();openProModal(false)}},a,!x.sent)
+   if(x.accepted&&x.available)tools(x,a,pro)
    const label=x.accepted?'Encerrar vínculo':pro?'Recusar':'Cancelar solicitação'
-   action(label,async()=>{if(await ask23(x.accepted?'Encerrar o acesso e apagar o relatório compartilhado? Cópias já feitas não podem ser recuperadas. Seu plano não muda.':label+'?',label)){await call('remove',{id});await list('Vínculo removido.')}},a)
+   action(label,async()=>{if(await ask23(x.accepted?'Encerrar o vínculo e apagar relatórios, meta, horário e observação privada? Cópias já feitas não podem ser recuperadas. Seu plano não muda.':label+'?',label)){await call('remove',{id});await list('Vínculo removido.')}},a)
   }
   action('Atualizar lista',()=>list())
  }
@@ -245,10 +352,14 @@
    const line=el('label'),check=el('input','',line);check.type='checkbox';line.append(name);chosen[key]=check
   }
   const view=el('pre')
-  el('p','Esta cópia fica no servidor e substitui o relatório anterior. Só será atualizada quando você enviar outra. Você pode retirar o acesso, mas não apagar cópias já feitas pelo destinatário.')
+  let keep
+  if(x.sent){
+   const line=el('label');keep=el('input','',line);keep.type='checkbox';line.append('Manter também os relatórios anteriores disponíveis para este profissional')
+  }
+  el('p','Esta cópia fica no servidor. Sem marcar a opção de histórico, o envio apaga as versões anteriores. Só será atualizada quando você enviar outra. Você pode retirar o acesso, mas não apagar cópias já feitas pelo destinatário.')
   const send=action('Autorizar e enviar',async()=>{
    if(!entitled())return list()
-   await call('send',{id:x.id,report:view.textContent});await list('Relatório enviado para '+x.name+'.')
+   await call('send',{id:x.id,report:view.textContent,keep:!!keep?.checked,previous:x.sent});await list('Relatório enviado para '+x.name+'.')
   },body,true)
   action('Cancelar',()=>list())
   function preview(){
@@ -269,6 +380,8 @@
   }
   body.onchange=preview;preview()
  }
+ navigator.serviceWorker?.addEventListener('message',e=>{if(e.data?.kind==='care122'&&!document.querySelector('dialog[open]'))switchTab('menu')})
+ if(location.hash==='#care122'){history.replaceState(null,'',location.pathname);window.addEventListener('load',()=>switchTab('menu'))}
  button.onclick=()=>{
   if(!member||!remote)return
   reset();owner=member.id;page('Acompanhamento');action('Atualizar lista',()=>list());dlg.showModal();run(()=>list())
