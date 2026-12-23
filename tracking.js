@@ -59,13 +59,9 @@ function trackerForm(kind,id=''){
  if(kind==='dose'){
    const setRoute=()=>{map15(el,id);
      byId('site14').hidden=el.route.value!=='Injetável';
-     let info=byId('siteInfo14');
-     if(!info){info=document.createElement('p');info.id='siteInfo14';byId('site14').append(info)}
-     const recent=pastSites15(el,id).filter(r=>r.site===el.site.value);
-     info.textContent=el.site.value?(recent.length?'Registros anteriores neste local · '+recent.slice(0,3).map(r=>date14(r.at)).join(', '):'Sem registro anterior neste local.'):'';
    };
    el.site.onchange=el.at.onchange=setRoute;
-   el.route.onchange=setRoute;setRoute();
+   el.route.onchange=setRoute;setRoute();stockChoice115(f,x);
  }
  if(kind==='symptom'){
    el.level.oninput=()=>byId('level14').value=el.level.value;el.level.oninput();
@@ -91,7 +87,8 @@ function trackerForm(kind,id=''){
    const all=trackLog().filter(r=>r.id!==id);
    if(all.some(r=>r.kind===kind&&r.at.slice(0,10)===obj.at&&(kind!=='symptom'||r.symptom===obj.symptom)&&(kind!=='dose'||r.med===obj.med)))return error('Já existe um registro nessa data. Edite pelo histórico.');
    if(x.at?.startsWith(obj.at))obj.at=x.at;
-   try{persist(trackKey(),[...all,obj])}catch{return error('Não foi possível salvar. Confira o espaço neste aparelho.')}
+   if(kind==='dose'&&obj.route==='Injetável'&&getDiaryEntries().some(r=>r.date===obj.at.slice(0,10)&&r.med===obj.med&&sites15.includes(r.site)))return error('Já existe uma aplicação desse medicamento no registro completo do Diário nesta data.')
+   try{saveLog115(all,obj,x)}catch{return error('Não foi possível salvar. Confira o estoque e o espaço no aparelho.')}
    if(kind==='bio'){selectedExam=obj.id;previousExam=''}
    if(['bio','weight'].includes(kind)){metric=Object.keys(bioFields).find(k=>obj[k]!=null);period=0;focusPoint=-1}
    whichHistory='all';savedMessage=id?'Alterações salvas.':kind==='dose'?'Dose registrada.':'Registro salvo.';
@@ -100,7 +97,9 @@ function trackerForm(kind,id=''){
  dlg.showModal();dlg.scrollTop=0;
 }
 async function remove14(id){
- if(!requirePro()||!await ask23('Excluir este registro?', 'Excluir'))return;
+ if(!requirePro())return;
+ const owner=member.id,old=trackLog().find(x=>x.id===id);
+ if(!old||!await ask23(old.stockName?'Excluir o registro? A baixa de estoque será mantida.':'Excluir este registro?', 'Excluir')||owner!==member?.id||!entitled())return;
  persist(trackKey(),trackLog().filter(r=>r.id!==id));focusPoint=-1;drawTracking();updateHomePanel();
 }
 function drawTracking(){
@@ -111,7 +110,7 @@ function drawTracking(){
  ${savedMessage?'<div role="status" class="saved14">'+savedMessage+'</div>':''}
  <div class="summary14"><div id="next14">${nextReminder14()}</div><button onclick="switchTab('lembretes')">Meus lembretes <span style="float:right">→</span></button></div>
  <div class="actions14">${[['dose','＋','Dose'],['weight','㎏','Peso'],['symptom','♡','Sintoma']].map(([k,i,t])=>`<button onclick="trackerForm('${k}')"><i aria-hidden="true">${i}</i>${t}</button>`).join('')}</div>
- ${dock15()}<div id="food114" class="block14"></div><div class="block14"><div class="between"><h3>Bioimpedância</h3><button class="add14" onclick="trackerForm('bio')">+ Exame</button></div><div id="bio14"></div></div>
+ ${dock15()}${low115()}<div id="food114" class="block14"></div><div class="block14"><div class="between"><h3>Bioimpedância</h3><button class="add14" onclick="trackerForm('bio')">+ Exame</button></div><div id="bio14"></div></div>
  <div class="block14"><div class="between"><h3>Evolução</h3><small id="count14"></small></div><select id="metric14" aria-label="Indicador de evolução" onchange="metric=this.value;focusPoint=-1;graph14()">${Object.keys(bioFields).map(k=>`<option value="${k}">${fieldTitle(k)}</option>`).join('')}</select><div id="trend14"></div></div>
  <div class="block14"><h3>Histórico rápido</h3>${dose?'<p>Última dose registrada aqui · '+time14(dose.at)+'<br>'+esc(describe14(dose))+'</p>':''}<select id="historyChoice" aria-label="Filtrar registros" onchange="whichHistory=this.value;history14()"><option value="all">Todos os registros rápidos</option>${Object.entries(labels14).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select><div id="history14"></div></div>`;
  savedMessage='';byId('metric14').value=metric;byId('historyChoice').value=whichHistory;
