@@ -279,7 +279,10 @@ const alarm23=(()=>{
  repeat.add(new Option('Personalizada · a cada X dias','custom'));
  repeat.parentElement.insertAdjacentHTML('afterend','<label id="period23" class="block text-xs font-semibold" hidden>Repetir a cada quantos dias?<input id="days23" type="number" inputmode="numeric" required min="1" max="3650" step="1" placeholder="Ex.: 10" class="mt-1 w-full rounded-xl border p-3 text-sm"></label><p id="preview23" class="text-xs font-bold text-violet-700"></p>');
  const days=byId('days23'),date=byId('reminderDate'),time=byId('reminderTime'),title=byId('reminderTitle');
- const current=()=>({title:title.value.trim(),time:time.value,date:date.value,repeat:repeat.value,days:repeat.value==='custom'?Number(days.value):0});
+ const med=document.createElement('select');med.id='med115';med.className=repeat.className
+ med.innerHTML='<option value="">Lembrete geral</option>'+byId('dMed').innerHTML.split('<option value="Sem medicamento"')[0]
+ const label=document.createElement('label');label.className='block text-xs font-semibold';label.textContent='Aplicação no calendário (opcional)';label.append(med);title.parentElement.after(label)
+ const current=()=>({med115:med.value,title:title.value.trim(),time:time.value,date:date.value,repeat:repeat.value,days:repeat.value==='custom'?Number(days.value):0});
  function preview(){
   const r=current();byId('period23').hidden=r.repeat!=='custom';
   let dt=r.time&&r.date&&next23(r),dates=[];
@@ -372,7 +375,7 @@ const alarm23=(()=>{
  }
  const save=document.querySelector('[onclick="addReminder()"]');
  function reset(){
-  edit=null;days.value='';repeat.value='once';date.value=day15();time.value=title.value='';save.textContent='Salvar lembrete';byId('cancelEdit23').hidden=true;preview()
+  edit=null;med.value='';days.value='';repeat.value='once';date.value=day15();time.value=title.value='';save.textContent='Salvar lembrete';byId('cancelEdit23').hidden=true;preview()
  }
  save.insertAdjacentHTML('afterend','<button id="cancelEdit23" hidden class="dc-button dc-secondary">Cancelar edição</button>');
  byId('cancelEdit23').onclick=reset;
@@ -397,11 +400,11 @@ const alarm23=(()=>{
    const card=document.createElement('div'),dt=next23(r),i=interval23(r);
    card.className='dc-profile';
    card.innerHTML='<b></b><p class="text-xs"></p><p class="text-xs font-bold text-violet-700"></p><div style="display:flex;gap:20px;margin-top:8px"><button class="text-xs font-bold text-violet-700">Editar</button><button class="text-xs text-red-600">Excluir</button></div>';
-   card.firstChild.textContent=r.title;
+   card.firstChild.textContent=(r.med115?r.med115+' · ':'')+r.title;
    card.children[1].textContent=(i===1?'Todos os dias':i?'A cada '+i+' dias':'Uma vez')+' · '+r.time;
    card.children[2].textContent=dt?'Próximo · '+date14(local14(dt)):'Encerrado';
    const [change,remove]=card.querySelectorAll('button');
-   change.onclick=()=>{edit=r.id;title.value=r.title;time.value=r.time;date.value=r.date;days.value=r.days||'';repeat.value=r.repeat;preview();title.focus();save.textContent='Salvar alterações'};
+   change.onclick=()=>{edit=r.id;med.value=r.med115||'';title.value=r.title;time.value=r.time;date.value=r.date;days.value=r.days||'';repeat.value=r.repeat;preview();title.focus();save.textContent='Salvar alterações'};
    change.addEventListener('click',()=>byId('cancelEdit23').hidden=false);
    remove.onclick=async()=>{const k=RKEY;if(await ask23('Excluir este lembrete?','Excluir')&&k===RKEY&&entitled()){if(edit===r.id)reset();persist(k,readList(k).filter(x=>x.id!==r.id));render()}};
    box.append(card)
@@ -657,7 +660,7 @@ const journey23=(()=>{
  const draw=window.drawTracking;
  window.drawTracking=function(){draw();if(entitled())render()};
  const prior=window.paintAccount;
- window.paintAccount=function(){prior();if(!entitled()){hero.replaceChildren();hub.replaceChildren();editor.open=false;source.value='';configure();byId('cancelEdit23').click();byId('pushTip10').hidden=true;byId('goalError23').textContent='';byId('preview23').textContent='';byId('days23').value='';byId('period23').hidden=true}}
+ window.paintAccount=function(){prior();if(!entitled()){hero.replaceChildren();hub.replaceChildren();editor.open=false;source.value='';configure();byId('cancelEdit23').click();byId('pushTip10').hidden=true;byId('goalError23').textContent='';byId('preview23').textContent='';byId('days23').value='';byId('med115').value='';byId('period23').hidden=true}}
  function publicGoals(){
   if(!entitled())return [];
   const entries=records();
