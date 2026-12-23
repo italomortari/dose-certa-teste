@@ -143,3 +143,20 @@
 .locations115 div{border-top:1px solid #e8ddf2;padding:9px 0;font-size:12px}
 #trackDialog #debit115+small{display:block;font-size:12px;font-weight:400;margin:8px 0;color:#685e73}
 #panel15 .map115 .body15 button:not(.latest115):not(.used15)[aria-pressed=true]{background:white;color:#421f68}
+#care120[hidden]{display:none}
+#care120{margin:14px 0 4px}
+#careSheet{padding:0 20px 18px;overflow-wrap:anywhere}
+#careSheet header{position:sticky;top:0;background:white;display:flex;align-items:center;justify-content:space-between;padding:16px 0;gap:8px;z-index:1}
+#careSheet header button{border-radius:50%;background:#f3edf9;color:#602690;font-size:21px;flex:none;width:42px;height:42px}
+#careSheet h2{font-weight:800;font-size:20px;line-height:1.25}
+#careBody,#careBody section{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+#careBody section{padding:16px;border-radius:18px;background:#f8f5fc;border:1px solid #ece2f6}
+#careBody h3{font-weight:700;font-size:16px}
+#careBody p,#careBody label,#careSheet [role=status],#careBody small{font-size:13px;color:#594e6a;line-height:1.55}
+#careSheet [role=status]:not(:empty){padding-top:16px;color:#81225c}
+#careBody input:not([type=checkbox]),#careBody select,#careBody pre{width:100%;padding:12px;border:1px solid #e0daeb;background:white;border-radius:13px;font-size:16px}
+#careBody pre{white-space:pre-wrap;font-family:inherit;font-size:13px;line-height:1.7;max-height:35dvh;overflow:auto}
+#careBody label{display:flex;align-items:center;gap:10px;padding:8px 0}
+#careBody input[type=checkbox]{width:21px;height:21px;accent-color:#6930a7}
+#careBody code,#careBody strong{color:#602690;background:#f0e6fc;padding:10px;border-radius:10px;user-select:all;text-align:center}
+#careBody button:disabled{opacity:.5}
