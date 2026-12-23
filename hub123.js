@@ -114,6 +114,7 @@ window.hub123=(()=>{
   if(rows.length)item(rows[0],box)
   else node('p',offline?'Agenda online indisponível.':!stamp?'Consultando agenda…':'Nenhum compromisso próximo.',box)
   btn('Ver agenda →',showAgenda,box)
+  if(entitled()){const w=btn('Minha semana',()=>week(),box);w.style.marginLeft='16px'}
  }
  function showAgenda(fetchLatest=true){
   title('Minha agenda','agenda')
@@ -138,6 +139,11 @@ window.hub123=(()=>{
    if(msg)add('Perfil','menu',msg,x.name,true,care)
   }
   if(entitled()){
+   const freq=stored(key125('freq'))??7
+   if(freq&&(trackLog().length||getDiaryEntries().length||readList(GKEY).length||readList(RKEY).length||readList('dc15.stock.'+uid).length||readList('doseCerta.food114.'+uid).length)){
+    if(!stored(key125('since')))try{persist(key125('since'),Date.now())}catch{}
+    if(Date.now()-(stored(key125('last'))||stored(key125('since'))||Date.now())>=freq*86400000)add('Perfil','menu','Revise seu backup','Confira se você guardou uma cópia recente.',true,cadence)
+   }
    for(const x of readList('dc15.stock.'+uid))if(x.count<=x.limit)add('Diário','diario','Estoque baixo',x.name+' · '+x.count,true,closeGo(()=>open15('stock')))
    for(const x of agenda())if(x.date===day15()&&x.type==='Lembrete')add('Diário','diario',x.label,x.detail+' · '+x.time,true,()=>calendar(x.date))
   }
@@ -167,6 +173,7 @@ window.hub123=(()=>{
  }
  function paint(){
   if(uid!==who())return
+  if(openWeek&&openWeek.hidden===!!entitled())intro()
   summary()
   const rows=alerts().filter(x=>x.unread)
   for(const n of [bell,...document.querySelectorAll('.dc-nav .nav-btn')]){
@@ -196,9 +203,137 @@ window.hub123=(()=>{
   if(uid!==who()){
    uid=who();epoch++;stamp=0;cache={};offline=false
    dlg.close();body.replaceChildren()
-   prefs={...defaults,...stored(pref())};layout()
+   prefs={...defaults,...stored(pref())};layout();intro()
   }
   paint();refresh()
+ }
+ const key125=part=>'dc125.'+part+'.'+who()
+ const welcome=node('div','',home);welcome.id='hello125'
+ const openGuide=byId('guide125'),openWeek=byId('week125')
+ function intro(){
+  if(!openGuide)return
+  const start=!stored(key125('intro'))&&(!member||entitled()&&!trackLog().length&&!getDiaryEntries().length&&!readList(GKEY).length)
+  openWeek.hidden=!entitled()
+  byId('backupFreq125').hidden=!entitled()
+  byId('new125').classList.toggle('dot123',!!member&&stored(key125('release'))!=='1.2.5')
+  welcome.hidden=!start
+  if(!start)return
+  hero.after(welcome)
+  welcome.replaceChildren()
+  const pose=node('i','',welcome);pose.className='king-pose';pose.dataset.pose='1'
+  const copy=node('div','',welcome)
+  node('b','Primeiros passos com o King',copy)
+  btn('Conhecer o app →',guide,copy)
+  const skip=btn('×',dismiss,welcome);skip.setAttribute('aria-label','Dispensar guia')
+ }
+ function dismiss(){persist(key125('intro'),true);welcome.hidden=true}
+ function guide(){
+  const steps=[
+   ['Seu espaço','No Início, toque no King para ver dicas. O sino reúne avisos e compromissos. Em Perfil, você escolhe a aparência e os atalhos.'],
+   ['Seu Diário PRO','Registre medidas e refeições no Diário. Em Bioimpedância, confira os dados lidos antes de salvar. No calendário, consulte seus lembretes e aplicações.'],
+   ['Você decide o que compartilhar','O Feed é a área social. O Diário fica neste aparelho, com backup opcional. Em Perfil, você pode autorizar e retirar relatórios de acompanhamento.']
+  ]
+  if(isBusiness())steps.push(['Painel profissional','Abra o acompanhamento em Perfil para ver solicitações, consultas e relatórios compartilhados. O Diário PRO é para seus próprios registros.'])
+  let i=0
+  function step(){
+   title('Guia do King','guide')
+   const art=node('i','');art.className='king-pose art125';art.dataset.pose=String(i%3+1)
+   node('small','Passo '+(i+1)+' de '+steps.length)
+   node('h3',steps[i][0]);node('p',steps[i][1])
+   const next=i<steps.length-1
+   btn(next?'Continuar':'Configurar meu início',()=>{if(next){i++;step()}else setup()}).className='dc-button'
+   if(i)btn('Voltar',()=>{i--;step()}).className='dc-button dc-secondary'
+   btn('Fazer depois',()=>{dismiss();dlg.close()})
+   dlg.scrollTop=0
+  }
+  step()
+ }
+ function setup(){
+  title('Seu primeiro passo','guide')
+  function select(name,opts,val){
+   const row=node('label',name),s=node('select','',row)
+   for(const [v,n] of opts)s.add(new Option(n,v))
+   s.value=val;return s
+  }
+  const mode=select('Aparência',[['light','Claro'],['dark','Escuro'],['auto','Seguir o celular']],prefs.theme)
+  const order=select('Agenda',[['after','Após o King'],['before','Antes do King'],['off','Ocultar']],prefs.agenda?prefs.first?'before':'after':'off')
+  const goal=entitled()?select('Meta de registro',[['','Agora não'],['3','3 dias'],['7','7 dias'],['14','14 dias'],['30','30 dias']],''):null
+  if(goal)node('p','A meta conta dias diferentes com registros no Diário ou nas medidas, a partir de hoje. Você pode acompanhá-la em Minha Jornada.')
+  else node('p','As preferências ficam neste navegador. Para criar metas, entre com seu perfil PRO e reabra o guia.')
+  const err=node('small','');err.setAttribute('role','alert')
+  btn('Salvar e começar',()=>{
+   try{
+    if(goal?.value&&entitled()){
+     const goals=readList(GKEY)
+     if(goals.some(g=>g.source==='log'&&!g.done)){err.textContent='Já existe uma meta de registro. Escolha “Agora não” e revise sua meta em Minha Jornada.';return}
+     goals.unshift({source:'log',id:crypto.randomUUID(),title:'Registrar minha rotina',type:'Saúde e bem-estar',start:'0',target:goal.value,unit:'dias',date:'',habit:true,history:[],created:day15(),done:false})
+     persist(GKEY,goals);renderGoals()
+    }
+    prefs={...prefs,theme:mode.value,first:order.value==='before',agenda:order.value!=='off'}
+    persist(pref(),prefs);dismiss();layout();dlg.close();switchTab('home')
+   }catch{err.textContent='Não foi possível salvar tudo. Confira o espaço no aparelho.'}
+  }).className='dc-button'
+ }
+ function week(offset=0){
+  if(!entitled())return
+  title('Resumo semanal','week')
+  const day=i=>{const d=new Date();d.setDate(d.getDate()-offset*7+i);return local14(d).slice(0,10)}
+  const dates=Array.from({length:7},(_,i)=>day(i-6)),within=x=>dates.includes(x.at.slice(0,10))
+  const log=trackLog().filter(within),food=food114.rows().filter(within),diary=getDiaryEntries().map(x=>({...x,at:x.date})).filter(within)
+  const all=[...diary,...log,...food].sort((a,b)=>a.at.localeCompare(b.at))
+  const days=new Set(all.map(x=>x.at.slice(0,10)))
+  const bar=node('div','');bar.className='tabs123'
+  btn('‹ Anterior',()=>week(offset+1),bar)
+  btn('Hoje',()=>week(),bar)
+  btn('Próxima ›',()=>week(offset-1),bar).disabled=!offset
+  node('small',date14(dates[0])+' a '+date14(dates[6]))
+  node('h3',days.size+' de 7 dias com registros')
+  const ribbon=node('div','');ribbon.className='days125'
+  for(const date of dates){
+   const cell=node('span',date.slice(8),ribbon);cell.classList.toggle('logged',days.has(date))
+   cell.setAttribute('aria-label',date14(date)+(days.has(date)?' com registro':' sem registro'))
+  }
+  if(!days.size)node('p','Nenhum registro neste intervalo.')
+  else{
+   const weights=all.filter(x=>Number(x.weight)>0)
+   for(const [name,val] of [['Refeições',food.reduce((s,x)=>s+x.meals.length,0)],['Aplicações registradas',applications115().filter(within).length],['Exames',log.filter(x=>x.kind==='bio').length],['Dias com água registrada',food.filter(x=>x.water>0).length]]){
+    const line=node('div',name);line.className='line125';node('b',val,line)
+   }
+   if(weights.length>1)node('p','Peso entre a primeira e a última medida · '+delta14(weights.at(-1).weight-weights[0].weight)+' kg')
+  }
+  if(!offset)btn('Relatório dos últimos 7 dias',closeGo(()=>{openReportModal();byId('days16').value='7';render16()})).className='dc-button'
+  btn('Abrir Diário',closeGo(()=>switchTab('diario'))).className='dc-button dc-secondary'
+ }
+ function cadence(){
+  title('Lembrete de backup','backup')
+  node('p','O sino avisa neste aparelho quando estiver na hora de revisar sua cópia. O prazo reinicia ao gerar um arquivo ou concluir um envio à nuvem neste navegador.')
+  const row=node('label','Avisar a cada'),s=node('select','',row)
+  for(const v of [7,14,30,0])s.add(new Option(v?v+' dias':'Desativado',v))
+  s.value=stored(key125('freq'))??7
+  const at=stored(key125('last'))
+  node('small',at?'Última cópia gerada aqui em '+new Date(at).toLocaleDateString('pt-BR')+'. Confira se o arquivo foi guardado.':'Nenhuma cópia gerada aqui desde a versão 1.2.5.')
+  btn('Salvar frequência',()=>{persist(key125('freq'),+s.value);dlg.close();paint()}).className='dc-button'
+  btn('Abrir backup e restauração',closeGo(()=>{openPart('menu','backups124');byId('backups124').open=true})).className='dc-button dc-secondary'
+ }
+ function releases(){
+  title('Novidades','news125')
+  persist(key125('release'),'1.2.5');byId('new125').classList.remove('dot123')
+  node('small','VERSÃO 1.2.5')
+  node('h3','Sua semana no Dose Certa')
+  for(const [name,desc,go] of [
+   ['Guia do King','Conheça o aplicativo e personalize seu início.',guide],
+   ['Resumo semanal','Confira dias com registros, refeições e medidas.',()=>week()],
+   ['Lembrete de backup','Escolha a frequência do aviso no sino.',cadence],
+   ['Relatório e gráficos','Compare medidas e confira o novo PDF.',closeGo(()=>openReportModal())]
+  ].filter((_,i)=>i===0||entitled())){
+   const b=btn('',go);b.className='notice123';node('b',name+' ›',b);node('span',desc,b)
+  }
+  btn('Histórico de versões',closeGo(()=>byId('about104').click())).className='dc-button dc-secondary'
+ }
+ if(openGuide){openGuide.onclick=guide;openWeek.onclick=()=>week()
+ byId('new125').onclick=releases;byId('backupFreq125').onclick=cadence}
+ function backupSaved(){
+  try{persist(key125('last'),Date.now());paint()}catch{}
  }
  const prior=window.paintAccount
  window.paintAccount=function(){prior();sync()}
@@ -212,5 +347,5 @@ window.hub123=(()=>{
  setInterval(()=>{if(!document.hidden)sync()},60000)
  document.addEventListener('close',e=>{if(e.target.id==='careSheet')refresh(true);paint()},true)
  sync()
- return {visits,refresh,paint,feed(rows){if(uid===who()){cache.alerts=rows;paint()}},showAgenda}
+ return {backupSaved,visits,refresh,paint,feed(rows){if(uid===who()){cache.alerts=rows;paint()}},showAgenda}
 })()
