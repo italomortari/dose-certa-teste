@@ -148,7 +148,9 @@ function pinEditor(f,u){
  if(a.goal)a.goal.onchange=()=>{const item=goals[a.goal.value];if(item){a.pinTitle.value=item.title.slice(0,70);a.pct.value=item.pct}}
 }
 
+let openAlerts123=false;
 function enter(tab){
+ openAlerts123=false;
  searchMode=photos=more=false;term='';results=[];offset=0;fromProfile=!!launch;editing=!!launch?.edit;launch=null;author=fromProfile?'self':'';page=0;scrollBack=0;
 
  pending24=null;
@@ -170,10 +172,11 @@ async function send(p={op:'read'}){
  if(p.op==='profile'&&member&&next.profile){
   const {name,bio,pic}=next.profile;member.social={nickname:name,avatar:pic,bio};paintAccount()
  }
- data=next;notice=remote&&['post','profile'].includes(p.op)?(p.op==='profile'?'Perfil aprovado e atualizado.':'Publicado após verificação automática.'):p.op==='report'?(remote?'Denúncia enviada.':'Ocultado apenas neste aparelho.'):p.op==='profile'?'Perfil atualizado.':p.op==='post'?'Publicado neste aparelho.':'';
+ data=next;window.hub123?.feed(data.alerts||[]);notice=remote&&['post','profile'].includes(p.op)?(p.op==='profile'?'Perfil aprovado e atualizado.':'Publicado após verificação automática.'):p.op==='report'?(remote?'Denúncia enviada.':'Ocultado apenas neste aparelho.'):p.op==='profile'?'Perfil atualizado.':p.op==='post'?'Publicado neste aparelho.':'';
  if(p.op==='pin111'&&author&&page&&p.on){busy=false;page=0;window.scrollTo(0,0);return send()}
  if(p.op==='post'&&!p.target){view='Tudo';if(author){page=0;photos=false;if(p.anon)author='';busy=false;return send()}}
  draw()
+ if(openAlerts123){openAlerts123=false;alerts()}
  if(editing&&data.author?.own&&can()){editing=false;editor('profile')}
  if(pending24?.ticket===ticket&&pending24.uid===who()&&entitled()){
   const draft=pending24;pending24=null;editor('new',draft)
@@ -383,7 +386,7 @@ function alerts(){
  d.querySelector('.dc-sheet-head').insertAdjacentHTML('afterend','<div class="quote112"><strong>Avisos da comunidade</strong><p class="socialStatus112" role="status">Verificando este aparelho…</p><button type="button" class="dc-button push112" hidden>Ativar push social</button></div>')
  socialPush112(d)
  d.querySelectorAll('[data-alert]').forEach(b=>b.onclick=()=>{const h=data.alerts[b.dataset.alert].handle;if(h){d.onclose=null;d.remove();visit(h)}})
- persist(key()+'.seen',data.alerts[0]?.at||new Date().toISOString());d.addEventListener('close',()=>{if(data&&activeTab==='feed')draw()},{once:true})
+ persist(key()+'.seen',data.alerts[0]?.at||new Date().toISOString());window.hub123?.paint();d.addEventListener('close',()=>{if(data&&activeTab==='feed')draw()},{once:true})
 }
 const pictogram=path=>'<svg aria-hidden="true" viewBox="0 0 24 24">'+path+'</svg>';
 const landscape=pictogram('<rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="m4 18 5-5 3 3 4-5 5 6"/>');
@@ -548,7 +551,7 @@ function editor(mode,x){
  send(payload).then(msg=>{if(d.open){f.inert=false;submit.disabled=false;err.textContent=msg||'Atualize o feed antes de reenviar.'}})
  }
 }
-return {enter,sync,draft24,mine}
+return {enter,sync,draft24,mine,open123(){switchTab('feed');openAlerts123=true},redraw123(){if(data&&activeTab==='feed')draw()}}
 })();
 
 navigator.serviceWorker?.addEventListener('message',e=>{
