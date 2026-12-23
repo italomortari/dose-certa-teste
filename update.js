@@ -582,24 +582,26 @@ const journey23=(()=>{
  async function share(n){
   const uid=member?.id,photo=new Image();photo.src='./v21-king.webp';
   const d=document.createElement('dialog');d.className='dc-sheet';d.setAttribute('aria-label','Cartão de conquista');
-  d.innerHTML='<div class="dc-card"><div class="dc-sheet-head"><h2>Minha conquista</h2><button aria-label="Fechar">×</button></div><p>O cartão mostra apenas o marco e o King. Confira seu nome público ou escolha publicar como anônimo na próxima tela.</p><canvas width="720" height="720" style="width:100%;border-radius:18px"></canvas><button class="dc-button" disabled>Preparar publicação</button><p role="status"></p></div>';
+  d.innerHTML='<div class="dc-card"><div class="dc-sheet-head"><h2>Minha conquista</h2><button aria-label="Fechar">×</button></div><p>O cartão mostra apenas o marco e o King. Confira seu nome público ou escolha publicar como anônimo na próxima tela.</p><label>Frase do cartão<select id="phrase126"><option>Cada dia conta, no meu ritmo.</option><option>Uma conquista de cada vez.</option><option>Meu esforço, minha história.</option></select></label><label>Cor<select id="color126"><option value="#8644c4">Violeta</option><option value="#007b70">Verde</option><option value="#bd3762">Rosa</option></select></label><canvas width="720" height="720" style="width:100%;border-radius:18px"></canvas><button class="dc-button" disabled>Preparar publicação</button><p role="status"></p></div>';
   document.body.append(d);d.onclose=()=>d.remove();d.showModal();
   const [close,send]=d.querySelectorAll('button');close.onclick=()=>d.close();
   try{
    await photo.decode();if(!d.open)return;
-   const c=d.querySelector('canvas'),ctx=c.getContext('2d'),bg=ctx.createLinearGradient(0,0,720,720);
-   bg.addColorStop(0,'#32144e');bg.addColorStop(1,'#8644c4');ctx.fillStyle=bg;ctx.fillRect(0,0,720,720);
+   const c=d.querySelector('canvas'),ctx=c.getContext('2d');function redraw126(){const bg=ctx.createLinearGradient(0,0,720,720);
+   bg.addColorStop(0,'#32144e');bg.addColorStop(1,byId('color126').value);ctx.fillStyle=bg;ctx.fillRect(0,0,720,720);
    function text(s,y,size,color='#fff'){ctx.fillStyle=color;ctx.font='700 '+size+'px Poppins, sans-serif';ctx.textAlign='center';ctx.fillText(s,360,y,650)}
    text('DOSE CERTA     /     MINHA JORNADA',68,24,'#ffdd91');
    ctx.drawImage(photo,183,93,354,354);
    const days=n+(n===1?' dia':' dias');
-   text(days,555,92);text('de dedicação',615,43);text('Cada dia conta, no meu ritmo.',673,26,'#f2dfff');
+   text(days,555,92);text('de dedicação',615,43);text(byId('phrase126').value,673,26,'#f2dfff');
    const pic=c.toDataURL('image/jpeg',.84);
    if(pic.length>=230000)throw Error();
    send.disabled=false;send.onclick=()=>{
     if(uid!==member?.id||!entitled())return d.close();
     d.close();social17.draft24('Conquistei '+days+' de dedicação na minha jornada!',pic)
    }
+   }
+   d.querySelectorAll('select').forEach(el=>el.onchange=redraw126);redraw126();
   }catch{d.querySelector('[role=status]').textContent='Não foi possível montar o cartão. Tente novamente.'}
  }
  const templates=[['Hábito','Registrar meu dia','dias',2],['Atividade física','Dias de treino','dias',3],['Peso','Minha meta de peso','kg',0],['Medida','Minha cintura','cm',2],['Personalizar','','livre',5]];
@@ -656,6 +658,38 @@ const journey23=(()=>{
     const details=el('details','');details.innerHTML='<summary>Histórico · '+hist.length+' dia(s)</summary>';
     for(const h of [...hist].reverse()){const p=document.createElement('p');p.textContent=date14(h.day)+' · '+(g.habit?'Realizado':h.value+' '+g.unit);details.append(p)}
    }
+   action('Editar objetivo',()=>{
+    if(card.querySelector('form'))return
+    const f=el('form','');f.className='goalEdit126'
+    f.innerHTML='<label>Nome<input name="label126" maxlength="90" required></label><label>Meta<input name="limit126" type="number" min="0" step="any"></label><label>Prazo opcional<input name="due126" type="date"></label><label>Progresso<select name="mode126"><option value="manual">Marcar manualmente</option><option value="auto">Usar registros do Diário</option></select></label><small></small><button type="submit">Salvar alterações</button><button type="button">Cancelar</button>'
+    const {label126:l,limit126:v,due126:d,mode126:m}=f.elements
+    l.value=g.title;v.value=g.target||'';d.value=g.date||''
+    if(g.habit){v.min='1';v.step='1';v.required=true}
+    if(g.source&&!g.habit)v.required=true
+    if(g.challenge||!g.habit||g.done)m.parentElement.hidden=true
+    m.value=g.source?'auto':'manual'
+    const hint=f.querySelector('small')
+    m.onchange=()=>{hint.textContent=m.value==='auto'?'Conta dias de registro desde a criação. Marcações manuais ficam guardadas separadamente.':'No modo manual, marque apenas os dias em que cumpriu o objetivo.'}
+    if(!m.parentElement.hidden)m.onchange()
+    f.querySelector('button[type=button]').onclick=()=>f.remove()
+    f.onsubmit=e=>{
+     e.preventDefault()
+     if(!l.value.trim()||(!g.habit&&v.value!==''&&g.start!==''&&+g.start===+v.value)){hint.textContent='Confira o nome e escolha uma meta diferente do valor inicial.';return}
+     mutate(g.id,x=>{
+      x.title=l.value.trim();x.target=v.value;x.date=d.value
+      if(!m.parentElement.hidden&&!!x.source!==(m.value==='auto')){
+       if(x.source){x.source='';x.history=x.manual126||[];x.current=String(x.history.length)}
+       else{x.manual126=x.history||[];x.source='log'}
+      }
+     })
+    }
+    l.focus()
+   })
+   if(g.source&&!g.done){
+    el('small',g.source==='log'?'Cada dia com registro conta uma vez. Para contar treinos específicos, crie uma meta manual ou edite uma meta comum.':'Atualizado pelas medidas registradas no Diário.')
+    action('Abrir Diário',()=>{byId('fullLog').open=true;byId('fullLog').scrollIntoView({block:'start'})})
+   }
+   if(g.habit&&hist.length)action('Criar cartão',()=>share(hist.length))
    if(!g.challenge||g.done||hist.length>=+g.target)action(g.done?'Reabrir':'Concluir',()=>finish(g));
    action('Excluir',async()=>{const key=GKEY;if(await ask23('Excluir este objetivo e o histórico dele?','Excluir')&&key===GKEY&&entitled())delGoal(g.id)})
   }
@@ -826,3 +860,19 @@ const food114=(()=>{
  return {render,reset,rows,report,line,waterOn}
 })();
 
+
+;(()=>{
+ const box=byId('check126');if(!box)return
+ const fields=[...box.querySelectorAll('input')],out=box.querySelector('textarea')
+ const clear=()=>{out.value='';out.hidden=true}
+ for(const f of fields){f.autocomplete='off';f.oninput=clear}
+ byId('prepare126').onclick=()=>{
+  out.hidden=false
+  out.value=fields.map((f,i)=>['Produto','Concentração','Receita','Seringa'][i]+' — '+(f.value.trim()||'a confirmar')).join('\n')+'\nPode conferir se a apresentação corresponde à receita, se a seringa é adequada e me mostrar a marcação exata?'
+  out.select()
+ }
+ byId('reset126').onclick=()=>{fields.forEach(f=>f.value='');clear()}
+ window.addEventListener('pagehide',byId('reset126').onclick)
+ const prev=window.setMember
+ window.setMember=function(next){if(member?.id!==next?.id)byId('reset126').click();return prev(next)}
+})()
