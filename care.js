@@ -9,11 +9,138 @@
  dlg.querySelector('button').onclick=()=>dlg.close()
  function reset(){body.onchange=null;seq++;body.replaceChildren();body.inert=false;msg.textContent=''}
  dlg.onclose=()=>{if(!dlg.open)reset()}
+ const banner=el('div','',byId('tab-home'))
+ byId('tab-home').prepend(banner);banner.id='invite121';banner.hidden=true
+ const key='dc121.invite.'+location.pathname
+ const incoming=location.hash.match(/^#convite=([A-F0-9]{14})$/i)
+ let invite=incoming?.[1].toUpperCase()||''
+ try{
+  if(invite)sessionStorage.setItem(key,invite)
+  else invite=sessionStorage.getItem(key)||''
+ }catch{}
+ if(incoming)history.replaceState(null,'',location.pathname+location.search)
+ window.addEventListener('hashchange',()=>{
+  const m=location.hash.match(/^#convite=([A-F0-9]{14})$/i)
+  if(!m)return
+  invite=m[1].toUpperCase()
+  try{sessionStorage.setItem(key,invite)}catch{}
+  history.replaceState(null,'',location.pathname+location.search)
+  showInvite()
+  if(!isBusiness()&&!document.querySelector('dialog[open]'))switchTab('home')
+ })
+ function forget(){invite='';banner.hidden=true;try{sessionStorage.removeItem(key)}catch{}}
+ function showInvite(){
+  banner.hidden=!invite||isBusiness()
+  if(banner.hidden)return
+  banner.replaceChildren()
+  el('b','Convite para o Dose Certa',banner)
+  el('p','Código '+invite+' · Confira a indicação com sua conta pessoal. Nenhum vínculo é criado automaticamente.',banner)
+  const go=el('button',member?'Abrir indicação':'Entrar ou criar conta',banner);go.className='dc-button'
+  go.onclick=()=>member?button.click():openAccountModal('login',false)
+  el('button','Dispensar',banner).onclick=forget
+ }
+ let current='',last=0,count=0
+ function badge(n){
+  count=n
+  const h=byId('headerPlan')
+  h.removeAttribute('data-alerts')
+  if(isBusiness()&&n)h.dataset.alerts=n>99?'99+':String(n)
+  button.textContent=isBusiness()?'Meus pacientes e código de indicação'+(n?' · '+n+' '+(n===1?'aviso':'avisos'):''):'Acompanhamento e código de indicação'
+ }
+ async function poll(force=false){
+  if(document.hidden||!remote||!isBusiness()||!member.verified||(!force&&Date.now()-last<45000))return
+  const who=member.id,stamp=last=Date.now()
+  try{
+   const headers=await api('vault22')
+   const r=await fetch(config.url+'/rest/v1/rpc/care_120',{method:'POST',headers,body:JSON.stringify({q:{op:'alerts'}}),cache:'no-store',signal:AbortSignal.timeout(12000)})
+   if(!r.ok)return
+   const data=await r.json()
+   if(who===member?.id&&last===stamp)badge(Number(data.count)||0)
+  }catch{}
+ }
+ setInterval(()=>poll(),60000)
+ document.addEventListener('visibilitychange',()=>poll(true))
+ function stats(data){
+  const n=data.links.filter(x=>x.accepted).length,pending=data.links.length-n,fresh=data.links.filter(x=>x.fresh).length
+  last=Date.now();badge(fresh+pending)
+  const grid=el('div');grid.className='summary121'
+  const checks=data.stats?.checks||0,starts=data.stats?.starts||0
+  for(const [value,label] of [[n,'Pacientes'],[pending,'Solicitações'],[fresh,'Relatórios novos'],[checks,'Conferências'],[starts,'Testes ativados'],[checks?fmt14(Math.round(1000*starts/checks)/10)+'%':'—','Conversão']]){
+   const tile=el('div','',grid);el('b',String(value),tile);el('small',label,tile)
+  }
+  el('small','Os avisos aparecem no Perfil enquanto o app está aberto. Atualize a lista para ver as novidades. Conversão em teste grátis desde a versão 1.2.1. Cada conferência válida do código conta, inclusive repetições. Trocar o código mantém os totais.')
+ }
+ function share(a,code){
+  const link=new URL('./',location.href).href+'#convite='+code
+  const details=el('details','',a)
+  el('summary','QR Code e link de convite',details)
+  const qr=qrcode(0,'M');qr.addData(link);qr.make()
+  const image=el('div','',details);image.className='qr121';image.innerHTML=qr.createSvgTag(5,20,'Convite para o Dose Certa')
+  const addr=el('input','',details);addr.readOnly=true;addr.value=link;addr.setAttribute('aria-label','Link de convite');addr.onclick=()=>addr.select()
+  const copy=action('Copiar link',async()=>{try{await navigator.clipboard.writeText(link);copy.textContent='Link copiado ✓'}catch{copy.textContent='Toque no link e copie'}},details)
+  const wa=el('a','Compartilhar pelo WhatsApp',details)
+  wa.className='dc-button';wa.target='_blank';wa.rel='noopener noreferrer'
+  wa.href='https://wa.me/?text='+encodeURIComponent('Convite para o teste fechado do Dose Certa. Confira o código '+code+' para testar o PRO por 30 dias se sua conta for elegível. Use apenas dados fictícios. '+link)
+ }
+ function patients(data){
+  const search=el('input');search.type='search';search.placeholder='Pesquisar paciente';search.setAttribute('aria-label',search.placeholder)
+  const select=el('select');select.setAttribute('aria-label','Filtrar pacientes')
+  for(const item of ['Todos','Solicitações','Relatórios novos','Pacientes ativos'])select.add(new Option(item))
+  const empty=el('p','Nenhum resultado.');empty.hidden=true
+  const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()
+  search.oninput=select.onchange=()=>{
+   let visible=0
+   body.querySelectorAll('.patient121').forEach((a,i)=>{
+    const x=data.links[i]
+    a.hidden=!norm(x.name).includes(norm(search.value))||![true,!x.accepted,x.fresh,x.accepted][select.selectedIndex]
+    if(!a.hidden)visible++
+   })
+   empty.hidden=!!visible
+  }
+ }
+ function chart(report){
+  const series=new Map()
+  for(const line of report.split('\n')){
+   const [date,fields]=line.split(' • ')
+   if(!/^\d{2}\/\d{2}\/\d{4}$/.test(date)||!fields)continue
+   for(const field of fields.split(' · ')){
+    for(const [name,unit] of Object.values(bioFields)){
+     if(!field.startsWith(name+' ')||!field.endsWith(' '+unit))continue
+     const raw=field.slice(name.length+1,-unit.length-1)
+     if(!/^(?:\d+|\d{1,3}(?:\.\d{3})+)(?:,\d+)?$/.test(raw))continue
+     const value=Number(raw.replaceAll('.','').replace(',','.'))
+     if(!Number.isFinite(value))continue
+     if(!series.has(name))series.set(name,[])
+     series.get(name).push({date,value,unit})
+    }
+   }
+  }
+  if(!series.size)return
+  const box=card('Evolução no relatório')
+  const pick=el('select','',box);pick.setAttribute('aria-label','Indicador de evolução')
+  for(const name of series.keys())pick.add(new Option(name))
+  const plot=el('div','',box)
+  pick.onchange=()=>{
+   plot.replaceChildren()
+   const points=series.get(pick.value),first=points[0],end=points.at(-1)
+   el('b',fmt14(end.value)+' '+end.unit+' em '+end.date,plot)
+   if(points.length<2){el('p','Uma medida compartilhada. O gráfico aparece a partir de duas.',plot);return}
+   const values=points.map(p=>p.value),lo=Math.min(...values),hi=Math.max(...values)
+   const coords=values.map((v,i)=>[8+284*i/(values.length-1),hi===lo?52:95-85*(v-lo)/(hi-lo)])
+   const graph=el('div','',plot)
+   graph.innerHTML='<svg role="img" aria-label="Evolução por registro" viewBox="0 0 300 105"><path d="M8 10H292 M8 52H292 M8 95H292" stroke="#ded5eb"/><polyline points="'+coords.join(' ')+'" fill="none" stroke="#6730a3" stroke-width="3"/>'+coords.map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="3" fill="#6730a3"/>').join('')+'</svg>'
+   const diff=end.value-first.value
+   el('p','Início em '+first.date+' · '+fmt14(first.value)+' '+end.unit,plot)
+   el('small','Variação por período · '+delta14(diff)+' '+(end.unit==='%'?'p.p.':end.unit)+' · '+values.length+' registros',plot)
+  }
+  pick.onchange()
+ }
  const paint=window.paintAccount
  window.paintAccount=function(){
   paint()
   button.hidden=!member||!remote
-  button.textContent=isBusiness()?'Meus pacientes e código de indicação':'Acompanhamento e código de indicação'
+  if(current!==member?.id){current=member?.id;last=0;count=0}
+  badge(count);showInvite();poll()
   if(dlg.open&&owner!==member?.id){reset();dlg.close()}
  }
  const errors={invalid_code:'Código inválido ou indisponível. Confira com o profissional.',used:'Você já usou um código de teste.',existing_plan:'Seu PRO atual já cobre este benefício.',denied:'Acesso indisponível. Atualize a lista.',linked:'Já existe um vínculo. Confira a lista antes de solicitar novamente.',session:'Entre novamente com uma conta confirmada.'}
@@ -48,12 +175,13 @@
   if(note)el('strong',note)
   el('small','Teste fechado · Use apenas dados fictícios.')
   if(pro){
+   if(data.verified)stats(data)
    const a=card('Seu código de indicação')
    if(!data.verified)el('p','Envie seus dados na Rede e aguarde a verificação para gerar seu código.',a)
    else{
     el('p','Cada conta pessoal elegível pode testar o PRO por 30 dias. O código não dá acesso ao Diário.',a)
     if(data.code){
-     const code=el('code',data.code,a)
+     const code=el('code',data.code,a);share(a,data.code)
      action('Copiar código',async()=>{try{await navigator.clipboard.writeText(data.code);code.textContent=data.code+' ✓'}catch{code.focus();el('p','Toque e segure o código para copiar.',a)}},a,true)
     }
     action(data.code?'Substituir código':'Gerar código',async()=>{
@@ -64,12 +192,12 @@
   }else{
    const a=card('Recebeu um código?')
    el('p','Confira o nome do profissional antes de continuar. Você escolhe se quer pedir acompanhamento.',a)
-   const input=el('input','',a);input.placeholder='Código de indicação';input.setAttribute('aria-label',input.placeholder);input.autocomplete='off';input.maxLength=24
+   const input=el('input','',a);input.placeholder='Código de indicação';input.setAttribute('aria-label',input.placeholder);input.autocomplete='off';input.maxLength=24;input.value=invite
    action('Conferir código',async()=>{
     const code=input.value.toUpperCase().replace(/[\s-]/g,'')
     if(!/^[A-F0-9]{14}$/.test(code))throw Error(errors.invalid_code)
     const info=await call('lookup',{code})
-    page('Indicação');const box=card(info.label)
+    forget();page('Indicação');const box=card(info.label)
     if(data.used||paid())el('p',data.used?'Teste por indicação já utilizado.':'Você já tem PRO ativo. Seu plano será mantido.',box)
     else{
      el('p','30 dias de PRO a partir de hoje, sem cobrança automática. Uma vez por conta. O prazo inclui os dias restantes do teste inicial. Nenhum vínculo será criado.',box)
@@ -89,13 +217,15 @@
   }
   el('h3',pro?'Solicitações e pacientes':'Meus profissionais')
   if(!data.links.length)el('p','Nenhum vínculo por enquanto.')
+  if(pro&&data.links.length)patients(data)
   for(const x of data.links){
    const a=card(x.name),id=x.id
+   if(pro){a.className="patient121";if(x.fresh)el("strong","Novo relatório",a)}
    el('small',!x.available?'Profissional indisponível':!x.accepted?'Aguardando aceite':x.sent?'Relatório enviado em '+shortDate(x.sent):'Vínculo ativo · Sem relatório',a)
    if(pro&&!x.accepted)action('Aceitar',async()=>{await call('accept',{id});await list('Vínculo aceito.')},a,true)
    if(x.sent){
     action('Ver relatório',async()=>{
-     const r=await call('read',{id});page('Relatório');el('h3',x.name);el('small','Dados informados pelo paciente em '+shortDate(x.sent));el('pre',r.report);action('Voltar',()=>list())
+     const r=await call('read',{id});page('Relatório');el('h3',x.name);el('small','Dados informados pelo paciente em '+shortDate(x.sent));chart(r.report);if(pro)poll(true);el('pre',r.report);action('Voltar',()=>list())
     },a,true)
     if(!pro)action('Retirar relatório',async()=>{if(await ask23('Apagar o relatório compartilhado e manter o vínculo?','Retirar')){await call('clear',{id});await list('Relatório retirado.')}},a)
    }
