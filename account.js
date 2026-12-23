@@ -591,7 +591,7 @@ const vault22=(()=>{
   const box='v1.'+b64(state.salt)+b64(iv)+b64(new Uint8Array(cipher));
   if(portableOnly)return box;
   const saved=await rpc(n,'put',state.rev,box);
-  live={...state,rev:saved.rev,at:saved.at,base:stamp(x)};lastCheck=Date.now();show('Sincronizado em '+date(saved))
+  window.hub123?.backupSaved?.();live={...state,rev:saved.rev,at:saved.at,base:stamp(x)};lastCheck=Date.now();show('Sincronizado em '+date(saved))
  }
  async function unlock(n,cloud,password){
   const salt=bytes(cloud.box.slice(3,27)),iv=bytes(cloud.box.slice(27,43)),key=await deriveKey(password,salt);
@@ -735,7 +735,7 @@ const vault22=(()=>{
    const link=document.createElement('a')
    link.download='Dose-Certa-'+local14().slice(0,10)+'.dcbackup'
    link.href=URL.createObjectURL(new Blob([box],{type:'application/octet-stream'}))
-   link.click();setTimeout(()=>URL.revokeObjectURL(link.href),60000)
+   link.click();window.hub123?.backupSaved?.();setTimeout(()=>URL.revokeObjectURL(link.href),60000)
    msg.textContent='Confira o arquivo em Downloads e guarde uma cópia fora deste celular.'
   })
   load.onclick=()=>run(async()=>{
