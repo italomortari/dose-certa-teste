@@ -15,7 +15,7 @@ const fieldTitle=k=>bioFields[k][0]+' ('+bioFields[k][1]+')';
 const getExams=()=>trackLog().filter(x=>x.kind==='bio').reverse();
 function clearTracking(){food114.reset();end15();closeReportModal();
  byId('trackDialog').close();byId('trackDialog').replaceChildren();trackOwner='';
- metric='weight';period=0;whichHistory='all';selectedExam=previousExam=savedMessage='';focusPoint=-1;
+ range124=['',''];metric='weight';period=0;whichHistory='all';selectedExam=previousExam=savedMessage='';focusPoint=-1;
  byId('fullLog').open=false;
 }
 function nextReminder14(){
@@ -89,7 +89,7 @@ function trackerForm(kind,id=''){
    if(x.at?.startsWith(obj.at))obj.at=x.at;
    if(kind==='dose'&&obj.route==='Injetável'&&getDiaryEntries().some(r=>r.date===obj.at.slice(0,10)&&r.med===obj.med&&sites15.includes(r.site)))return error('Já existe uma aplicação desse medicamento no registro completo do Diário nesta data.')
    try{saveLog115(all,obj,x)}catch{return error('Não foi possível salvar. Confira o estoque e o espaço no aparelho.')}
-   if(kind==='bio'){selectedExam=obj.id;previousExam=''}
+   if(kind==='bio'){range124=['',''];selectedExam=obj.id;previousExam=''}
    if(['bio','weight'].includes(kind)){metric=Object.keys(bioFields).find(k=>obj[k]!=null);period=0;focusPoint=-1}
    whichHistory='all';savedMessage=id?'Alterações salvas.':kind==='dose'?'Dose registrada.':'Registro salvo.';
    dlg.close();drawTracking();updateHomePanel();byId('tracking').scrollIntoView({block:'start'});
@@ -110,7 +110,7 @@ function drawTracking(){
  ${savedMessage?'<div role="status" class="saved14">'+savedMessage+'</div>':''}
  <div class="summary14"><div id="next14">${nextReminder14()}</div><button onclick="switchTab('lembretes')">Meus lembretes <span style="float:right">→</span></button></div>
  <div class="actions14">${[['dose','＋','Dose'],['weight','㎏','Peso'],['symptom','♡','Sintoma']].map(([k,i,t])=>`<button onclick="trackerForm('${k}')"><i aria-hidden="true">${i}</i>${t}</button>`).join('')}</div>
- ${dock15()}${low115()}<div id="food114" class="block14"></div><div class="block14"><div class="between"><h3>Bioimpedância</h3><button class="add14" onclick="trackerForm('bio')">+ Exame</button></div><div id="bio14"></div></div>
+ ${dock15()}${awards124()}${low115()}<div id="food114" class="block14"></div><div class="block14"><div class="between"><h3>Bioimpedância</h3><button class="add14" onclick="trackerForm('bio')">+ Exame</button></div><div id="bio14"></div></div>
  <div class="block14"><div class="between"><h3>Evolução</h3><small id="count14"></small></div><select id="metric14" aria-label="Indicador de evolução" onchange="metric=this.value;focusPoint=-1;graph14()">${Object.keys(bioFields).map(k=>`<option value="${k}">${fieldTitle(k)}</option>`).join('')}</select><div id="trend14"></div></div>
  <div class="block14"><h3>Histórico rápido</h3>${dose?'<p>Última dose registrada aqui · '+time14(dose.at)+'<br>'+esc(describe14(dose))+'</p>':''}<select id="historyChoice" aria-label="Filtrar registros" onchange="whichHistory=this.value;history14()"><option value="all">Todos os registros rápidos</option>${Object.entries(labels14).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select><div id="history14"></div></div>`;
  savedMessage='';byId('metric14').value=metric;byId('historyChoice').value=whichHistory;
@@ -121,11 +121,28 @@ function history14(){
  const rows=trackLog().reverse().filter(x=>whichHistory==='all'||x.kind===whichHistory);
  byId('history14').innerHTML=rows.map(x=>`<details class="line14"><summary>${labels14[x.kind]} · ${time14(x.at)}<p>${esc(x.kind==='bio'?x.source||'Ver medidas':describe14(x))}</p></summary>${x.kind==='symptom'?'<div class="bar14"><span style="width:'+Number(x.level)*10+'%"></span></div>':''}${x.kind==='bio'?esc(describe14(x)):''}<p>${esc(x.note)}</p>${controls14(x)}</details>`).join('')||'<p>Sem registros nesta seleção.</p>';
 }
+function awards124(){
+ const days=new Set([...trackLog().map(x=>x.at.slice(0,10)),...getDiaryEntries().map(x=>x.date)]).size
+ const steps=[1,3,7,30,60,100,180,365],next=steps.find(x=>x>days)
+ return '<details class="block14"><summary style="font-weight:700">Minhas conquistas · '+steps.filter(x=>x<=days).length+'/8</summary><p>'+days+' dia(s) com registros. Cada dia conta uma vez.</p><progress style="width:100%;accent-color:#8144c0" max="'+(next||365)+'" value="'+days+'"></progress><p>'+(next?'Próxima medalha em mais '+(next-days)+' dia(s) de registro.':'Todos os marcos alcançados!')+'</p><div class="stats14">'+steps.map(x=>'<div><strong>'+(days>=x?'★':'☆')+' '+x+'</strong><small>'+(days>=x?'Conquistada':'Em progresso')+'</small></div>').join('')+'</div><p>Suas conquistas ficam privadas. Você escolhe as medalhas públicas em Editar perfil.</p></details>'
+}
+let range124=['','']
 function compare14(){
- const exams=getExams(),out=byId('bio14');
+ const out=byId('bio14'),all=getExams(),[start,end]=range124
+ const exams=all.filter(x=>(!start||x.at.slice(0,10)>=start)&&(!end||x.at.slice(0,10)<=end))
+ if(all.length){
+  out.innerHTML='<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"><label>De<input type="date" value="'+start+'"></label><label>Até<input type="date" value="'+end+'"></label></div><button class="plain14">Todo o período</button><p>'+exams.length+' exame(s) no intervalo</p><div id="result124"></div>'
+  out.querySelectorAll('input').forEach((el,i)=>el.onchange=()=>{period=0;range124[i]=el.value;selectedExam=previousExam='';focusPoint=-1;compare14();graph14()})
+  out.querySelector('button').onclick=()=>{range124=['',''];selectedExam=previousExam='';focusPoint=-1;compare14();graph14()}
+  if(!exams.length){byId('result124').textContent=start&&end&&start>end?'A data inicial deve vir antes da final.':'Sem exames neste período.';return}
+ }
+ comparison124(exams,byId('result124')||out)
+}
+function comparison124(exams,out){
+
  if(!exams.length){out.innerHTML='<p style="margin-top:9px">Transcreva o laudo da balança ou da clínica. Com dois exames, você pode comparar os resultados.</p>';return}
  const a=exams.find(x=>x.id===selectedExam)||exams[0],others=exams.filter(x=>x.at<a.at);
- const b=others.find(x=>x.id===previousExam)||others[0];
+ const b=others.find(x=>x.id===previousExam)||others.at(-1);
  const choose=(arr,selected,action,label)=>`<label>${label}<select onchange="${esc(action)};compare14()">${arr.map(x=>`<option value="${x.id}" ${x===selected?'selected':''}>${time14(x.at)}</option>`).join('')}</select></label>`;
  const keys=Object.keys(bioFields).filter(k=>a[k]!=null||b?.[k]!=null);
  out.innerHTML='<div style="margin:10px 0">'+choose(exams,a,'selectedExam=this.value;previousExam=""','Exame selecionado')+(b?choose(others,b,'previousExam=this.value','Comparar com'):'')+'</div>'+
@@ -141,9 +158,9 @@ function graph14(){
  const box=byId('trend14'),start=new Date();
  start.setDate(start.getDate()-period+1);
  const combined=[...getDiaryEntries().map(x=>({...x,at:x.date+'T00:00',kind:'diary'})),...trackLog().filter(x=>x.kind==='weight'||x.kind==='bio')];
- const rows=combined.filter(x=>x[metric]!=null&&x[metric]!==''&&Number.isFinite(Number(x[metric]))&&!(x.kind==='diary'&&Number(x[metric])===0)&&(!period||x.at.slice(0,10)>=local14(start).slice(0,10))).sort((a,b)=>a.at.localeCompare(b.at));
+ const rows=combined.filter(r=>(!range124[0]||r.at.slice(0,10)>=range124[0])&&(!range124[1]||r.at.slice(0,10)<=range124[1])).filter(x=>x[metric]!=null&&x[metric]!==''&&Number.isFinite(Number(x[metric]))&&!(x.kind==='diary'&&Number(x[metric])===0)&&(!period||x.at.slice(0,10)>=local14(start).slice(0,10))).sort((a,b)=>a.at.localeCompare(b.at));
  byId('count14').textContent=rows.length===1?'1 medida':rows.length+' medidas';
- const filters='<div class="tabs14">'+[30,60,90,0].map(n=>`<button aria-pressed="${period===n}" onclick="period=${n};focusPoint=-1;graph14()">${n?n+' dias':'Tudo'}</button>`).join('')+'</div>';
+ const filters=(range124.some(Boolean)?'<p>'+(range124[0]?date14(range124[0]):'Início')+' → '+(range124[1]?date14(range124[1]):'Hoje')+'</p>':'')+'<div class="tabs14">' +[30,60,90,0].map(n=>`<button aria-pressed="${!range124.some(Boolean)&&period===n}" onclick="range124=['',''];compare14();period=${n};focusPoint=-1;graph14()">${n?n+' dias':'Tudo'}</button>`).join('')+'</div>';
  if(!rows.length){box.innerHTML=filters+'<p>Sem medidas neste período. Registre o indicador ou escolha outro intervalo.</p>';return}
  const values=rows.map(r=>Number(r[metric])),last=values.length-1,unit=bioFields[metric][1];
  const stats=[['Inicial',fmt14(values[0])],['Atual',fmt14(values[last])],['Variação',last?delta14(values[last]-values[0])+(unit==='%'?' p.p.':''):'—']];
@@ -156,8 +173,8 @@ function graph14(){
  function draw(i){
    focusPoint=Math.min(last,Math.max(0,i));ctx.clearRect(0,0,w,132);
    ctx.strokeStyle='#efe9f5';ctx.lineWidth=1;
-   for(const y of [20,66,112]){ctx.beginPath();ctx.moveTo(44,y);ctx.lineTo(w,y);ctx.stroke();ctx.fillStyle='#726581';ctx.font='11px system-ui';ctx.fillText(fmt14(+((112-y)*span/92+min).toFixed(2)),0,y+4,40)}
-   ctx.beginPath();pts.forEach(([x,y])=>ctx.lineTo(x,y));ctx.strokeStyle='#7137b3';ctx.lineWidth=2.6;ctx.stroke();
+   for(const y of [20,66,112]){ctx.beginPath();ctx.moveTo(44,y);ctx.lineTo(w,y);ctx.stroke();ctx.fillStyle=document.documentElement.classList.contains('night123')?'#ded4ef':'#726581';ctx.font='11px system-ui';ctx.fillText(fmt14(+((112-y)*span/92+min).toFixed(2)),0,y+4,40)}
+   ctx.beginPath();pts.forEach(([x,y])=>ctx.lineTo(x,y));ctx.strokeStyle=document.documentElement.classList.contains('night123')?'#d2aeff':'#7137b3';ctx.lineWidth=2.6;ctx.stroke();
    ctx.lineTo(pts[last][0],126);ctx.lineTo(pts[0][0],126);
    const g=ctx.createLinearGradient(0,10,0,126);g.addColorStop(0,'#a569e644');g.addColorStop(1,'#a569e600');ctx.fillStyle=g;ctx.fill();
    function dot([x,y],on){ctx.beginPath();ctx.arc(x,y,on?6:3.2,0,Math.PI*2);ctx.fillStyle=on?'#ffbe48':'white';ctx.fill();ctx.stroke()}
@@ -166,6 +183,8 @@ function graph14(){
    byId('point14').textContent=(row.kind==='diary'?date14(row.at):time14(row.at))+' · '+fmt14(values[focusPoint])+' '+unit;
    byId('prev14').disabled=!focusPoint;byId('nextPoint14').disabled=focusPoint===last;
  }
+ c.style.touchAction='pan-y'
+ c.onpointermove=e=>{if(e.pointerType==='mouse'||e.buttons){const x=e.offsetX*w/c.clientWidth;draw(pts.reduce((a,p,i)=>Math.abs(p[0]-x)<Math.abs(pts[a][0]-x)?i:a,0))}}
  c.onclick=e=>{const x=e.offsetX*w/c.clientWidth;draw(pts.reduce((best,p,i)=>Math.abs(p[0]-x)<Math.abs(pts[best][0]-x)?i:best,0))};
  byId('prev14').onclick=()=>draw(focusPoint-1);byId('nextPoint14').onclick=()=>draw(focusPoint+1);
  draw(focusPoint<0?last:focusPoint);
