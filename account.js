@@ -510,7 +510,8 @@ const vault22=(()=>{
  }
  function paint(){
   const user=remote&&(member?.kind==='personal'||isBusiness())?member.id:null;
-  if(id!==user||live&&!entitled()){epoch++;id=user;live=null;notice='';dialog?.close()}
+  if(id!==user||live&&!entitled()){byId('file124')?.close();if(byId('backups124'))byId('backups124').open=false;epoch++;id=user;live=null;notice='';dialog?.close()}
+  if(byId('backups124'))byId('backups124').hidden=!id||!entitled();
   for(const anchor of ['homeAccess','accountIntro']){
    const key=anchor+'Vault';
    if(!byId(key)){
@@ -577,7 +578,7 @@ const vault22=(()=>{
   c.getContext('2d').drawImage(img,0,0,c.width,c.height);img.close();
   return c.toDataURL('image/jpeg',.78).split(',')[1]
  }
- async function upload(n,x,state){
+ async function upload(n,x,state,portableOnly=false){
   const photos=[];let size=0;
   for(const p of x.photos){
    check(n);const data=await compact(p.file);size+=data.length;
@@ -585,9 +586,10 @@ const vault22=(()=>{
    photos.push({id:p.id,date:p.date,time:p.time,data})
   }
   const raw=enc.encode(JSON.stringify({rows:x.rows,photos}));
-  check(n);if(size>3750000||raw.length>3749900){live=null;throw alert22('Sincronização pausada. Limite de 5 MB atingido. A cópia anterior foi preservada.')}
+  check(n);if(size>3750000||raw.length>3749900){if(portableOnly)throw alert22('Arquivo acima de 5 MB. Nenhuma cópia foi criada.');live=null;throw alert22('Sincronização pausada. Limite de 5 MB atingido. A cópia anterior foi preservada.')}
   const iv=rand(12),cipher=await crypto.subtle.encrypt(algorithm(iv,id),state.key,raw);
   const box='v1.'+b64(state.salt)+b64(iv)+b64(new Uint8Array(cipher));
+  if(portableOnly)return box;
   const saved=await rpc(n,'put',state.rev,box);
   live={...state,rev:saved.rev,at:saved.at,base:stamp(x)};lastCheck=Date.now();show('Sincronizado em '+date(saved))
  }
@@ -670,7 +672,7 @@ const vault22=(()=>{
      const {x,state}=await unlock(n,cloud,password);check(n);
      const prev=stamp(local);
      if(prev===stamp(x)){live={...state,base:prev};show('Sincronizado em '+date(state));dialog.close();return}
-     const summary=y=>y.rows.slice(0,5).reduce((sum,r)=>sum+r.length,0)+' registros, '+y.rows[6].length+' itens de alimentação e '+y.photos.length+' fotos';
+     const summary=summary124;
      show('Versões diferentes');
      a.innerHTML='<p><b>Neste navegador</b><br>'+summary(local)+'</p><p><b>Nuvem · '+date(cloud)+'</b><br>'+summary(x)+'</p><p>Escolha uma versão inteira. Os registros não serão somados. Feche para manter as duas sem sincronizar.</p>';
      dialog.scrollTop=dialog.scrollHeight;
@@ -695,7 +697,64 @@ const vault22=(()=>{
  }
  setInterval(()=>{if(remote)tick()},5000);
  window.addEventListener('online',()=>tick(true));
- return {paint}
+ function portable(){
+  if(!id||pending||!entitled())return
+  const d=document.createElement('dialog')
+  d.className='dc-sheet';d.id='file124'
+  d.innerHTML=`<div class="dc-card"><div class="dc-sheet-head"><h2>Backup em arquivo</h2><button type="button" aria-label="Fechar">×</button></div>
+  <p>Leve o Diário, exames registrados, metas, perfil pessoal, lembretes, estoque, alimentação e fotos de evolução para outro aparelho. Fotos reduzidas a até 960 px. Limite de 5 MB por arquivo.</p>
+  <p>Use a mesma conta PRO nos dois aparelhos. Guarde a senha separadamente. Sem ela, o arquivo não pode ser recuperado.</p>
+  <label>Senha do arquivo<input type="password" maxlength="128" autocomplete="off" placeholder="12 caracteres ou mais"></label>
+  <label>Repita para baixar<input type="password" maxlength="128" autocomplete="off"></label>
+  <button class="dc-button">Baixar cópia protegida</button>
+  <hr><label>Restaurar de um arquivo<input type="file" accept=".dcbackup"></label>
+  <button class="dc-button dc-secondary">Conferir arquivo</button><p role="status" aria-live="polite"></p></div>`
+  const [close,save,load]=d.querySelectorAll('button'),[pw,again,file]=d.querySelectorAll('input'),msg=d.querySelector('[role=status]')
+  document.body.append(d);d.showModal()
+  const n=epoch
+  close.onclick=()=>d.close()
+  d.onclose=()=>d.remove()
+  d.oncancel=e=>{if(pending)e.preventDefault()}
+  function run(fn){
+   if(!valid(n)||!entitled()||pending)return
+   execute(async()=>{
+    d.querySelector('div').inert=true
+    try{
+     msg.textContent='Preparando…'
+     if(pw.value.trim().length<12)throw alert22('Digite uma senha de pelo menos 12 caracteres.')
+     await fn()
+    }catch(e){msg.textContent=e.safe?e.message:'Não foi possível concluir. Confira o arquivo, a conta e o espaço disponível.'}
+    finally{d.querySelector('div').inert=false;msg.scrollIntoView({block:'nearest'})}
+   })
+  }
+  save.onclick=()=>run(async()=>{
+   if(pw.value!==again.value)throw alert22('As senhas precisam ser iguais.')
+   const salt=rand(16),key=await deriveKey(pw.value,salt)
+   const box=await upload(n,await snapshot(n),{salt,key},true)
+   check(n)
+   const link=document.createElement('a')
+   link.download='Dose-Certa-'+local14().slice(0,10)+'.dcbackup'
+   link.href=URL.createObjectURL(new Blob([box],{type:'application/octet-stream'}))
+   link.click();setTimeout(()=>URL.revokeObjectURL(link.href),60000)
+   msg.textContent='Confira o arquivo em Downloads e guarde uma cópia fora deste celular.'
+  })
+  load.onclick=()=>run(async()=>{
+   const f=file.files[0]
+   if(!f||f.size>5000000)throw alert22('Escolha um arquivo .dcbackup de até 5 MB.')
+   const box=await f.text()
+   if(!box.startsWith('v1.'))throw alert22('Formato inválido.')
+   const {x}=await unlock(n,{box},pw.value),local=await snapshot(n)
+   if(!await ask23('Neste aparelho • '+summary124(local)+'\nArquivo • '+summary124(x)+'\nSubstituir os dados e fotos locais desta conta? Os registros não serão somados. A sincronização com a nuvem será pausada.','Substituir dados locais')){msg.textContent='Restauração cancelada.';return}
+   check(n);live=null
+   await gallery(n,{...x,prev:stamp(local)});check(n)
+   d.close();syncProUI();switchTab('home');window.hub123?.paint();show('Arquivo restaurado · nuvem pausada')
+   await ask23('Dados restaurados. Confira o Diário e reative os avisos no novo aparelho em Lembretes. A cópia da nuvem não mudou.','Entendi')
+  })
+ }
+ function summary124(y){
+  return y.rows[0].length+' no Diário, '+y.rows[3].length+' registros de saúde, '+y.rows[1].length+' lembretes, '+y.rows[2].length+' metas, '+y.rows[4].length+' de estoque, '+y.rows[6].length+' de alimentação e '+y.photos.length+' fotos'
+ }
+ return {paint,portable,open}
 })();
 
 // Perfis pessoais criados pelo administrador no painel de autenticação.
