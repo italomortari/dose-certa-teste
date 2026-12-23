@@ -160,3 +160,15 @@
 #careBody input[type=checkbox]{width:21px;height:21px;accent-color:#6930a7}
 #careBody code,#careBody strong{color:#602690;background:#f0e6fc;padding:10px;border-radius:10px;user-select:all;text-align:center}
 #careBody button:disabled{opacity:.5}
+#invite121:not([hidden]){display:grid;gap:10px;padding:18px;border:1px solid #dfd0f4;border-radius:20px;background:#f5efff;color:#472174;font-size:14px}
+#headerPlan[data-alerts]::after{content:attr(data-alerts);color:#fff;background:#692fa2;display:inline-block;border-radius:14px;min-width:18px;margin-left:4px;padding:1px 5px}
+#careBody .summary121{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#careBody .summary121 div{display:grid;background:#f4eefd;padding:12px 3px;border-radius:14px;text-align:center;align-content:start}
+#careBody .summary121 b{font-size:19px;color:#612593}
+#careBody .summary121 small{font-size:11px}
+#careBody .patient121[hidden]{display:none}
+#careBody summary{cursor:pointer;color:#602690;font-weight:700;font-size:14px}
+#careBody details>*+*{margin-top:10px}
+#careBody .qr121 svg{width:100%;max-width:244px;height:auto;display:block;margin:auto;shape-rendering:crispEdges}
+#careBody a.dc-button{display:block;text-align:center}
+#careBody svg{max-width:100%}
