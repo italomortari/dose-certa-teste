@@ -188,11 +188,15 @@ function render16(){
  let html=`<div class="hero16">DOSE CERTA　 /　 ${date14(end)}<h2>${esc(profileName())}</h2>Acompanhamento de ${date14(first)} a ${date14(rows.at(-1)?.at||end)}</div>`;
  if(rows.length){
  html+=`<div class="stats16">${stat('Dias com registro',days)}${stat('Último peso',w?fmt14(w)+' kg':'—')}${stat('Variação',change)}</div>`;
- if(weights.length>1){
- const vals=weights.map(x=>+x.weight),min=Math.min(...vals),range=Math.max(...vals)-min;
- const pts=vals.map((v,i)=>[6+i*288/(vals.length-1),range?66-56*(v-min)/range:38]);
- html+=`<section><h3>Peso por registro</h3><svg viewBox="0 0 300 75" width="100%" style="max-height:145px"><path stroke="#e9ddf8" d="M0 10H300 M0 38H300 M0 66H300"/><polyline fill="none" points="${pts.join(' ')}" stroke="#7231ab" stroke-width="2.5"/>${pts.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3" fill="#7231ab"/>`).join('')}</svg><div class="filters16">${[weights[0],weights.at(-1)].map(x=>'<span>'+date14(x.at)+' · '+fmt14(x.weight)+' kg</span>').join('')}</div></section>`;
+ const plot=(points,key,name,unit)=>{
+  if(points.length<2)return ''
+  const vals=points.map(x=>+x[key]),lo=Math.min(...vals),hi=Math.max(...vals),last=points.length-1
+  const dates=points.map(x=>Date.parse(x.at.slice(0,10))),span=dates[last]-dates[0]
+  const pts=vals.map((v,i)=>[44+244*(span?(dates[i]-dates[0])/span:i/last),hi===lo?45:77-64*(v-lo)/(hi-lo)])
+  const grid=(hi===lo?[45]:[13,45,77]).map(y=>'<path stroke="#ab95c555" d="M44 '+y+'H290"/><text x="38" y="'+(y+3)+'" font-size="9" text-anchor="end" fill="currentColor">'+fmt14(+((77-y)*(hi-lo)/64+lo).toFixed(2))+'</text>').join('')
+  return '<section class="plot125"><h3>'+name+' · '+unit+'</h3><svg role="img" aria-label="'+name+' por data" viewBox="0 0 300 92" width="100%" style="max-height:165px">'+grid+'<polygon fill="#9351cf20" points="44,83 '+pts.join(' ')+' 288,83"/><polyline fill="none" points="'+pts.join(' ')+'" stroke="#9856d3" stroke-width="2.3"/>'+pts.map(([x,y],i)=>last>40&&i&&i!==last?'':'<circle cx="'+x+'" cy="'+y+'" r="3" fill="'+(i===last?'#ffa928':'#8040bd')+'"><title>'+date14(points[i].at)+' · '+fmt14(vals[i])+'</title></circle>').join('')+'</svg><div class="filters16">'+[points[0],points[last]].map(x=>'<span>'+date14(x.at)+' · '+fmt14(x[key])+' '+unit+'</span>').join('')+'</div></section>'
  }
+ html+=plot(weights,'weight','Peso','kg')+plot(exams.filter(x=>+x.fat>0),'fat','Gordura corporal','%')+plot(exams.filter(x=>+x.muscleKg>0),'muscleKg','Massa muscular','kg')
  const keys=Object.keys(bioFields).filter(k=>exams.some(r=>r[k]!=null));
   const value=(r,k)=>r?.[k]!=null?fmt14(r[k]):'—';
  if(b){
