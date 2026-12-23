@@ -15,7 +15,7 @@ function open15(id){if(id==='community')return switchTab('feed');
  end15();owner15=member.id;selected15=day15();group15=0;
  const d=byId('journeyDialog');
  d.innerHTML=`<div class="dc-card"><div class="dc-sheet-head"><h2 id="title15">${tools15.find(t=>t[0]===id)[1]}</h2><button aria-label="Fechar" onclick="end15()">×</button></div><div id="panel15"></div><p id="msg15" role="status"></p></div>`;
- d.showModal();d.scrollTop=0;only115=false;({sites:sites115,calendar:calendar15,stock:stock15,photos:photos15})[id]();
+ d.showModal();d.scrollTop=0;only115=false;if(id==="calendar")window.hub123?.refresh();({sites:sites115,calendar:calendar15,stock:stock15,photos:photos15})[id]();
 }
 byId('journeyDialog').oncancel=e=>{e.preventDefault();end15()};
 let only115=false
@@ -54,6 +54,7 @@ function calendar15(){
   const label=[!sites15.includes(x.site)&&x.med!=='Sem medicamento'?x.med:'',+x.weight?fmt14(x.weight)+' kg':'',...(x.symptoms||[])].filter(Boolean).join(' · ')
   if(label||!sites15.includes(x.site))other.push({at:x.date,title:'Diário',text:label})
  }
+ const visits123=window.hub123?.visits()||[]
  function events(date){
   const done=shots.filter(x=>x.at.startsWith(date))
   const all=done.map(x=>({kind:'done',title:'Aplicação registrada',text:desc115(x)}))
@@ -62,6 +63,7 @@ function calendar15(){
     if(!done.some(x=>x.med===r.med115))all.push({kind:'plan',title:date<day15()?'Previsão sem registro':'Aplicação prevista',text:r.time+' · '+r.med115+' · '+r.title,med:r.med115})
    }else if(!only115)all.push({kind:'other',title:'Lembrete',text:r.time+' · '+r.title})
   }
+  if(!only115)all.push(...visits123.filter(x=>x.date===date).map(x=>({kind:'visit',title:x.label,text:x.time+' · '+x.detail})))
   if(!only115)all.push(...other.filter(x=>x.at.startsWith(date)).map(x=>({...x,kind:'other'})))
   return all
  }
@@ -70,7 +72,7 @@ function calendar15(){
   const date=local14(new Date(y,m,i,12)).slice(0,10),all=events(date)
   logged+=all.filter(x=>x.kind==='done').length
   if(date>=day15())planned+=all.filter(x=>x.kind==='plan').length
-  const dots=['done','plan','other'].filter(k=>all.some(x=>x.kind===k)).map(k=>'<i class="'+k+'115"></i>').join('')
+  const dots=['done','plan','visit','other'].filter(k=>all.some(x=>x.kind===k)).map(k=>'<i class="'+k+'115"></i>').join('')
   days+='<button aria-label="'+date14(date)+', '+all.length+' eventos" data-date="'+date+'" aria-pressed="'+(date===selected15)+'" class="'+(date===day15()?'today15':'')+'">'+i+'<span>'+dots+'</span></button>'
  }
  const month=n=>local14(new Date(y,m+n,1,12)).slice(0,10)
@@ -79,14 +81,15 @@ function calendar15(){
  <div class="row15"><button aria-label="Mês anterior" data-date="${month(-1)}">‹</button><b>${first.toLocaleDateString('pt-BR',{month:'long',year:'numeric'})}</b><button aria-label="Próximo mês" data-date="${month(1)}">›</button></div>
  <div class="month115"><b>${logged} registradas</b><span>${planned} previstas de hoje em diante</span></div>
  <div class="cal15">${[...'DSTQQSS'].map(c=>'<b>'+c+'</b>').join('')}${days}</div>
- <div class="row15"><small><i class="done115"></i> Registrada　<i class="plan115"></i> Prevista ${only115?'':'　<i class="other115"></i> Outros'}</small><button data-date="${day15()}">Hoje</button></div>
- <h3>${date14(selected15)}</h3>${list.map((r,i)=>'<div class="entry15"><b><i class="'+r.kind+'115"></i> '+esc(r.title)+'</b><p>'+esc(r.text)+'</p>'+(r.med&&selected15<=day15()?'<button data-log="'+i+'">Registrar aplicação realizada</button>':'')+'</div>').join('')||'<p>Nenhum evento nesta data.</p>'}
+ <div class="row15"><small><i class="done115"></i> Registrada　<i class="plan115"></i> Prevista ${only115?'':'　<i class="visit115"></i> Consultas　<i class="other115"></i> Outros'}</small><button data-date="${day15()}">Hoje</button></div>
+ <h3>${date14(selected15)}</h3>${list.map((r,i)=>'<div class="entry15"><b><i class="'+r.kind+'115"></i> '+esc(r.title)+'</b><p>'+esc(r.text)+'</p>'+(r.kind==='visit'?'<button data-visit>Ver acompanhamento</button>':'')+(r.med&&selected15<=day15()?'<button data-log="'+i+'">Registrar aplicação realizada</button>':'')+'</div>').join('')||'<p>Nenhum evento nesta data.</p>'}
  <p class="fine">As previsões vêm dos lembretes vinculados a medicamentos. Registrar uma aplicação não altera o horário dos avisos.</p>
  ${selected15<=day15()&&!list.some(x=>x.med)?'<button class="dc-button dc-secondary" data-log="">Registrar aplicação realizada</button>':''}
  <button class="dc-button" id="schedule115">Novo lembrete${selected15<day15()?'':' nesta data'}</button>`
  box.querySelectorAll('[data-date]').forEach(b=>b.onclick=()=>{selected15=b.dataset.date;calendar15()})
  box.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{only115=b.dataset.mode==='shots';calendar15()})
  box.querySelectorAll('[data-log]').forEach(b=>b.onclick=()=>dose115(selected15,list[b.dataset.log]?.med))
+ box.querySelectorAll('[data-visit]').forEach(b=>b.onclick=()=>{end15();byId('care120').click()})
  byId('schedule115').onclick=()=>reminder115(selected15)
 }
 
