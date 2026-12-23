@@ -60,3 +60,37 @@ html.night123 body header button[onclick^="openEmergency"]{background:#46243b!im
 html.night123 #moreMenu .hero105 .dc-button{color:#51237e!important;background:#f5ecff!important}
 html.night123 #moreMenu .dc-menu-group summary{background:var(--surface)!important;color:var(--ink)!important}
 }
+
+#hello125:not([hidden]){display:flex;align-items:center;gap:12px;border-radius:20px;padding:10px;background:linear-gradient(115deg,#361559,#732ab0);color:white;font-size:13px}
+#hello125 i{width:66px;flex:none}
+#hello125 button{display:block;font-weight:700;color:#ffdc91;padding:8px 0}
+#hello125 button:last-child[aria-label]{margin-left:auto;font-size:22px;min-width:32px}
+#new125{position:relative}
+#hub123 .art125{width:120px;margin:auto}
+.days125,.line125{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.days125 span{flex:1;border-radius:10px;padding:10px 0;text-align:center;background:#9874bd20}
+.days125 .logged{background:#67319f;color:white;font-weight:700}
+.line125{padding:9px 0;border-bottom:1px solid #9672b733}
+#hub123 button:disabled{opacity:.45}
+#moreMenu .start125{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+#moreMenu .start125 button{margin:0;font-size:12px;padding:12px 6px}
+#moreMenu .start125 [hidden],#hello125[hidden]{display:none!important}
+#paper16 .plot125{background:#9672b70b;padding:12px;border-radius:14px;border:1px solid #9776bd33;margin:14px 0}
+#paper16 .plot125 h3{margin:0}
+#paper16 .plot125 svg{display:block;margin-top:8px}
+#paper16 .plot125 .filters16{margin:0;font-size:10px}
+@media print{
+ #paper16{font-size:10pt!important;color:#292139}
+ #paper16 .hero16{background:white!important;color:#46226f!important;border-left:5pt solid #7738b7}
+ #paper16 h3,#paper16 .line16>b{break-after:avoid}
+ #paper16 thead{display:table-header-group}
+ #paper16 tr:nth-child(even) td,#paper16 .stats16 div{background:#f6f2fb;print-color-adjust:exact}
+ #paper16 .line16{padding:8pt 0}
+ #paper16 .plot125{break-inside:avoid}
+}
+@media print{
+ body:has(#reportModal:not([hidden])) #paper16{padding:10mm!important;box-sizing:border-box}
+ #paper16 .hero16{margin-bottom:5mm}
+ #paper16 .plot125 svg{max-height:128px!important}
+ #paper16 table{width:100%}
+}
