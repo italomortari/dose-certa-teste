@@ -172,3 +172,15 @@
 #careBody .qr121 svg{width:100%;max-width:244px;height:auto;display:block;margin:auto;shape-rendering:crispEdges}
 #careBody a.dc-button{display:block;text-align:center}
 #careBody svg{max-width:100%}
+
+#careBody details[open]>:not(summary){display:block;margin-top:10px}
+#careBody textarea,#careBody input[type=datetime-local]{width:100%;border-radius:12px;border:1px solid #dbd2e5;padding:10px;font-size:15px;background:white;min-width:0}
+#careBody textarea{min-height:80px}
+#print122{display:none}
+@media print{
+ body:has(#print122)>*:not(#print122),body:has(#print122) dialog::backdrop{display:none!important;background:transparent!important}
+ body:has(#print122),html:has(#print122){height:auto!important;overflow:visible!important}
+ #print122{display:block!important;color:#24123c;padding:12mm;font:12pt/1.6 sans-serif}
+ #print122 h1{font-size:20pt;font-weight:bold;color:#612694}
+ #print122 pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:16pt 0}
+}
