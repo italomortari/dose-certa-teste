@@ -109,3 +109,37 @@
 #food114 .macros114 small{font-size:clamp(10px,3vw,12px)}
 #food114 .water114 .row114{flex-wrap:wrap}
 #food114 .meal114 small{max-width:100%}
+
+#tracking .dock15 button:last-child{grid-column:auto}
+#tracking .dock15 button{min-width:0;overflow-wrap:anywhere}
+#tracking .low115{display:flex;align-items:flex-start;flex-direction:column;text-align:left;padding:14px;background:#fff1da;border:1px solid #f9dfab;color:#83430b;font-size:13px;border-radius:17px;width:100%;gap:5px;font-weight:700}
+#tracking .low115 span{font-weight:500;overflow-wrap:anywhere}
+#panel15 .warn115{background:#fff7ea;border-color:#f6d092}
+#panel15 .warn115 small{color:#854108;font-weight:700}
+#panel15 .restock115{display:block;width:100%;margin:10px 0;background:#682fa5;color:white}
+.month115{display:flex;justify-content:space-between;align-items:center;padding:12px;gap:10px;background:#f4edfb;color:#542485;font-size:12px;border-radius:14px;margin:8px 0 14px}
+.month115 span{text-align:right}
+#panel15 .cal15{grid-template-columns:repeat(7,minmax(0,1fr))}
+#panel15 .cal15 button{font-size:14px;min-width:0}
+#panel15 .cal15 span{display:flex;align-items:center;justify-content:center;gap:2px}
+#panel15 .done115,#panel15 .plan115,#panel15 .other115,.map115 i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#087263;vertical-align:middle}
+#panel15 .plan115{background:#ed9c21}
+#panel15 .other115,.map115 .other115{background:#8841ba}
+#panel15 .cal15 i{width:7px;height:7px}
+#panel15 .cal15 [aria-pressed=true] i{outline:1px solid white}
+#panel15 .entry15 p{margin:5px 0 9px}
+#panel15 .row15 small{font-size:11px}
+#map15:not([hidden]),#atlas115{display:block;background:#f8f4fd;border-radius:18px;padding:10px;margin-top:12px}
+.map115{display:flex;align-items:center;justify-content:space-evenly;gap:6px;flex-wrap:wrap}
+.map115>div+div{flex:1;min-width:96px;line-height:1.6;font-size:12px}
+.map115>div+div p{margin:6px 0}
+.map115 .body15 button{width:35px;height:35px}
+.map115 .body15 .latest115{background:#087263;border-color:#087263;color:white}
+.map115 .body15 button[aria-pressed=true]{outline:3px solid #e59627;outline-offset:1px;color:#281154}
+.map115 .body15 .latest115[aria-pressed=true],.map115 .body15 .used15[aria-pressed=true]{color:white}
+#panel15 .map115 .body15 .latest115{background:#087263}
+.locations115{margin-top:12px;padding:10px;border-radius:12px;background:white}
+.locations115 summary{font-weight:700;color:#673399;cursor:pointer}
+.locations115 div{border-top:1px solid #e8ddf2;padding:9px 0;font-size:12px}
+#trackDialog #debit115+small{display:block;font-size:12px;font-weight:400;margin:8px 0;color:#685e73}
+#panel15 .map115 .body15 button:not(.latest115):not(.used15)[aria-pressed=true]{background:white;color:#421f68}
