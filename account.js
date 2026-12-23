@@ -11,7 +11,8 @@ const paid=()=>lifetime22()||member?.active===true&&Date.parse(member.paidUntil)
 const kingEmail='teste2@dosecerta.app';
 const secondTester=()=>({id:'king-test',name:'Marina Lima',email:kingEmail,kind:'personal'});
 const testProfile=id=>!remote&&['italo','king-test'].includes(id);
-const entitled=()=>member?.kind==='personal'&&(testProfile(member.id)||paid()||isTrial());
+const pro122=()=>isBusiness()&&member.verified===true&&paid();
+const entitled=()=>pro122()||member?.kind==='personal'&&(testProfile(member.id)||paid()||isTrial());
 const shortDate=value=>new Date(value).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric'});
 const visible=(id,show)=>{byId(id).hidden=!show;byId(id).classList.toggle('hidden',!show)};
 function stored(key,storage=localStorage){try{return JSON.parse(storage.getItem(key)||'null')}catch{return null}}
@@ -21,6 +22,7 @@ function getDetails(){return stored(extraKey(member.id))||{}}
 function profileName(){return member?.id==='italo'?'Ítalo Mortari':member?.name||'Visitante'}
 function accountStatus(){
  if(!member)return 'Visitante · acesso gratuito';
+ if(pro122())return 'Profissional · PRO incluído';
  if(isBusiness())return paid()?'Profissional · mensalidade em dia':'Conta profissional';
  if(testProfile(member.id))return 'Dose Certa PRO';
  if(lifetime22())return 'PRO vitalício';
@@ -158,6 +160,7 @@ function italo(){return {id:'italo',name:'Ítalo Mortari',email:DEMO_EMAIL,kind:
 function paintAccount(){
  vault22.paint();
  const business=isBusiness();
+ if(byId('personal122'))visible('personal122',pro122());
  byId('userGreeting').textContent=member?(member.social?.nickname||profileName()):'Acesso gratuito';
  const display=member?.social?.nickname||profileName();
  byId('menuProfileName').textContent=display;
@@ -176,7 +179,7 @@ function paintAccount(){
  }
  visible('homeStats',isProActive);
  byId('homeHeading').textContent=business?'Seu perfil na Rede':isProActive?'Olá, '+profileName().split(/\s+/)[0]+'!':'Seu cuidado, no seu ritmo.';
- byId('homeCaption').textContent=business?'Gerencie seus contatos e a divulgação do seu atendimento.':isProActive?'Veja como está seu acompanhamento.':'Crie seu perfil PRO para acompanhar a evolução, registrar metas e receber lembretes.';
+ byId('homeCaption').textContent=pro122()?'Seu PRO pessoal está incluído. Use o Diário para seus registros e o Perfil para acompanhar pacientes.':business?'Gerencie seus contatos e a divulgação do seu atendimento.':isProActive?'Veja como está seu acompanhamento.':'Crie seu perfil PRO para acompanhar a evolução, registrar metas e receber lembretes.';
  byId('homeMain').textContent=business?'Minha área profissional':isProActive?'Abrir meu Diário →':member?'Escolher assinatura':'Experimentar 7 dias grátis →';
  byId('homeMain').onclick=business?handleHomeAccount:isProActive?()=>switchTab('diario'):()=>openProModal(false);
  visible('homeAccountCTA',!business);
@@ -255,7 +258,7 @@ function setAccountMode(mode){
  byId('accountRegisterTab').textContent=accountBusiness?'Criar conta':'Criar perfil PRO';
  byId('accountRegisterTab').setAttribute('aria-pressed',String(registration));byId('accountLoginTab').setAttribute('aria-pressed',String(!registration));
  visible('accountNameWrap',mode!=='login');byId('accountName').required=mode!=='login';
- byId('accountName').readOnly=testProfile(member?.id);
+ byId('accountName').readOnly=testProfile(member?.id)||(editing&&isBusiness());
  byId('accountEmail').readOnly=editing;
  byId('accountPassword').parentElement.hidden=editing;byId('accountPassword').disabled=editing;
  byId('accountPassword').minLength=registration?12:8;
@@ -304,7 +307,7 @@ async function handleOptionalAccount(e){
    let user;
    if(edit){
      if(!entitled())throw Error('Entre em uma conta PRO ativa.');
-     user=remote?await api('rename',{name}):{...member,name};
+     user=pro122()?member:remote?await api('rename',{name}):{...member,name};
      if(!remote&&!testProfile(member.id))persist(memberKey+email,user);
    }else if(remote){
      let token=await authenticate(email,password,reg?{name,kind,plan:planChoice}:null);
@@ -335,7 +338,8 @@ async function handleOptionalAccount(e){
    if(optional)persist(extraKey(user.id),optional);
    sessionStorage.removeItem(pending);sessionStorage.removeItem('dc13.pendingKind');
    closeAccountModal();setMember(user);
-   if(isBusiness())handleHomeAccount();
+   if(edit&&isBusiness())openMenu();
+   else if(isBusiness())handleHomeAccount();
    else if(!isProActive)openProModal(false);
    else if(edit||reg)switchTab('home');
    else if(!['diario','lembretes'].includes(activeTab))switchTab('diario');
@@ -461,7 +465,8 @@ async function refreshMember(boot=false){
   }
   if(boot&&location.search.includes('assinatura=')){
    history.replaceState({},'',location.pathname);
-   if(isBusiness())handleHomeAccount();else openProModal(false)
+   if(edit&&isBusiness())openMenu();
+   else if(isBusiness())handleHomeAccount();else openProModal(false)
   }
  }catch(e){
   if(!busy&&same()){
@@ -504,7 +509,7 @@ const vault22=(()=>{
   const status=dialog?.querySelector('[role=status]');if(status)status.textContent=msg;
  }
  function paint(){
-  const user=remote&&member?.kind==='personal'?member.id:null;
+  const user=remote&&(member?.kind==='personal'||isBusiness())?member.id:null;
   if(id!==user||live&&!entitled()){epoch++;id=user;live=null;notice='';dialog?.close()}
   for(const anchor of ['homeAccess','accountIntro']){
    const key=anchor+'Vault';
