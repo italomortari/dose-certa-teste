@@ -150,7 +150,7 @@
  }
  function leave(){
   epoch++;clearTimeout(timer);lock(false)
-  if(token)fetch(config.url+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:config.publishableKey,Authorization:'Bearer '+token}}).catch(()=>{})
+  resume126=false;if(token&&token!==stored(sessionKey,sessionStorage)?.access)fetch(config.url+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:config.publishableKey,Authorization:'Bearer '+token}}).catch(()=>{})
   token=null;body.replaceChildren();nav.replaceChildren();msg.textContent=''
  }
  dlg.oncancel=e=>{if(locked)e.preventDefault()}
@@ -164,7 +164,13 @@
   const r=await fetch(config.url+'/functions/v1/dc-panel',{method:'POST',headers,cache:'no-store',body:JSON.stringify({op,args}),signal:AbortSignal.timeout(30000)})
   const data=await r.json()
   if(!valid(n))throw Error()
-  if(!r.ok)throw Error(data.error||'Não foi possível concluir.')
+  if(!r.ok){
+   if([401,403].includes(r.status)&&token&&dlg.open&&['publish','push','hide','summary'].includes(op)){
+    await renewPanel126()
+    throw Error('Confirme o acesso administrativo de novo. Confira os avisos antes de repetir o envio.')
+   }
+   throw Error(data.error||'Não foi possível concluir.')
+  }
   return data
  }
  async function status(){
@@ -175,7 +181,7 @@
   info=await rpc('status',{sub:sub?{endpoint:sub.endpoint}:null})
   admin.hidden=!info.admin
   const latest=info.news?.[0]
-  const newer=latest?.version&&latest.version.localeCompare('1.2.5','pt-BR',{numeric:true})>0
+  const newer=latest?.version&&latest.version.localeCompare('1.2.6','pt-BR',{numeric:true})>0
   banner.hidden=!latest
   banner.textContent=latest?(latest.version?(newer?'Nova versão ':'Versão ')+latest.version:'Comunicado')+' · '+latest.body.slice(0,72)+(latest.body.length>72?'…':''):''
   return {reg,sub}
@@ -250,6 +256,14 @@
   if(!r.ok)throw Error(r.status===429?'Aguarde antes de tentar novamente.':'Não foi possível confirmar. Confira o código e o horário do aparelho ou reabra a tela.')
   return r.json()
  }
+ let resume126=false
+ async function renewPanel126(){
+  clearTimeout(timer)
+  const old=token;token=null
+  if(old&&old!==stored(sessionKey,sessionStorage)?.access)fetch(config.url+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:config.publishableKey,Authorization:'Bearer '+old}}).catch(()=>{})
+  resume126=tab==='news';nav.replaceChildren()
+  await reauth('admin')
+ }
  async function reauth(mode){
   body.replaceChildren();dlg.scrollTop=0
   title.textContent=mode==='admin'?'Administração':mode==='pair'?'Segundo administrador':'Excluir conta'
@@ -260,7 +274,7 @@
    const res=await authenticate(member.email,pass)
    if(!valid(n)||!res?.access)return
    token=res.access
-   clearTimeout(timer);timer=setTimeout(()=>dlg.close(),mode==='erase'?5*60000:15*60000)
+   clearTimeout(timer);timer=setTimeout(()=>{if(!valid(n)||!dlg.open)return;if(mode!=='admin')return dlg.close();renewPanel126();msg.textContent='A autorização administrativa expirou. Confirme novamente.'},mode==='erase'?5*60000:15*60000)
    const user=await auth104('user')
    if(user.id!==uid)throw Error('Confira a conta.')
    msg.textContent=''
@@ -303,7 +317,7 @@
     byId('accountStatus').textContent='Autenticador ativado. Entre de novo e volte à mesma opção para continuar.'
     return
    }
-   if(mode==='admin')return change('summary')
+   if(mode==='admin'){const k=resume126?'news':'summary';resume126=false;return change(k)}
    if(mode==='erase')return erase104()
    const data=await rpc('pair')
    const b=card('Código de vínculo')
@@ -361,7 +375,7 @@
   d.setAttribute('aria-label','Sobre o Dose Certa')
   const a=el('div',d,null,'dc-card')
   a.style.cssText='max-height:82dvh;overflow:auto;line-height:1.6;font-size:14px'
-  const h=el('div',a,null,'dc-sheet-head');el('h2',h,'Dose Certa • 1.2.5')
+  const h=el('div',a,null,'dc-sheet-head');el('h2',h,'Dose Certa • 1.2.6')
   const close=el('button',h,'×');close.setAttribute('aria-label','Fechar');close.onclick=()=>d.close()
   d.onclose=()=>d.remove()
   function group(label,paragraphs){
@@ -376,7 +390,7 @@
    'Diário, fotos de evolução, medidas e objetivos ficam neste navegador. A leitura de exames é local. O backup opcional envia ao servidor uma cópia cifrada com senha própria. A senha da conta não recupera essa cópia.',
    'O servidor guarda metas, pedidos, consultas e versões de relatórios autorizadas. Observações privadas aparecem só para o profissional. Encerrar o vínculo remove esses dados do painel. Os avisos de acompanhamento usam a inscrição do dispositivo durante a sessão.',
    'A indicação registra o uso do teste e totais de conferências e ativações por profissional. O painel indica relatórios ainda não abertos. O código de convite pode ficar temporariamente nesta aba. A solicitação de acompanhamento identifica o paciente pelo nome. O relatório autorizado fica no servidor para consulta pelo paciente e pelo profissional escolhido. Você pode retirar o relatório ou encerrar o vínculo pelo Perfil.',
-   'Fotos e textos publicados passam por moderação e ficam no servidor. Visitantes podem ver o nome público, a foto, a bio, as publicações identificadas e o objetivo que você escolher destacar. Remova o destaque no perfil público. Não compartilhe informações de saúde. Anúncios profissionais aprovados e ativos ficam visíveis na rede.',
+   'Fotos e textos publicados passam por moderação e ficam no servidor. Visitantes podem ver o nome público, a foto, a bio, a capa, as publicações públicas e o objetivo que você escolher destacar. Posts restritos aparecem para seguidores atuais e futuros, sem aprovação individual. Remova o destaque no perfil público. Não compartilhe informações de saúde. Anúncios profissionais aprovados e ativos ficam visíveis na rede.',
    'Ao ativar lembretes em segundo plano ou avisos, o servidor registra a inscrição do aparelho e, quando necessário, os horários de envio. O serviço de notificações do navegador participa da entrega.',
    'O administrador gerencia cadastros, planos, anúncios, moderação e respostas privadas. A participação nas estatísticas é opcional e permite registrar datas de uso vinculadas à conta. Para apagar essas datas, desative a opção em Ajuda e feedback.',
    'Os dados da conta ficam disponíveis durante o cadastro. Solicite acesso, correção ou exclusão em Ajuda e feedback ou use Segurança e dispositivos. Registros de auditoria, cópias técnicas e dados em outros aparelhos podem permanecer após a exclusão.'])
@@ -386,6 +400,7 @@
    'Proteja sua senha e o autenticador. Publique apenas conteúdo autorizado. Não divulgue dados de terceiros, prescrições, comércio irregular ou material ofensivo. A equipe pode remover publicações ou suspender o acesso após análise.',
    'Cortesias não geram cobranças. Preços apresentados no teste são informativos. As condições comerciais precisam ser revistas antes do lançamento.'])
   group('Histórico de versões',[
+   '1.2.6 • Feed, visibilidade, capas, objetivos, Medidor e acesso administrativo.',
    '1.2.5 • Guia do King, resumo semanal, lembretes de backup e gráficos por data.',
    '1.2.4 • Backup em arquivo, evolução por período, conquistas e histórico de consultas.',
    '1.2.3 • Notificações, agenda, início personalizável e modo escuro.',
@@ -464,8 +479,13 @@
  async function act(op,args,label,question){
   const n=epoch
   if(!await ask23(question,label)||!valid(n))return
+  if(op==='push')msg.textContent='Enviando comunicado…'
   const res=await rpc(op,args)
-  await change(tab,page,search)
+  if(!valid(n))return
+  try{await change(tab,page,search)}catch(e){
+   if(op!=='push')throw e
+   msg.textContent=res.accepted+' de '+res.total+' envios aceitos. Atualize o painel para conferir.';return
+  }
   msg.textContent=op==='push'?res.accepted+' de '+res.total+' envios aceitos pelo serviço.':'Alteração salva.'
  }
  function create(){
@@ -532,7 +552,7 @@
   line(a,'Visível para contas conectadas. O envio de push é opcional e separado.')
   const submit=form(a,'Publicar no app',()=>act('publish',{body:t.value.trim(),version:v.value.trim()},'Publicar','Publicar para todas as contas?'))
   const f=a.lastChild,t=input(f,'Mensagem','textarea');t.maxLength=400;t.minLength=3;t.rows=3
-  const v=input(f,'Versão anunciada (opcional)');v.required=false;v.placeholder='1.2.5';v.pattern='[0-9]{1,3}[.][0-9]{1,3}[.][0-9]{1,3}'
+  const v=input(f,'Versão anunciada (opcional)');v.required=false;v.placeholder='1.2.6';v.pattern='[0-9]{1,3}[.][0-9]{1,3}[.][0-9]{1,3}'
   el('small',f,'Anunciar a versão não atualiza o código. O app mostra os cinco avisos mais recentes.')
   submit()
   line(body,data.devices+' inscrição(ões) de push')
