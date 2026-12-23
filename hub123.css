@@ -1,0 +1,62 @@
+#bell123,.dc-nav .nav-btn{position:relative}
+#bell123{display:grid;place-items:center;width:35px;height:35px;border-radius:50%;background:#f1eafa;color:#642a9f;flex:none}
+.dot123:after{content:"";position:absolute;right:6%;top:0;width:10px;height:10px;border:2px solid white;border-radius:50%;background:#e53964;box-sizing:content-box}
+.dc-nav [data-tab=diario].dot123:after{top:-12px}
+.app-shell>header>div:first-child{min-width:0}
+.app-shell>header>div:first-child>div:last-child{min-width:0}
+#userGreeting{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:420px){
+.app-shell>header{padding:10px;gap:4px}
+.app-shell>header>div{gap:5px}
+.app-shell>header h1{font-size:14px;white-space:nowrap}
+.app-shell>header>div:last-child>button:not(#bell123){padding:8px 7px}
+.app-shell>header .brand-symbol{width:27px;height:27px}
+}
+@media(max-width:360px){.app-shell>header .brand-symbol{display:none}.app-shell>header h1{font-size:13px}}
+#today123,#hub123{background:white;color:#2b1949;border-radius:22px;box-shadow:0 4px 22px #33205e0a;font-size:13px;overflow-wrap:anywhere}
+#today123{padding:16px;border:1px solid #ebe5f3}
+#today123 .line123,#hub123 header,#hub123 label{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#today123 h3,#hub123 h3{font-size:16px;font-weight:750}
+#today123 p,#hub123 p,#hub123 small,#today123 small{font-size:12px;color:#675a75;margin:6px 0;display:block}
+#today123 button:not(.event123){color:#7132a9;font-weight:700;padding:6px 0}
+#hub123 header{position:sticky;top:0;background:white;padding:18px 18px 10px;z-index:2}
+#hub123 section{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:10px 18px 24px}
+#hub123 label{font-weight:600;border-bottom:1px solid #ece7f2;padding:9px 0}
+#hub123 input{accent-color:#6a2aa4;width:20px;height:20px}
+#hub123 select{max-width:58%;border-radius:10px;padding:9px;background:#f5eff9}
+.tabs123{display:flex;gap:5px;flex-wrap:wrap}
+.tabs123 button{border-radius:15px;background:#f3effa;color:#68319c;font-size:12px;font-weight:700;padding:10px;flex:1}
+.tabs123 button[aria-pressed=true]{background:#682ca6;color:white}
+.event123,.notice123{width:100%;background:#f6f2fb;border-radius:16px;padding:13px;text-align:left}
+.event123{display:flex;align-items:center;gap:12px;margin:9px 0}
+.event123>span:first-child{color:#673099;text-align:center;font-size:12px;min-width:42px}
+.event123 div{flex:1}
+.event123>span:last-child{font-size:21px}
+.event123 b,.notice123 b,.notice123 span{display:block}
+#hub123 .notice123 small{margin:0 0 4px;color:#712ea8;font-weight:700}
+#panel15 i.visit115{background:#2472c5;display:inline-block;width:7px;height:7px;border-radius:50%}
+#edit123{margin-top:12px}
+@media screen{
+html.night123{color-scheme:dark;--base:#151120;--surface:#241e32;--sub:#342b46;--ink:#f7f2ff;--hint:#c9c0da;--purple:#d2aeff}
+.night123 body,.night123 .app-shell{background:var(--base)!important;color:var(--ink)!important}
+.night123 :is(.app-shell>header,.dc-nav,#today123,#hub123,#hub123 header,.dc-sheet,.dc-card,.post17,.bg-white,.dc-menu-sheet,.dc-menu-group,.settings105,#careSheet header){background-color:var(--surface)!important;color:var(--ink)!important;border-color:#413753!important}
+.night123 :is(.tabs123 button:not([aria-pressed=true]),.event123,.notice123,#bell123,#hub123 select,.dc-secondary,.dc-sheet-head button,.dc-note,#careBody section,.hero105,.entry15,.dc-shortcuts button,.summary121 div){background:var(--sub)!important;color:var(--ink)!important}
+.night123 :is(#today123 button:not(.event123),#hub123 .notice123 small,.dc-nav button[aria-current=page],.text-brand,.dc-menu-row){color:var(--purple)!important}
+.night123 :is(#hub123 small,#hub123 p,#today123 small,#today123 p,.dc-sheet .dc-card p,#careBody small,#careBody p,#careBody label,.dc-nav button:not([aria-current]),#userGreeting){color:var(--hint)!important}
+.night123 :is(input:not([type=checkbox],[type=radio],[type=range]),select,textarea,#careBody pre){background-color:#191423!important;color:var(--ink)!important;border-color:#685b80!important}
+.night123 #hub123 label{border-color:#443853}
+.night123 .event123>span:first-child{color:var(--purple)}
+.night123 .qr121{background:white}
+.night123 .app-shell>header #headerPlan{background:#3c2e23!important;color:#ffd986!important}
+.night123 .app-shell>header button:last-child{background:#46243b!important;color:#ffb7be!important}
+.night123 .dc-nav .dc-diary-icon{color:white}
+}
+@media screen{
+html.night123 body header h1.text-slate-900{color:#f7f2ff!important}
+html.night123 body header #headerPlan{background:#3c2e23!important;color:#ffd986!important}
+html.night123 body header button[onclick^="openEmergency"]{background:#46243b!important;color:#ffb7be!important}
+}
+@media screen{
+html.night123 #moreMenu .hero105 .dc-button{color:#51237e!important;background:#f5ecff!important}
+html.night123 #moreMenu .dc-menu-group summary{background:var(--surface)!important;color:var(--ink)!important}
+}
