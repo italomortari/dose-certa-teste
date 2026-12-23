@@ -140,3 +140,28 @@
 .quote112{background:#f5effc;padding:14px;border-radius:14px;font-size:14px;line-height:1.5;margin:14px 0;overflow-wrap:anywhere}
 #editor17 .list112 .row111{min-height:46px;color:#532584}
 #editor17 .push112[hidden]{display:none}
+#find126{display:flex;gap:6px;margin:12px 0;align-items:center;background:#eee7f7;border-radius:17px;padding:5px}
+#find126 input{background:transparent;flex:1;min-width:0;padding:8px;font-size:13px;border-radius:12px}
+#find126 button,#tab-feed [data-do=cover126],#tab-feed [data-do=noCover126]{background:#6325a1;color:#fff;border-radius:12px;padding:10px;font-weight:600;font-size:12px}
+#tab-feed .post17{border:1px solid #a58abd3d;box-shadow:0 5px 18px #40166709;border-radius:22px;padding:16px;margin:16px 0;overflow-wrap:anywhere}
+#tab-feed .scope126{display:inline-block;margin:10px 0 0;background:#8c60bc18;color:#6d3294;padding:4px 10px;border-radius:24px;font-weight:600;font-size:11px}
+#tab-feed .post17>p{font-size:14px;line-height:1.65;margin:12px 0}
+#tab-feed .actions17{border-top:1px solid #9570bf29;padding-top:9px;flex-wrap:wrap}
+#tab-feed .actions17 button{min-height:40px;border-radius:13px}
+#tab-feed [data-do=like][aria-pressed=true] svg{fill:currentColor}
+#tab-feed .cover126{width:100%;height:clamp(120px,38vw,215px);object-fit:cover;border-radius:15px;margin-bottom:12px}
+#tab-feed .public110 [data-do=noCover126]{margin-bottom:12px}
+.goal23 small{display:block;margin:6px 0}
+.goalEdit126{display:grid;gap:10px;margin:12px 0;background:#9a6ac414;border-radius:16px;padding:14px}
+.goalEdit126 label,.goalEdit126 input,.goalEdit126 select,#check126 textarea,#check126 input{display:block;width:100%;min-width:0;box-sizing:border-box;font-size:13px}
+.goalEdit126 input,.goalEdit126 select,#check126 textarea{border:1px solid #9d87bc77;border-radius:12px;padding:10px}
+.goalEdit126 [hidden],#check126 [hidden]{display:none!important}
+#check126 summary{color:#6930a2;font-weight:700;cursor:pointer;margin:12px 0}
+@media screen{
+html.night123 #tab-feed :is(.post17,.public110,.compose17,.reply17),html.night123 #find126,html.night123 #check126{background:#282036!important;color:#f6efff!important}
+html.night123 #tab-feed :is(.post17 p,.identity17 b,.public110 p,.scope126,.identity17 small),html.night123 #check126 summary{color:#e9d7ff!important}
+html.night123 #tab-feed .actions17 button{color:#ebdbff!important;background:#423454!important}
+html.night123 #tab-feed .actions17 button[aria-pressed=true]{background:#6725a4!important;color:white!important}
+}
+#tab-feed #find126 button,#tab-feed [data-do=cover126],#tab-feed [data-do=noCover126]{color:white!important;background:#6325a1!important}
+@media screen{html.night123 #tab-feed button[data-do=pin111]{color:#dabaff!important}html.night123 #tab-feed .tabs17 button[aria-pressed=false]{background:#382e4d!important;color:#eee4ff!important}}
