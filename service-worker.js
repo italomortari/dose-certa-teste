@@ -1,12 +1,15 @@
-const CACHE_NAME = 'dose-certa-v1.2.2';
-const APP_SHELL = ["./qr121.js?v=1.2.2", "./care.js?v=1.2.2", "./panel.js?v=1.2.2", "./", "./account.css?v=1.2.2", "./account.js?v=1.2.2", "./config.js?v=1.2.2", "./dose-v21-192.png", "./dose-v21-512.png", "./dose-v21-adaptativo.png", "./feed.css?v=1.2.2", "./feed.js?v=1.2.2", "./index.html", "./journey.css?v=1.2.2", "./journey.js?v=1.2.2", "./king.css?v=1.2.2", "./manifest.webmanifest", "./poppins-latin-400-normal.woff2", "./poppins-latin-500-normal.woff2", "./poppins-latin-600-normal.woff2", "./poppins-latin-700-normal.woff2", "./poppins-latin-800-normal.woff2", "./por.traineddata.gz", "./profissionais.json", "./tesseract-core-lstm.wasm.js", "./tesseract.min.js", "./tracking.css", "./tracking.js?v=1.2.2", "./ui.css", "./update.css", "./update.js?v=1.2.2", "./v21-king-poses.webp", "./v21-king.webp", "./v21-logo-dose-certa.svg", "./worker.min.js", "./capa-v21.png"];
+const CACHE_NAME = 'dose-certa-v1.2.3';
+const APP_SHELL = ["./hub123.js?v=1.2.3","./hub123.css?v=1.2.3","./qr121.js?v=1.2.3", "./care.js?v=1.2.3", "./panel.js?v=1.2.3", "./", "./account.css?v=1.2.3", "./account.js?v=1.2.3", "./config.js?v=1.2.3", "./dose-v21-192.png", "./dose-v21-512.png", "./dose-v21-adaptativo.png", "./feed.css?v=1.2.3", "./feed.js?v=1.2.3", "./index.html", "./journey.css?v=1.2.3", "./journey.js?v=1.2.3", "./king.css?v=1.2.3", "./manifest.webmanifest", "./poppins-latin-400-normal.woff2", "./poppins-latin-500-normal.woff2", "./poppins-latin-600-normal.woff2", "./poppins-latin-700-normal.woff2", "./poppins-latin-800-normal.woff2", "./por.traineddata.gz", "./profissionais.json", "./tesseract-core-lstm.wasm.js", "./tesseract.min.js", "./tracking.css", "./tracking.js?v=1.2.3", "./ui.css", "./update.css", "./update.js?v=1.2.3", "./v21-king-poses.webp", "./v21-king.webp", "./v21-logo-dose-certa.svg", "./worker.min.js", "./capa-v21.png"];
 self.addEventListener('install', event => event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting())));
-self.addEventListener('activate', event => event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key=>(key.startsWith('dose-certa-v22')||key==='dose-certa-v1.2.0'||key==='dose-certa-v1.2.1'||/^dose-certa-v1[.]1[.][0-5]$/.test(key)||key==='dose-certa-v1.0.5'||key==='dose-certa-v1.0.4'||key==='dose-certa-v1.0.3'||key==='dose-certa-v1.0.2'||key==='dose-certa-v1.0.1'||key==='dose-certa-v1.0') && key!==CACHE_NAME).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
+self.addEventListener('activate', event => event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key=>(key.startsWith('dose-certa-v22')||key==='dose-certa-v1.2.0'||key==='dose-certa-v1.2.1'||key==='dose-certa-v1.2.2'||/^dose-certa-v1[.]1[.][0-5]$/.test(key)||key==='dose-certa-v1.0.5'||key==='dose-certa-v1.0.4'||key==='dose-certa-v1.0.3'||key==='dose-certa-v1.0.2'||key==='dose-certa-v1.0.1'||key==='dose-certa-v1.0') && key!==CACHE_NAME).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch', event => {
   const req=event.request;
   if(!req.url.startsWith(self.registration.scope)||req.method!=='GET'||new URL(req.url).origin!==self.location.origin)return;
   event.respondWith((async()=>{
     const cache=await caches.open(CACHE_NAME);
+    if(req.mode!=='navigate'&&APP_SHELL.some(p=>new URL(p,self.registration.scope).href===req.url)){
+      const match=await cache.match(req);if(match)return match
+    }
     try {
       const response=await fetch(req);
       if(response.ok && !new URL(req.url).searchParams.has('code')) await cache.put(req,response.clone());
