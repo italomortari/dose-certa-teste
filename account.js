@@ -192,7 +192,7 @@ function paintAccount(){
  byId('homePlans').textContent=business?'Ver minha divulgação':member?'Ver assinatura':'PRO a partir de R$ 8/mês no anual · Ver planos';
  byId('homePlans').onclick=business?handleHomeAccount:()=>openProModal();
  visible('networkJoin',!business);visible('networkLogin',!member);visible('networkPrivate',business);
- byId('proAccessStatus').textContent='Apresente seu trabalho a quem busca médicos e nutricionistas por cidade ou especialidade.';
+ byId('proAccessStatus').textContent='Apresente seu trabalho a quem busca profissionais por cidade ou especialidade.';
  if(business)paintListing();
 }
 function openProModal(professional=isBusiness()){
@@ -253,7 +253,7 @@ function setAccountMode(mode){
  if(remote){byId('forgot103').classList.toggle('hidden',mode!=='login');byId('stayWrap10').hidden=mode!=='login';byId('stay10').checked=false}
  const editing=mode==='edit',registration=mode==='register',personal=!accountBusiness&&(registration||editing);
  byId('accountModalTitle').textContent=editing?'Meu perfil PRO':accountBusiness?'Área profissional':registration?'Criar perfil PRO':'Entrar no Dose Certa';
- byId('accountIntro').textContent=editing?accountStatus():accountBusiness?'Médicos e nutricionistas · divulgação por R$ 10/mês após verificação.':registration?'7 dias grátis, sem cartão. '+(planChoice==='annual'?'Anual de R$ 96 (R$ 8/mês).':'Mensal de R$ 10.')+' Apenas nome, e-mail e senha são obrigatórios.':'Entre para acessar seu Diário, seus lembretes e suas metas.';
+ byId('accountIntro').textContent=editing?accountStatus():accountBusiness?'Rede profissional · divulgação por R$ 10/mês após verificação.':registration?'7 dias grátis, sem cartão. '+(planChoice==='annual'?'Anual de R$ 96 (R$ 8/mês).':'Mensal de R$ 10.')+' Apenas nome, e-mail e senha são obrigatórios.':'Entre para acessar seu Diário, seus lembretes e suas metas.';
  byId('accountLoginTab').parentElement.hidden=editing;
  byId('accountRegisterTab').textContent=accountBusiness?'Criar conta':'Criar perfil PRO';
  byId('accountRegisterTab').setAttribute('aria-pressed',String(registration));byId('accountLoginTab').setAttribute('aria-pressed',String(!registration));
@@ -267,7 +267,7 @@ function setAccountMode(mode){
  byId('accountPassword').value='';byId('accountConfirm').value='';
  visible('confirmWrap',registration);byId('accountConfirm').required=registration;
  visible('personalFields',personal);byId('personalFields').querySelectorAll('input,select,textarea').forEach(e=>e.disabled=!personal);
- byId('accountAlternate').textContent=editing?'Minha assinatura':accountBusiness?'Acessar perfil pessoal':'Sou médico ou nutricionista';
+ byId('accountAlternate').textContent=editing?'Minha assinatura':accountBusiness?'Acessar perfil pessoal':'Sou profissional';
  if(!editing&&accountBusiness)byId('accountIntro').textContent+=' Use um e-mail diferente do perfil pessoal.';
  if(member&&!editing)byId('accountAlternate').textContent='Voltar à minha conta';
  byId('backPlans').onclick=()=>openProModal(accountBusiness);visible('backPlans',!editing);
@@ -361,7 +361,7 @@ function paintListing(){
  const p=member.listing;
  const view=byId('professionalDrafts');view.replaceChildren();
  if(p)view.append(profileCard(p));
- byId('proAccessStatus').textContent=!p?'Preencha os dados de divulgação. Seu acesso profissional é separado do PRO pessoal.':!remote?'Rascunho neste aparelho. A publicação depende de verificação e pagamento.':!member.verified?'Em análise. Confira os dados do seu registro.':paid()?'Publicado na Rede · mensalidade válida até '+shortDate(member.paidUntil):'Registro conferido. Assine para aparecer na Rede.';
+ byId('proAccessStatus').textContent=!p?'Preencha os dados de divulgação. O perfil verificado com mensalidade ativa inclui o Diário PRO.':!remote?'Rascunho neste aparelho. A publicação depende de verificação e pagamento.':!member.verified?'Em análise. Confira os dados do seu registro.':paid()?'Publicado na Rede · mensalidade válida até '+shortDate(member.paidUntil):'Registro conferido. Assine para aparecer na Rede.';
  visible('withdraw',!!p);
  visible('networkPay',remote&&(member.managed||member.verified));
  byId('networkPay').textContent=member.managed?'Gerenciar mensalidade':'Assinar por R$ 10/mês';
@@ -392,7 +392,7 @@ async function saveListing(p){
 }
 async function withdrawListing(){if(await ask23(remote?'Retirar os dados de divulgação? Isso não cancela a mensalidade.':'Excluir o rascunho profissional?'))saveListing(null)}
 function isListed(p){
- return p?.verified===true&&p.consent===true&&p.active===true&&Date.parse(p.paidUntil)>Date.now()&&['Médico(a)','Nutricionista'].includes(p.category);
+ return p?.verified===true&&p.consent===true&&p.active===true&&Date.parse(p.paidUntil)>Date.now()&&['Médico(a)','Nutricionista','Biomédico(a)','Esteticista','Educador(a) físico(a)'].includes(p.category);
 }
 async function loadProfessionalDirectory(){
  try{
@@ -470,7 +470,7 @@ async function refreshMember(boot=false){
   }
  }catch(e){
   if(!busy&&same()){
-   if(e.invalid){logoutDemo();byId('homeAccessText').textContent='Sua sessão expirou. Entre novamente para continuar.'}
+   if(e.invalid&&stored(sessionKey,sessionStorage)?.refresh===session.refresh&&stored(sessionKey,sessionStorage)?.access===session.access){logoutDemo();byId('homeAccessText').textContent='Sua sessão expirou. Entre novamente para continuar.'}
    else if(boot&&!member){
     hint.textContent='Não foi possível conectar. Tentar novamente';
     clearTimeout(retry101);retry101=setTimeout(retryLogin101,8000)
