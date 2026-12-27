@@ -259,7 +259,23 @@
   <link href="./account.css?v=1.2.8" rel="stylesheet">
   <script src="./config.js?v=1.2.8"></script>
 <link rel="stylesheet" href="./tracking.css"><link rel="stylesheet" href="./journey.css?v=1.2.8">
-<style>.brand-symbol.brand19 img{position:static;width:100%;height:100%;object-fit:contain}</style><link rel="stylesheet" href="./hub123.css?v=1.2.8"></head>
+<style>.brand-symbol.brand19 img{position:static;width:100%;height:100%;object-fit:contain}</style><link rel="stylesheet" href="./hub123.css?v=1.2.8"><style>
+#tab-diario .fold128,#tab-diario #fullLog{border:1px solid #e9e2f3;border-radius:19px;margin:10px 0;background:white;box-shadow:0 3px 12px #3d1b6206;padding:0 16px;scroll-margin-top:90px}
+#tab-diario :is(.fold128,#fullLog)>summary{min-height:60px;display:flex;gap:12px;align-items:center;list-style:none;font-size:14px;font-weight:700;cursor:pointer;color:#301550;padding:13px 0}
+#tab-diario :is(.fold128,#fullLog)>summary::-webkit-details-marker{display:none}
+#tab-diario :is(.fold128,#fullLog)>summary:after{content:"";width:8px;height:8px;flex:none;margin:0 4px 4px auto;transform:rotate(45deg);border:solid #7438aa;border-width:0 2px 2px 0}
+#tab-diario :is(.fold128,#fullLog)[open]>summary:after{transform:rotate(225deg);margin-top:8px}
+#tab-diario :is(.fold128,#fullLog)[open]{padding-bottom:15px}
+.fold128>summary svg{flex:none;width:36px;height:36px;padding:7px;border-radius:12px;background:#f3ebfc;fill:none;stroke:#6b30a2;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.fold128>summary small,.plan128 small{display:block;font-weight:400;margin-top:2px}
+.body128{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+#tracking .body128>.block14{padding:0;border:0;box-shadow:none;margin:8px 0}
+#tracking .body128 p{font-size:13px}.plan128{border-top:1px solid #e6dcf2;padding:12px 0;overflow-wrap:anywhere}.plan128 p{white-space:pre-wrap;margin:8px 0}
+.tools128{display:flex;gap:6px;flex-wrap:wrap}.tools128 button{display:grid;flex:1 1 88px;justify-items:center;align-content:center;padding:10px 4px;border-radius:14px;background:#f3eafa;color:#592789;font-size:12px;font-weight:700}.tools128 i,.tools128 small{display:none!important}
+#quickHistory128 select{width:100%;padding:10px;border:1px solid #e6dbef;border-radius:12px}#quickHistory128 details{margin:10px 0;font-size:13px;overflow-wrap:anywhere}
+#quickHistory128 button{margin:5px;color:#67319c;font-weight:700}
+html.night123 #tab-diario :is(.fold128,#fullLog){background:#251c35;border-color:#49325d}html.night123 #tab-diario :is(.fold128,#fullLog)>summary{color:#f2ebff}
+</style></head>
 <body>
   <div id="kingCover" role="status" aria-label="Dose Certa, versão 1.2.8">
     <img src="./dose-v21-192.png" alt="" width="86" height="86" fetchpriority="high">
@@ -330,7 +346,7 @@
       </div>
       <div id="businessOffer" hidden>
         <div class="offer-top"><b>R$ 10 por mês</b><p>Apareça nas buscas por cidade e especialidade. Mostre seus contatos, redes sociais e modalidade de atendimento. Explore também o Diário PRO.</p></div>
-        <p>Para profissionais de medicina, nutrição, biomedicina, estética e educação física. A divulgação exige credencial conferida, autorização e mensalidade em dia. Sem período gratuito.</p>
+        <p>Para profissionais de medicina, nutrição, biomedicina, estética e educadores físicos (personal trainers). A divulgação exige credencial conferida, autorização e mensalidade em dia. Sem período gratuito.</p>
       </div>
       <p id="proModalStatus" role="status"></p>
       <button id="activateProBtn" class="dc-button" onclick="planAction()">Começar 7 dias grátis</button>
@@ -804,7 +820,7 @@
             <h2 class="text-lg font-extrabold text-slate-900">Diário de Acompanhamento</h2>
             <span class="px-2 py-0.5 rounded-full bg-violet-100 text-violet-900 text-[9px] font-extrabold uppercase">PRO</span>
           </div>
-          <p class="text-xs text-slate-500 mt-0.5">Registre seu dia e compare seus exames ao longo do tempo.</p>
+          <p class="text-xs text-slate-500 mt-0.5">Toque em uma seção para abrir ou recolher.</p>
         </div>
 
         <!-- Banner de acesso ao Dose Certa PRO -->
@@ -825,9 +841,7 @@
 
         <!-- Conteúdo do Diário protegido por sessão local -->
         <div id="diarioContentWrap" class="hidden space-y-4">
-<button type="button" class="dc-button dc-secondary" onclick="switchTab('lembretes')">Minha agenda · treinos, dieta e cuidados</button><div id="tracking"></div>
-        <div class="dc-shortcuts"><button onclick="openPart('diario','diary-goals')">Minha Jornada<small>Metas e objetivos</small></button><button onclick="switchTab('lembretes')">Agenda<small>Planos e lembretes</small></button></div>
-<button class="dc-button dc-secondary" onclick="openReportModal()">Ver relatório de acompanhamento</button>
+<div id="tracking"></div>
 <details id="fullLog"><summary>Registro completo do Diário</summary>
         <!-- Formulário de Registro -->
         <form id="diaryForm" onsubmit="saveDiaryEntry(event)" class="bg-white rounded-3xl p-4 shadow-card border border-slate-100 space-y-3">
@@ -938,14 +952,14 @@
         </form>
 
         </details>
-        <!-- Histórico -->
-        <div class="space-y-2.5">
+        <details id="past128" class="fold128"><summary>Histórico</summary>
+        <div id="quickHistory128"></div><div class="space-y-2.5">
           <h3 class="text-xs font-extrabold text-slate-900 px-1">Histórico de registros</h3>
           <div id="diaryList" class="space-y-2.5"></div>
-        </div>
+        </div></details>
         </div>
         <div id="journeyWrap" class="hidden border-t border-slate-100 pt-4 space-y-3">
-                <div id="diary-goals" class="space-y-4">
+                <details id="goals128" class="fold128"><summary>Minha jornada · metas e objetivos</summary><div id="diary-goals" class="space-y-4">
         <h3 class="text-lg font-extrabold text-slate-900">Minha jornada · metas e objetivos</h3><p class="text-xs text-slate-500">Objetivos pessoais, no seu ritmo e sem comparações.</p>
         <div class="rounded-3xl bg-gradient-to-br from-violet-800 to-purple-600 text-white p-5"><p class="text-lg font-extrabold">Seu progresso não precisa ser linear.</p><p class="text-xs text-purple-100 mt-2">Crie objetivos de bem-estar escolhidos por você, de preferência em conjunto com seu profissional.</p></div>
         <div class="rounded-3xl bg-white p-4 shadow-card space-y-3"><label class="block text-xs font-semibold">Categoria<select id="goalType" class="mt-1 w-full rounded-xl border p-3 text-sm"><option>Emagrecimento</option><option>Ganho muscular</option><option>Saúde e bem-estar</option><option>Atividade física</option><option>Hidratação</option><option>Objetivo personalizado</option></select></label>
@@ -953,7 +967,7 @@
         <div class="grid grid-cols-2 gap-2"><label class="text-xs font-semibold">Valor inicial<input id="goalStart" type="number" step="0.1" class="mt-1 w-full rounded-xl border p-3 text-sm" placeholder="Opcional"></label><label class="text-xs font-semibold">Objetivo<input id="goalTarget" type="number" step="0.1" class="mt-1 w-full rounded-xl border p-3 text-sm" placeholder="Opcional"></label></div>
         <label class="block text-xs font-semibold">Unidade<select id="goalUnit" class="mt-1 w-full rounded-xl border p-3 text-sm"><option>kg</option><option>cm</option><option>minutos</option><option>vezes por semana</option><option>dias</option><option>livre</option></select></label><label class="block text-xs font-semibold">Data desejada<input id="goalDate" type="date" class="mt-1 w-full rounded-xl border p-3 text-sm"></label>
         <button onclick="addGoal()" class="w-full rounded-xl bg-violet-700 py-3 text-sm font-bold text-white">Adicionar objetivo</button></div><div class="rounded-3xl bg-white p-4 shadow-card"><h3 class="font-bold text-sm mb-3">Meus objetivos</h3><div id="goalList" class="space-y-3"></div></div>
-        </div>
+        </div></details>
         </div>
       </section>
 
@@ -1062,7 +1076,7 @@
         <h2 class="text-xl font-extrabold text-slate-900">Minha agenda <span class="dc-pro-tag">PRO</span></h2>
         <p class="text-xs text-slate-500">Cadastre horários definidos por você e pelo seu profissional de saúde.</p>
         <div id="remindersProBanner" class="dc-lock-card"><span class="dc-pro-tag">PRO</span><h3>Organize seus horários</h3><p>Cadastre lembretes pessoais, defina frequência e receba avisos enquanto o aplicativo estiver aberto.</p><button class="dc-button" onclick="openProModal(false)">Ver planos e entrar</button></div>
-        <div id="remindersContent" class="hidden space-y-4">
+        <button class="dc-button dc-secondary" type="button" onclick="switchTab('diario')">← Voltar ao Diário</button><div id="remindersContent" class="hidden space-y-4">
         <div class="rounded-2xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900"><b>Aviso:</b> o Dose Certa não calcula doses nem define horários. Os avisos dependem do aplicativo estar aberto. Notificações em segundo plano ainda não estão disponíveis.</div>
         <div class="rounded-3xl bg-white p-4 shadow-card space-y-3">
           <label class="block text-xs font-semibold">Tipo de compromisso<select id="kind128" class="mt-1 w-full rounded-xl border p-3 text-sm"><option>Lembrete</option><option>Treino</option><option>Plano alimentar</option><option>Tratamento estético</option><option>Outro medicamento</option><option>Consulta</option></select></label><label class="block text-xs font-semibold">Descrição<input id="reminderTitle" maxlength="70" placeholder="Ex.: horário combinado com meu médico" class="mt-1 w-full rounded-xl border p-3 text-sm"></label>
@@ -1078,7 +1092,7 @@
 <div class="dc-card">
 <h3>Buscar profissional</h3>
 <label>Nome ou especialidade<input id="professionalSearch" placeholder="Ex.: endocrinologia" oninput="filterProfessionalInfo()"></label>
-<label>Categoria<select id="professionalCategory" onchange="filterProfessionalInfo()"><option value="">Todas</option><option value="Médico(a)">Médico(a)</option><option value="Nutricionista">Nutricionista</option><option>Biomédico(a)</option><option>Esteticista</option><option value="Educador(a) físico(a)">Educação física · Personal trainer</option></select></label>
+<label>Categoria<select id="professionalCategory" onchange="filterProfessionalInfo()"><option value="">Todas</option><option value="Médico(a)">Médico(a)</option><option value="Nutricionista">Nutricionista</option><option>Biomédico(a)</option><option>Esteticista</option><option value="Educador(a) físico(a)">Educador Físico - Personal Trainer</option></select></label>
 <div class="dc-row"><label>Estado<select id="professionalState" onchange="filterProfessionalInfo()"><option value="">Todos</option><option value="AC">AC — Acre</option><option value="AL">AL — Alagoas</option><option value="AP">AP — Amapá</option><option value="AM">AM — Amazonas</option><option value="BA">BA — Bahia</option><option value="CE">CE — Ceará</option><option value="DF">DF — Distrito Federal</option><option value="ES">ES — Espírito Santo</option><option value="GO">GO — Goiás</option><option value="MA">MA — Maranhão</option><option value="MT">MT — Mato Grosso</option><option value="MS">MS — Mato Grosso do Sul</option><option value="MG">MG — Minas Gerais</option><option value="PA">PA — Pará</option><option value="PB">PB — Paraíba</option><option value="PR">PR — Paraná</option><option value="PE">PE — Pernambuco</option><option value="PI">PI — Piauí</option><option value="RJ">RJ — Rio de Janeiro</option><option value="RN">RN — Rio Grande do Norte</option><option value="RS">RS — Rio Grande do Sul</option><option value="RO">RO — Rondônia</option><option value="RR">RR — Roraima</option><option value="SC">SC — Santa Catarina</option><option value="SP">SP — São Paulo</option><option value="SE">SE — Sergipe</option><option value="TO">TO — Tocantins</option></select></label><label>Cidade<input id="professionalCity" oninput="filterProfessionalInfo()" placeholder="Digite a cidade"></label></div>
 <div id="professionalDirectoryState" class="dc-note" role="status">Carregando diretório...</div>
 <div id="professionalDirectory"></div>
@@ -1096,7 +1110,7 @@
 <details id="networkEditor"><summary style="font-weight:700;cursor:pointer;padding:10px 0">Dados de divulgação</summary>
 <form id="professionalForm" onsubmit="submitProfessionalInterest(event)">
 <label>Nome completo<input id="proName" maxlength="100" required></label>
-<label>Categoria<select id="proCategory" required onchange="updateCouncilHint()"><option value="Médico(a)">Médico(a)</option><option value="Nutricionista">Nutricionista</option><option>Biomédico(a)</option><option>Esteticista</option><option value="Educador(a) físico(a)">Educação física · Personal trainer</option></select></label>
+<label>Categoria<select id="proCategory" required onchange="updateCouncilHint()"><option value="Médico(a)">Médico(a)</option><option value="Nutricionista">Nutricionista</option><option>Biomédico(a)</option><option>Esteticista</option><option value="Educador(a) físico(a)">Educador Físico - Personal Trainer</option></select></label>
 <label>Especialidade / área de atuação<input id="proSpecialty" maxlength="100" required placeholder="Ex.: nutrição clínica"></label>
 <div class="dc-row"><label>Conselho ou certificado<input id="proCouncil" maxlength="24" required placeholder="CRM-SP / CRN-3"></label><label>Registro ou referência pública<input id="proRegistration" maxlength="32" required></label></div>
 <div class="dc-row"><label>Estado<select id="proState" required><option value="">Selecione</option><option value="AC">AC — Acre</option><option value="AL">AL — Alagoas</option><option value="AP">AP — Amapá</option><option value="AM">AM — Amazonas</option><option value="BA">BA — Bahia</option><option value="CE">CE — Ceará</option><option value="DF">DF — Distrito Federal</option><option value="ES">ES — Espírito Santo</option><option value="GO">GO — Goiás</option><option value="MA">MA — Maranhão</option><option value="MT">MT — Mato Grosso</option><option value="MS">MS — Mato Grosso do Sul</option><option value="MG">MG — Minas Gerais</option><option value="PA">PA — Pará</option><option value="PB">PB — Paraíba</option><option value="PR">PR — Paraná</option><option value="PE">PE — Pernambuco</option><option value="PI">PI — Piauí</option><option value="RJ">RJ — Rio de Janeiro</option><option value="RN">RN — Rio Grande do Norte</option><option value="RS">RS — Rio Grande do Sul</option><option value="RO">RO — Rondônia</option><option value="RR">RR — Roraima</option><option value="SC">SC — Santa Catarina</option><option value="SP">SP — São Paulo</option><option value="SE">SE — Sergipe</option><option value="TO">TO — Tocantins</option></select></label><label>Cidade<input id="proCity" maxlength="90" required></label></div>
@@ -1465,7 +1479,7 @@
     }
     function updateHomePanel(){const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};set('homeDiaryCount',isProActive?readList(STORAGE_KEY).length+trackLog().length:'—');set('homeGoalCount',isProActive?readList(GKEY).filter(x=>!x.done).length:'—');set('homeReminderCount',isProActive?readList(RKEY).filter(x=>x.enabled!==false).length:'—');}
     const byId=id=>document.getElementById(id);
-    function openPart(tab,id){switchTab(tab);const target=(id==='diary-goals'&&!isProActive)?'diarioProBanner':id;setTimeout(()=>byId(target)?.scrollIntoView({behavior:'smooth',block:'start'}),180);}
+    function openPart(tab,id){switchTab(tab);if(id==='diary-goals'&&isProActive)byId('goals128').open=true;const target=(id==='diary-goals'&&!isProActive)?'diarioProBanner':id;setTimeout(()=>byId(target)?.scrollIntoView({behavior:'smooth',block:'start'}),180);}
 
     // Medidor educativo: matemática de proporção, sem interpretação clínica.
     function readMeterNumber(value){
@@ -1585,7 +1599,7 @@
     function profileCard(p){
       const card=document.createElement('div');card.className='dc-profile';
       const h=document.createElement('h4');h.textContent=p.name;h.style.fontWeight='700';card.append(h);
-      for(const v of [p.category+' · '+p.specialty,[p.council,p.registration].filter(Boolean).join(' '),[p.city,p.state].filter(Boolean).join(' — '),p.modality,p.address,p.phone?'Telefone: '+p.phone:'',p.whatsapp?'WhatsApp: '+p.whatsapp:'',p.email?'E-mail: '+p.email:'']){
+      for(const v of [category128(p.category)+' · '+p.specialty,[p.council,p.registration].filter(Boolean).join(' '),[p.city,p.state].filter(Boolean).join(' — '),p.modality,p.address,p.phone?'Telefone: '+p.phone:'',p.whatsapp?'WhatsApp: '+p.whatsapp:'',p.email?'E-mail: '+p.email:'']){
         if(!v)continue;const t=document.createElement('p');t.textContent=v;card.append(t);
       }
       for(const [label,v] of [['Instagram',p.instagram],['Site',p.website],['Outra rede',p.social]]){
@@ -1595,11 +1609,12 @@
     }
     function filterProfessionalInfo(){
       const q=norm(byId('professionalSearch').value),city=norm(byId('professionalCity').value),state=byId('professionalState').value,category=byId('professionalCategory').value;
-      const result=publicProfiles.filter(p=>isListed(p)&&(!q||norm([p.name,p.specialty,p.category].join(' ')).includes(q))&&(!city||norm(p.city).includes(city))&&(!state||p.state===state)&&(!category||p.category===category));
+      const result=publicProfiles.filter(p=>isListed(p)&&(!q||norm([p.name,p.specialty,p.category,category128(p.category)].join(' ')).includes(q))&&(!city||norm(p.city).includes(city))&&(!state||p.state===state)&&(!category||p.category===category));
       const out=byId('professionalDirectory');out.replaceChildren();
       byId('professionalDirectoryState').textContent=!directoryAvailable?'Diretório indisponível no momento.':result.length?result.length+' perfil(is) verificado(s).':publicProfiles.length?'Nenhum perfil verificado corresponde aos filtros.':'Ainda não há perfis verificados publicados.';
       result.forEach(p=>out.append(profileCard(p)));
     }
+    function category128(v){return v==='Educador(a) físico(a)'?'Educador Físico - Personal Trainer':v}
     function updateCouncilHint(){const c=byId('proCouncil'),k=byId('proCategory').value;c.placeholder=({Nutricionista:'CRN-3','Biomédico(a)':'CRBM','Educador(a) físico(a)':'CREF'})[k]||'CRM-SP';if(k==='Esteticista')c.value='Certificado';else if(c.value==='Certificado')c.value='';}
     async function submitProfessionalInterest(event){
       if(!isBusiness()){event.preventDefault();return;}
@@ -1658,8 +1673,8 @@
 
   </script>
   <dialog class="dc-sheet" id="foodDialog114" aria-label="Diário alimentar"></dialog><dialog class="dc-sheet" id="trackDialog" aria-labelledby="trackTitle"></dialog>
-  <dialog class="dc-sheet" id="journeyDialog" aria-labelledby="title15"></dialog><link rel="stylesheet" href="./feed.css?v=1.2.8"><script src="./feed.js?v=1.2.8"></script><script src="./journey.js?v=1.2.8"></script><script src="./tracking.js?v=1.2.8"></script><script src="./tesseract.min.js"></script><script src="./update.js?v=1.2.8"></script><link rel="stylesheet" href="./update.css">
-  <script src="./panel.js?v=1.2.8"></script><script src="./qr121.js?v=1.2.8"></script><script src="./care.js?v=1.2.8"></script>
+  <dialog class="dc-sheet" id="journeyDialog" aria-labelledby="title15"></dialog><link rel="stylesheet" href="./feed.css?v=1.2.8"><script src="./feed.js?v=1.2.8b"></script><script src="./journey.js?v=1.2.8"></script><script src="./tracking.js?v=1.2.8b"></script><script src="./tesseract.min.js"></script><script src="./update.js?v=1.2.8b"></script><link rel="stylesheet" href="./update.css">
+  <script src="./panel.js?v=1.2.8b"></script><script src="./qr121.js?v=1.2.8"></script><script src="./care.js?v=1.2.8"></script>
  <dialog class="dc-sheet" id="hub123" aria-labelledby="hubTitle"><header class="dc-sheet-head"><h2 id="hubTitle"></h2><button aria-label="Fechar">×</button></header><section></section></dialog>
  <script src="./hub123.js?v=1.2.8"></script>
   <script>
