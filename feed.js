@@ -512,7 +512,7 @@ function editor(mode,x){
  ${isNew?imagePicker(false):''}
  ${isNew&&entitled()?'<button id="progress17" type="button">＋ Incluir minha evolução</button><div id="preview17"></div>':''}
  ${profile?'':'<label class="dc-accept"><input type="checkbox" name="anon">Publicar como anônimo</label><small class="anon22">Seu nome fica oculto. Fotos e texto podem identificar você.</small>'}
- <p class="fine info22">${remote?reply?'A resposta segue a visibilidade da publicação.':'O filtro automático verifica o texto e a foto antes de publicar.':'Visível apenas neste aparelho.'} Evite dados pessoais e orientações de dose.</p>
+ <p class="fine info22">${remote?reply?'A resposta segue a visibilidade da publicação.':'Fotos de evolução sem camisa ou de biquíni são permitidas. O filtro pode errar. Não publique nudez, pornografia ou drogas ilícitas.':'Visível apenas neste aparelho.'} Evite dados pessoais e orientações de dose.</p>
  <p role="alert"></p><button class="dc-button" type="submit">${remote?(profile?'Salvar perfil':reply?'Responder':'Publicar'):profile?'Salvar perfil':'Publicar aqui'}</button></form>
  ${profile?data.blocked.map((_,i)=>'<button class="unblock17">Desbloquear perfil '+(i+1)+'</button>').join(''):''}`);
  const f=d.querySelector('form'),a=f.elements,err=f.querySelector('[role=alert]'),submit=f.querySelector('[type=submit]');
@@ -581,6 +581,8 @@ function editor(mode,x){
  if(profile)payload.highlight=a.pinEnabled.checked?{title:a.pinTitle.value.trim(),pct:Number(a.pct.value),story:a.story.value.trim()}:null;
  if(profile?payload.name.length<2:!payload.body){err.textContent='Confira o preenchimento.';return}
 
+ const policyText=[payload.name,payload.username,payload.bio,payload.highlight?.title,payload.highlight?.story,payload.body].join(' ').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[01345]/g,c=>({'0':'o','1':'i','3':'e','4':'a','5':'s'})[c])
+ if(/\b(cocaina|crack|heroina|ecstasy|mdma|metanfetamina|maconha|lsd|drogas ilicitas)\b/.test(policyText)&&/\b(vendo|venda|comprar|compro|entrego|delivery|fornecedor|encomenda|oferta|preco|chama|experimentem|usem|recomendo|revendo|disponivel|promocao|vendas|compre|trafico)\b|r\$|💵|📲/.test(policyText)){err.textContent='O Feed não permite oferta, compra ou incentivo ao uso de drogas ilícitas.';return}
  submit.disabled=true;err.textContent='Verificando…';f.inert=true;
  send(payload).then(msg=>{if(d.open){f.inert=false;submit.disabled=false;err.textContent=msg||'Atualize o feed antes de reenviar.'}})
  }
