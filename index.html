@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#351358" />
   <meta name="description" content="Dose Certa: informação, orientação e cuidado sobre medicamentos para controle de peso." />
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="icon" href="./v21-logo-dose-certa.svg" type="image/svg+xml"><link rel="stylesheet" href="./king.css?v=1.2.8"><link rel="preload" href="./v21-king-poses.webp" as="image">
+  <link rel="icon" href="./v21-logo-dose-certa.svg" type="image/svg+xml"><link rel="stylesheet" href="./king.css?v=1.2.9"><link rel="preload" href="./v21-king-poses.webp" as="image">
   <link rel="apple-touch-icon" href="dose-v21-192.png" />
 
   <style>@font-face{font-family:Poppins;font-style:normal;font-weight:400;font-display:swap;src:url("./poppins-latin-400-normal.woff2") format("woff2")}@font-face{font-family:Poppins;font-style:normal;font-weight:500;font-display:swap;src:url("./poppins-latin-500-normal.woff2") format("woff2")}@font-face{font-family:Poppins;font-style:normal;font-weight:600;font-display:swap;src:url("./poppins-latin-600-normal.woff2") format("woff2")}@font-face{font-family:Poppins;font-style:normal;font-weight:700;font-display:swap;src:url("./poppins-latin-700-normal.woff2") format("woff2")}@font-face{font-family:Poppins;font-style:normal;font-weight:800;font-display:swap;src:url("./poppins-latin-800-normal.woff2") format("woff2")}</style>
@@ -256,10 +256,10 @@
     .dc-syringe-visual.compact .barrel{width:145px;height:42px}
 
   </style>
-  <link href="./account.css?v=1.2.8" rel="stylesheet">
-  <script src="./config.js?v=1.2.8"></script>
-<link rel="stylesheet" href="./tracking.css"><link rel="stylesheet" href="./journey.css?v=1.2.8">
-<style>.brand-symbol.brand19 img{position:static;width:100%;height:100%;object-fit:contain}</style><link rel="stylesheet" href="./hub123.css?v=1.2.8"><style>
+  <link href="./account.css?v=1.2.9" rel="stylesheet">
+  <script src="./config.js?v=1.2.9"></script>
+<link rel="stylesheet" href="./tracking.css"><link rel="stylesheet" href="./journey.css?v=1.2.9">
+<style>.brand-symbol.brand19 img{position:static;width:100%;height:100%;object-fit:contain}</style><link rel="stylesheet" href="./hub123.css?v=1.2.9"><style>
 #tab-diario .fold128,#tab-diario #fullLog{border:1px solid #e9e2f3;border-radius:19px;margin:10px 0;background:white;box-shadow:0 3px 12px #3d1b6206;padding:0 16px;scroll-margin-top:90px}
 #tab-diario :is(.fold128,#fullLog)>summary{min-height:60px;display:flex;gap:12px;align-items:center;list-style:none;font-size:14px;font-weight:700;cursor:pointer;color:#301550;padding:13px 0}
 #tab-diario :is(.fold128,#fullLog)>summary::-webkit-details-marker{display:none}
@@ -277,11 +277,11 @@
 html.night123 #tab-diario :is(.fold128,#fullLog){background:#251c35;border-color:#49325d}html.night123 #tab-diario :is(.fold128,#fullLog)>summary{color:#f2ebff}
 </style></head>
 <body>
-  <div id="kingCover" role="status" aria-label="Dose Certa, versão 1.2.8">
+  <div id="kingCover" role="status" aria-label="Dose Certa, versão 1.2.9">
     <img src="./dose-v21-192.png" alt="" width="86" height="86" fetchpriority="high">
     <strong>Dose Certa</strong><span>Seu cuidado, no seu ritmo.</span>
     <i class="king-pose" data-pose="1" aria-hidden="true"></i>
-    <small>Versão 1.2.8</small>
+    <small>Versão 1.2.9</small>
   </div>
   <script>
   (()=>{
@@ -477,6 +477,7 @@ html.night123 #tab-diario :is(.fold128,#fullLog){background:#251c35;border-color
             ];
             let pos=-1;
             function next(){
+              if(window.dc129)return dc129.next();
               pos=(pos+1)%tips.length;
               box.hidden=false;
               king.setAttribute('aria-expanded','true');
@@ -487,7 +488,7 @@ html.night123 #tab-diario :is(.fold128,#fullLog){background:#251c35;border-color
             }
             king.addEventListener('click',next);
             get('kingNext').addEventListener('click',next);
-            get('kingClose').addEventListener('click',()=>{box.hidden=true;king.setAttribute('aria-expanded','false');king.focus({preventScroll:true})});
+            get('kingClose').addEventListener('click',()=>{box.hidden=true;window.hub123?.paint();king.setAttribute('aria-expanded','false');king.focus({preventScroll:true})});
           })();
           </script>
 <div id="homeStats" hidden class="grid grid-cols-3 gap-2 mt-5"><div class="rounded-2xl bg-white/10 p-3"><span class="text-[10px] text-purple-100">Registros</span><b id="homeDiaryCount" class="block text-xl">0</b></div><div class="rounded-2xl bg-white/10 p-3"><span class="text-[10px] text-purple-100">Metas ativas</span><b id="homeGoalCount" class="block text-xl">0</b></div><div class="rounded-2xl bg-white/10 p-3"><span class="text-[10px] text-purple-100">Lembretes</span><b id="homeReminderCount" class="block text-xl">0</b></div></div>
@@ -1128,7 +1129,7 @@ html.night123 #tab-diario :is(.fold128,#fullLog){background:#251c35;border-color
 
 <section class="tab-panel" id="tab-menu" aria-labelledby="menuTitle">
  <div id="moreMenu">
- <div class="heading105"><h2 id="menuTitle">Meu perfil</h2><small>Versão 1.2.8</small></div>
+ <div class="heading105"><h2 id="menuTitle">Meu perfil</h2><small>Versão 1.2.9</small></div>
  <div class="hero105"><div id="initials105" aria-hidden="true">DC</div><div><strong id="menuProfileName">Visitante</strong><p id="menuProfileStatus">Plano gratuito</p></div>
  <div id="social110" hidden><p id="bio110"></p><div><button type="button" onclick="social17.mine(false)">Ver perfil público</button><button type="button" id="edit110" onclick="social17.mine(true)">Editar perfil</button></div></div>
  <button id="menuLoginBtn"  type="button" class="dc-button" onclick="openAccountModal('login')">Entrar ou criar perfil PRO</button><button type="button" id="menuAccount" class="dc-button hidden" onclick="handleHomeAccount()">Meu perfil</button></div>
@@ -1152,7 +1153,7 @@ html.night123 #tab-diario :is(.fold128,#fullLog){background:#251c35;border-color
   </div>
 
 
-  <script src="./account.js?v=1.2.8"></script>
+  <script src="./account.js?v=1.2.9"></script>
   <script>
     /* ================= ESTADO GLOBAL ================= */
     document.addEventListener('DOMContentLoaded', () => { const splash = document.getElementById('landingScreen'); if (splash) splash.remove(); });
@@ -1250,7 +1251,7 @@ html.night123 #tab-diario :is(.fold128,#fullLog){background:#251c35;border-color
       if(tabId==='medicamentos')tabId='guia';
       if(tabId==="home")window.hub123?.paint();
       const target=document.getElementById('tab-'+tabId);if(!target)return;
-      activeTab=tabId;social17.enter(tabId);
+      const restoreY=window.dc129?.navigate(activeTab,tabId)??0;activeTab=tabId;social17.enter(tabId);
       document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));target.classList.add('active');
       const direct=['home','medidor','feed','diario','guia','profissionais'].includes(tabId)?tabId:'menu';
       document.querySelectorAll('.nav-btn').forEach(btn=>{
@@ -1258,7 +1259,7 @@ html.night123 #tab-diario :is(.fold128,#fullLog){background:#251c35;border-color
         if(on)btn.setAttribute('aria-current','page');else btn.removeAttribute('aria-current');
       });
       if(tabId==='diario'&&isProActive)drawTracking();
-      window.scrollTo({top:0,behavior:'smooth'});
+      window.scrollTo({top:restoreY,behavior:'instant'});
     }
     function openMenu(){switchTab('menu')}
     function installFromMenu(){if(deferredInstallPrompt){installAppBtn.click();}else showInstallHelp();}
@@ -1339,9 +1340,9 @@ html.night123 #tab-diario :is(.fold128,#fullLog){background:#251c35;border-color
 
     function saveDiaryEntry(e) {if(!requirePro()){e.preventDefault();return;}
       e.preventDefault();
-      if(byId('dDate').value>day15()){alert('Escolha hoje ou uma data anterior.');return}
-      if(byId('dMed').value==='Sem medicamento'&&(byId('dDose').value||byId('dSite').value!=='Não apliquei hoje')){alert('Confira o medicamento, a dose e o local informados.');return}
-      if(sites15.includes(byId('dSite').value)&&applications115().some(r=>r.at.slice(0,10)===byId('dDate').value&&r.med===byId('dMed').value)){alert('Já existe uma aplicação deste medicamento nessa data. Confira o histórico.');return}
+      if(byId('dDate').value>day15()){dc129.message('Escolha hoje ou uma data anterior.');return}
+      if(byId('dMed').value==='Sem medicamento'&&(byId('dDose').value||byId('dSite').value!=='Não apliquei hoje')){dc129.message('Confira o medicamento, a dose e o local informados.');return}
+      if(sites15.includes(byId('dSite').value)&&applications115().some(r=>r.at.slice(0,10)===byId('dDate').value&&r.med===byId('dMed').value)){dc129.message('Já existe uma aplicação deste medicamento nessa data. Confira o histórico.');return}
       const symptoms = Array.from(document.querySelectorAll('input[name="symptom"]:checked')).map(c => c.value);
 
       const entry = {
@@ -1454,10 +1455,10 @@ html.night123 #tab-diario :is(.fold128,#fullLog){background:#251c35;border-color
     const readList=k=>{try{const a=JSON.parse(localStorage.getItem(k)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}};
     const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     function requestReminderPermission(){if(!requirePro())return;const s=document.getElementById('reminderPermissionStatus');if(!('Notification'in window)){s.textContent='Este navegador não oferece notificações.';return;}Notification.requestPermission().then(p=>s.textContent='Permissão: '+p);}
-    function addReminder(){if(!requirePro())return;let title=document.getElementById('reminderTitle').value.trim(),date=document.getElementById('reminderDate').value,time=document.getElementById('reminderTime').value;if(!title||!date||!time){alert('Preencha descrição, data e horário.');return;}let a=readList(RKEY);a.push({id:Date.now().toString(),title,date,time,repeat:document.getElementById('reminderRepeat').value});localStorage.setItem(RKEY,JSON.stringify(a));document.getElementById('reminderTitle').value='';renderReminders();}
+    function addReminder(){if(!requirePro())return;let title=document.getElementById('reminderTitle').value.trim(),date=document.getElementById('reminderDate').value,time=document.getElementById('reminderTime').value;if(!title||!date||!time){dc129.message('Preencha descrição, data e horário.');return;}let a=readList(RKEY);a.push({id:Date.now().toString(),title,date,time,repeat:document.getElementById('reminderRepeat').value});localStorage.setItem(RKEY,JSON.stringify(a));document.getElementById('reminderTitle').value='';renderReminders();}
     function delReminder(id){if(!requirePro())return;localStorage.setItem(RKEY,JSON.stringify(readList(RKEY).filter(x=>x.id!==id)));renderReminders();}
     function renderReminders(){if(!isProActive)return;let e=document.getElementById('reminderList');if(!e)return;let a=readList(RKEY);e.innerHTML=a.length?a.map(x=>`<div class="rounded-xl border p-3 flex justify-between gap-2"><div><b class="block text-xs">${esc(x.title)}</b><span class="text-[11px] text-slate-500">${esc(x.date)} · ${esc(x.time)} · ${x.repeat==='daily'?'Diário':x.repeat==='weekly'?'Semanal':'Uma vez'}</span></div><button onclick="delReminder('${esc(x.id)}')" class="text-xs text-red-600">Excluir</button></div>`).join(''):'<p class="text-xs text-slate-500">Nenhum lembrete cadastrado.</p>';updateHomePanel();}
-    function addGoal(){if(!requirePro())return;let title=document.getElementById('goalTitle').value.trim();if(!title){alert('Descreva seu objetivo.');return;}let a=readList(GKEY);a.push({id:Date.now().toString(),type:document.getElementById('goalType').value,title,start:document.getElementById('goalStart').value,target:document.getElementById('goalTarget').value,unit:document.getElementById('goalUnit').value,date:document.getElementById('goalDate').value,done:false});localStorage.setItem(GKEY,JSON.stringify(a));document.getElementById('goalTitle').value='';renderGoals();}
+    function addGoal(){if(!requirePro())return;let title=document.getElementById('goalTitle').value.trim();if(!title){dc129.message('Descreva seu objetivo.');return;}let a=readList(GKEY);a.push({id:Date.now().toString(),type:document.getElementById('goalType').value,title,start:document.getElementById('goalStart').value,target:document.getElementById('goalTarget').value,unit:document.getElementById('goalUnit').value,date:document.getElementById('goalDate').value,done:false});localStorage.setItem(GKEY,JSON.stringify(a));document.getElementById('goalTitle').value='';renderGoals();}
     function toggleGoal(id){if(!requirePro())return;let a=readList(GKEY),g=a.find(x=>x.id===id);if(g)g.done=!g.done;localStorage.setItem(GKEY,JSON.stringify(a));renderGoals();}
     function delGoal(id){if(!requirePro())return;localStorage.setItem(GKEY,JSON.stringify(readList(GKEY).filter(x=>x.id!==id)));renderGoals();}
     function saveGoalProgress(id, input){if(!requirePro())return;const a=readList(GKEY),g=a.find(x=>x.id===id);const v=input.value;if(!g||!input.checkValidity())return;g.current=v;localStorage.setItem(GKEY,JSON.stringify(a));renderGoals();}
@@ -1647,7 +1648,7 @@ html.night123 #tab-diario :is(.fold128,#fullLog){background:#251c35;border-color
     const installAppBtn = document.getElementById('installAppBtn');
     const showInstallHelp = () => {
       const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
-      alert(isIOS
+      dc129.message(isIOS
         ? 'Para instalar no iPhone: toque em Compartilhar no Safari e escolha “Adicionar à Tela de Início”.'
         : 'Para instalar: abra este endereço no Chrome do Android, toque no menu ⋮ e escolha “Instalar app” ou “Adicionar à tela inicial”.');
     };
@@ -1673,10 +1674,10 @@ html.night123 #tab-diario :is(.fold128,#fullLog){background:#251c35;border-color
 
   </script>
   <dialog class="dc-sheet" id="foodDialog114" aria-label="Diário alimentar"></dialog><dialog class="dc-sheet" id="trackDialog" aria-labelledby="trackTitle"></dialog>
-  <dialog class="dc-sheet" id="journeyDialog" aria-labelledby="title15"></dialog><link rel="stylesheet" href="./feed.css?v=1.2.8"><script src="./feed.js?v=1.2.8b"></script><script src="./journey.js?v=1.2.8"></script><script src="./tracking.js?v=1.2.8b"></script><script src="./tesseract.min.js"></script><script src="./update.js?v=1.2.8b"></script><link rel="stylesheet" href="./update.css">
-  <script src="./panel.js?v=1.2.8b"></script><script src="./qr121.js?v=1.2.8"></script><script src="./care.js?v=1.2.8"></script>
+  <dialog class="dc-sheet" id="journeyDialog" aria-labelledby="title15"></dialog><link rel="stylesheet" href="./feed.css?v=1.2.9"><script src="./feed.js?v=1.2.9"></script><script src="./journey.js?v=1.2.9"></script><script src="./tracking.js?v=1.2.9"></script><script src="./tesseract.min.js"></script><script src="./update.js?v=1.2.9"></script><link rel="stylesheet" href="./update.css">
+  <script src="./panel.js?v=1.2.9"></script><script src="./qr121.js?v=1.2.9"></script><script src="./care.js?v=1.2.9"></script>
  <dialog class="dc-sheet" id="hub123" aria-labelledby="hubTitle"><header class="dc-sheet-head"><h2 id="hubTitle"></h2><button aria-label="Fechar">×</button></header><section></section></dialog>
- <script src="./hub123.js?v=1.2.8"></script>
+ <script src="./hub123.js?v=1.2.9"></script>
   <script>
     
     // Boot inicial
@@ -1688,5 +1689,5 @@ html.night123 #tab-diario :is(.fold128,#fullLog){background:#251c35;border-color
     document.getElementById('reminderDate').value = day15();
     renderReminders(); renderGoals(); updateHomePanel(); loadProfessionalDirectory(); checkReminders(); setInterval(checkReminders,15000);
   </script>
-<script src="./rotina128.js?v=1.2.8"></script></body>
+<script src="./rotina128.js?v=1.2.9"></script><link rel="stylesheet" href="./inicio129.css?v=1.2.9"><script src="./inicio129.js?v=1.2.9"></script></body>
 </html>
