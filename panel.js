@@ -165,10 +165,11 @@
   const data=await r.json()
   if(!valid(n))throw Error()
   if(!r.ok){
-   if([401,403].includes(r.status)&&token&&dlg.open&&['publish','push','hide','summary'].includes(op)){
+   if([401,403].includes(r.status)&&token&&dlg.open&&['publish','hide','summary'].includes(op)){
     await renewPanel126()
     throw Error('Confirme o acesso administrativo de novo. Confira os avisos antes de repetir o envio.')
    }
+   if(op==='push'&&[401,403].includes(r.status))throw Error('Autorização administrativa vencida. Feche e reabra o painel. Sua conta continua separada do painel.')
    throw Error(data.error||'Não foi possível concluir.')
   }
   return data
@@ -181,7 +182,7 @@
   info=await rpc('status',{sub:sub?{endpoint:sub.endpoint}:null})
   admin.hidden=!info.admin
   const latest=info.news?.[0]
-  const newer=latest?.version&&latest.version.localeCompare('1.2.6','pt-BR',{numeric:true})>0
+  const newer=latest?.version&&latest.version.localeCompare('1.2.8','pt-BR',{numeric:true})>0
   banner.hidden=!latest
   banner.textContent=latest?(latest.version?(newer?'Nova versão ':'Versão ')+latest.version:'Comunicado')+' · '+latest.body.slice(0,72)+(latest.body.length>72?'…':''):''
   return {reg,sub}
@@ -375,7 +376,7 @@
   d.setAttribute('aria-label','Sobre o Dose Certa')
   const a=el('div',d,null,'dc-card')
   a.style.cssText='max-height:82dvh;overflow:auto;line-height:1.6;font-size:14px'
-  const h=el('div',a,null,'dc-sheet-head');el('h2',h,'Dose Certa • 1.2.6')
+  const h=el('div',a,null,'dc-sheet-head');el('h2',h,'Dose Certa • 1.2.8')
   const close=el('button',h,'×');close.setAttribute('aria-label','Fechar');close.onclick=()=>d.close()
   d.onclose=()=>d.remove()
   function group(label,paragraphs){
@@ -400,6 +401,7 @@
    'Proteja sua senha e o autenticador. Publique apenas conteúdo autorizado. Não divulgue dados de terceiros, prescrições, comércio irregular ou material ofensivo. A equipe pode remover publicações ou suspender o acesso após análise.',
    'Cortesias não geram cobranças. Preços apresentados no teste são informativos. As condições comerciais precisam ser revistas antes do lançamento.'])
   group('Histórico de versões',[
+   '1.2.8 • Agenda, avisos por aparelho e Central de Conhecimento.',
    '1.2.6 • Feed, visibilidade, capas, objetivos, Medidor e acesso administrativo.',
    '1.2.5 • Guia do King, resumo semanal, lembretes de backup e gráficos por data.',
    '1.2.4 • Backup em arquivo, evolução por período, conquistas e histórico de consultas.',
@@ -430,16 +432,7 @@
   msg.textContent='';body.replaceChildren()
   const a=card('Avisos neste aparelho')
   line(a,'Os lembretes pessoais têm uma configuração separada.')
-  if(reg?.pushManager&&info.key&&window.Notification){
-   const on=info.enabled
-   btn(a,on?'Desativar comunicados push':'Ativar comunicados push',async()=>{
-    const n=epoch
-    if(!on&&await Notification.requestPermission()!=='granted')throw Error('Permita notificações nas configurações do navegador.')
-    const s=sub||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:info.key})
-    if(!valid(n))return
-    await rpc(on?'unsubscribe':'subscribe',{sub:s.toJSON()});await updates()
-   })
-  }else line(a,'Push indisponível neste navegador.')
+  btn(a,'Configurar notificações',()=>{dlg.close();window.alerts128?.()})
   for(const x of info.news)notice(x,false)
   if(!info.news.length)line(body,'Ainda não há comunicados.')
  }
@@ -482,11 +475,13 @@
   if(op==='push')msg.textContent='Enviando comunicado…'
   const res=await rpc(op,args)
   if(!valid(n))return
-  try{await change(tab,page,search)}catch(e){
-   if(op!=='push')throw e
-   msg.textContent=res.accepted+' de '+res.total+' envios aceitos. Atualize o painel para conferir.';return
+  if(op==='push'){
+   const send=body.querySelector('[data-news-id="'+args.id+'"]')
+   if(send){send.disabled=true;send.textContent='Envio solicitado'}
+   msg.textContent=res.accepted+' de '+res.total+' envios aceitos pelo serviço.'
+   return
   }
-  msg.textContent=op==='push'?res.accepted+' de '+res.total+' envios aceitos pelo serviço.':'Alteração salva.'
+  await change(tab,page,search);msg.textContent='Alteração salva.'
  }
  function create(){
   const a=el('details',card());el('summary',a,'＋ Criar conta de teste')
@@ -549,10 +544,10 @@
  }
  function compose(data){
   const a=card('Novo comunicado')
-  line(a,'Visível para contas conectadas. O envio de push é opcional e separado.')
-  const submit=form(a,'Publicar no app',()=>act('publish',{body:t.value.trim(),version:v.value.trim()},'Publicar','Publicar para todas as contas?'))
-  const f=a.lastChild,t=input(f,'Mensagem','textarea');t.maxLength=400;t.minLength=3;t.rows=3
-  const v=input(f,'Versão anunciada (opcional)');v.required=false;v.placeholder='1.2.6';v.pattern='[0-9]{1,3}[.][0-9]{1,3}[.][0-9]{1,3}'
+  line(a,'Ao enviar push, a mensagem ficará pública, inclusive para visitantes. Não inclua informações pessoais.')
+  const submit=form(a,'Publicar no app',()=>act('publish',{body:'[Público] '+t.value.trim(),version:v.value.trim()},'Publicar','Publicar para todas as contas?'))
+  const f=a.lastChild,t=input(f,'Mensagem','textarea');t.maxLength=390;t.minLength=3;t.rows=3
+  const v=input(f,'Versão anunciada (opcional)');v.required=false;v.placeholder='1.2.8';v.pattern='[0-9]{1,3}[.][0-9]{1,3}[.][0-9]{1,3}'
   el('small',f,'Anunciar a versão não atualiza o código. O app mostra os cinco avisos mais recentes.')
   submit()
   line(body,data.devices+' inscrição(ões) de push')
@@ -563,7 +558,7 @@
   el('small',a,date(x.created));line(a,x.body)
   if(manage){
    if(x.sent)el('small',a,'Envio solicitado em '+date(x.sent))
-   else if(send)btn(a,'Enviar push',()=>act('push',{id:x.id},'Enviar','Enviar uma notificação a todos os aparelhos inscritos? Esse envio só pode ser feito uma vez.'),'primary')
+   else if(send&&x.body.startsWith('[Público] '))btn(a,'Enviar push',()=>act('push',{id:x.id},'Enviar','Publicar para visitantes e enviar a todos os aparelhos inscritos? Esse envio só pode ser feito uma vez.'),'primary').dataset.newsId=x.id
    btn(a,'Ocultar',()=>act('hide',{id:x.id},'Ocultar','Retirar este comunicado do app?'))
   }
  }
