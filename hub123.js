@@ -1,8 +1,8 @@
 window.hub123=(()=>{
  const home=byId('tab-home'),bell=byId('bell123'),dlg=byId('hub123'),body=dlg.querySelector('section'),hero=home.querySelector('#king').closest('#tab-home>div')
- const defaults={theme:'light',agenda:true,med:true,quiz:true,shortcuts:true,quick:true,links:true,first:false}
+ const defaults={stats129:true,quick129:true,alerts129:true,hide129:false,theme:'light',agenda:true,med:true,quiz:true,shortcuts:true,quick:true,links:true,first:false}
  const modules={med:home.querySelector(':scope>.bg-gradient-to-br'),quiz:home.querySelector(':scope>button[onclick*="papo"]'),shortcuts:home.querySelector('.dc-shortcuts'),quick:home.querySelector(':scope>.grid'),links:home.querySelector(':scope>.space-y-3')}
- const labels={agenda:'Resumo da agenda',first:'Agenda antes do King',med:'Medidor virtual',quiz:'Papo Reto',shortcuts:'IMC e contracepção',quick:'Conhecimento e Diário',links:'Lembretes, jornada e rede'}
+ const labels={stats129:'Evolução e metas PRO',quick129:'Ações rápidas',alerts129:'Últimos avisos',hide129:'Ocultar dados pessoais no início',agenda:'Resumo da agenda',first:'Agenda antes do King',med:'Medidor virtual',quiz:'Papo Reto',shortcuts:'IMC e contracepção',quick:'Conhecimento e Diário',links:'Lembretes, jornada e rede'}
  const who=()=>member?.id||'guest',pref=()=> 'dc123.settings.'+who()
  let uid='',cache={},stamp=0,epoch=0,offline=false,screen='',prefs,filter='Tudo'
  const media=matchMedia('(prefers-color-scheme: dark)')
@@ -108,10 +108,12 @@ window.hub123=(()=>{
   if(!prefs)return
   box.replaceChildren()
   const line=node('div','',box);line.className='line123'
-  node('h3','Minha agenda',line);btn('Personalizar',settings,line)
-  if(!member){node('p','Entre para acompanhar seus compromissos.',box);btn('Entrar',()=>openAccountModal('login'),box);return}
+  node('h3','Minha agenda',line);if(!window.dc129)btn('Personalizar',settings,line)
+  box.hidden=!prefs.agenda||!member
+  if(!member)return
   const rows=agenda()
-  if(rows.length)item(rows[0],box)
+  if(prefs.hide129)node('p','Detalhes ocultos.',box)
+  else if(rows.length)for(const x of rows.filter((x,i)=>!i||x.date===day15()).slice(0,3))item(x,box)
   else node('p',offline?'Agenda online indisponível.':!stamp?'Consultando agenda…':'Nenhum compromisso próximo.',box)
   btn('Ver agenda →',showAgenda,box)
   if(entitled()){const w=btn('Minha semana',()=>week(),box);w.style.marginLeft='16px'}
@@ -175,7 +177,8 @@ window.hub123=(()=>{
   if(uid!==who())return
   if(openWeek&&openWeek.hidden===!!entitled())intro()
   summary()
-  const rows=alerts().filter(x=>x.unread)
+  const all=alerts(),rows=all.filter(x=>x.unread)
+  window.dc129?.paint({prefs,hero,box,settings,all,agenda:agenda()})
   for(const n of [bell,...document.querySelectorAll('.dc-nav .nav-btn')]){
    const count=rows.filter(x=>n===bell||(x.tab==='news'?'menu':x.tab)===n.dataset.tab).length
    n.classList.toggle('dot123',!!count)
@@ -215,7 +218,7 @@ window.hub123=(()=>{
   const start=!stored(key125('intro'))&&(!member||entitled()&&!trackLog().length&&!getDiaryEntries().length&&!readList(GKEY).length)
   openWeek.hidden=!entitled()
   byId('backupFreq125').hidden=!entitled()
-  byId('new125').classList.toggle('dot123',!!member&&stored(key125('release'))!=='1.2.8')
+  byId('new125').classList.toggle('dot123',!!member&&stored(key125('release'))!=='1.2.9')
   welcome.hidden=!start
   if(!start)return
   hero.after(welcome)
@@ -317,8 +320,8 @@ window.hub123=(()=>{
  }
  function releases(){
   title('Novidades','news125')
-  persist(key125('release'),'1.2.8');byId('new125').classList.remove('dot123')
-  node('small','VERSÃO 1.2.8');btn('Conferir frasco e seringa',closeGo(()=>switchTab('medidor'))).className='dc-button dc-secondary'
+  persist(key125('release'),'1.2.9');byId('new125').classList.remove('dot123')
+  node('small','VERSÃO 1.2.9');node('h3','Seu início, do seu jeito');node('p','Personalize os atalhos, o resumo e os avisos. Toque no King para conhecer as novas dicas.');btn('Personalizar início',settings);btn('Conferir frasco e seringa',closeGo(()=>switchTab('medidor'))).className='dc-button dc-secondary'
   node('h3','Agenda, notificações e conhecimento');btn('Notificações neste aparelho',closeGo(()=>alerts128()));btn('Central de Conhecimento',closeGo(()=>switchTab('guia')));if(entitled())btn('Minha agenda',closeGo(()=>switchTab('lembretes')))
   for(const [name,desc,go] of [
    ['Comunidade','Escolha quem vê o post, pesquise publicações e use uma foto pública como capa.',closeGo(()=>switchTab('feed'))],
