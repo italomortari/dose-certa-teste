@@ -16,7 +16,7 @@ const getExams=()=>trackLog().filter(x=>x.kind==='bio').reverse();
 function clearTracking(){food114.reset();end15();closeReportModal();
  byId('trackDialog').close();byId('trackDialog').replaceChildren();trackOwner='';
  range124=['',''];metric='weight';period=0;whichHistory='all';selectedExam=previousExam=savedMessage='';focusPoint=-1;
- byId('fullLog').open=false;
+ byId('fullLog').open=false;if(byId('past128')){byId('past128').open=false;byId('goals128').open=false;byId('quickHistory128').replaceChildren()}
 }
 function nextReminder14(){
  const now=new Date(),list=[];
@@ -106,6 +106,8 @@ function drawTracking(){
  if(!entitled())return;
  const log=trackLog(),dose=log.filter(x=>x.kind==='dose').at(-1);
 
+ const root128=byId('tracking')
+ const opened=new Set([...root128.querySelectorAll(':scope > details[open]')].map(d=>d.id.slice(5)))
  byId('tracking').innerHTML=`
  ${savedMessage?'<div role="status" class="saved14">'+savedMessage+'</div>':''}
  <div class="summary14"><div id="next14">${nextReminder14()}</div><button onclick="switchTab('lembretes')">Meus lembretes <span style="float:right">→</span></button></div>
@@ -114,7 +116,7 @@ function drawTracking(){
  <div class="block14"><div class="between"><h3>Evolução</h3><small id="count14"></small></div><select id="metric14" aria-label="Indicador de evolução" onchange="metric=this.value;focusPoint=-1;graph14()">${Object.keys(bioFields).map(k=>`<option value="${k}">${fieldTitle(k)}</option>`).join('')}</select><div id="trend14"></div></div>
  <div class="block14"><h3>Histórico rápido</h3>${dose?'<p>Última dose registrada aqui · '+time14(dose.at)+'<br>'+esc(describe14(dose))+'</p>':''}<select id="historyChoice" aria-label="Filtrar registros" onchange="whichHistory=this.value;history14()"><option value="all">Todos os registros rápidos</option>${Object.entries(labels14).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select><div id="history14"></div></div>`;
  savedMessage='';byId('metric14').value=metric;byId('historyChoice').value=whichHistory;
- compare14();graph14();history14();food114.render();
+ compare14();graph14();history14();food114.render();if(byId('quickHistory128'))groupDiary128(opened);
 }
 function controls14(x){return `<button class="plain14" onclick="trackerForm('${x.kind}','${x.id}')">Editar</button><button class="plain14" onclick="remove14('${x.id}')">Excluir</button>`}
 function history14(){
@@ -190,3 +192,69 @@ function graph14(){
  draw(focusPoint<0?last:focusPoint);
 }
 byId('trackDialog').addEventListener('close',()=>{if(!byId('trackDialog').open)byId('trackDialog').replaceChildren()});
+
+// Each section keeps the original form, event handlers and account-scoped storage.
+function groupDiary128(opened){
+ const root=byId('tracking'),quick=root.querySelector('.actions14'),next=root.querySelector('.summary14')
+ const [dose,weight,symptom]=quick.children, tools=[...root.querySelector('.dock15').children]
+ const award=root.querySelector('details.block14'),low=root.querySelector('.low115')
+ const bio=byId('bio14').parentElement, graph=byId('metric14').parentElement,history=byId('history14').parentElement
+ const parts=document.createDocumentFragment()
+ function el(tag,text,cls){const node=document.createElement(tag);if(text)node.textContent=text;if(cls)node.className=cls;return node}
+ function section(key,title,hint,icon){
+  const d=el('details',null,'fold128'),s=el('summary'),c=el('div',null,'body128'),name=el('span')
+  d.id='fold-'+key;d.open=opened.has(key)
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg')
+  svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true')
+  const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d',icon);svg.append(path)
+  name.append(el('b',title),el('small',hint));s.append(svg,name);d.append(s,c);parts.append(d)
+  if(key==='graph')d.ontoggle=()=>{if(d.open&&d.isConnected&&entitled())graph14()}
+  return c
+ }
+ function button(box,text,action){
+  const b=el('button',text,'dc-button dc-secondary');b.type='button';b.onclick=action;box.append(b)
+ }
+ function schedule(kind,id){
+  if(!requirePro())return
+  switchTab('lembretes');byId('cancelEdit23').click();renderReminders()
+  if(id){const edit=[...byId('reminderList').querySelectorAll('button')].find(b=>b.dataset.edit128===id);if(edit)edit.click()}
+  else{const select=byId('kind128');select.value=kind;select.dispatchEvent(new Event('change'))}
+  byId('kind128').scrollIntoView({block:'center'})
+ }
+ const plans=readList(RKEY)
+ function plan(box,kind,label,tip){
+  box.append(el('p',tip))
+  button(box,'＋ '+label,()=>schedule(kind))
+  for(const r of plans.filter(r=>r.kind128===kind)){
+   const item=el('article',null,'plan128'),dt=next23(r)
+   item.append(el('b',r.title),el('small',dt?'Próximo · '+dt.toLocaleDateString('pt-BR')+' às '+r.time:'Encerrado · '+r.date.split('-').reverse().join('/')))
+   if(r.notes128)item.append(el('p',r.notes128))
+   button(item,'Editar na agenda',()=>schedule(kind,r.id));box.append(item)
+  }
+ }
+ function actions(box,...buttons){
+  const row=el('div',null,'tools128')
+  for(const b of buttons){b.type='button';row.append(b)}
+  box.append(row)
+ }
+ const food=section('food','Alimentação e água','Refeições, hidratação e plano alimentar','M4 3v6a3 3 0 0 0 6 0V3 M7 3v18 M19 3q-5 2-5 11h5 M19 3v18')
+ plan(food,'Plano alimentar','Adicionar plano alimentar','Guarde o plano da nutricionista. Registre abaixo o que consumiu.')
+ food.append(byId('food114'))
+ section('bio','Bioimpedância','Importar exame e comparar medidas','M5 3h14v18H5z M8 8q4-4 8 0 M12 10l2-3 M9 16h6').append(bio)
+ const ev=section('graph','Evolução','Peso, gráficos e fotos','M3 4v16h18 M6 15l5-6 4 3 6-8')
+ actions(ev,weight,tools[2]);ev.append(graph)
+ plan(section('training','Treinos','Exercícios, séries e repetições','M2 10v4 M5 6v12 M8 8v8 M8 12h8 M16 8v8 M19 6v12 M22 10v4'),'Treino','Adicionar treino','Copie a ficha do personal no campo de orientações e escolha quando treinar.')
+ plan(section('procedure','Procedimentos','Tratamentos estéticos e sessões','M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5Z'),'Tratamento estético','Adicionar procedimento','Anote o procedimento, o profissional e os cuidados combinados.')
+ const care=section('care','Acompanhamento médico','Consultas, sintomas e relatórios','M9 3h6v6h6v6h-6v6H9v-6H3V9h6z')
+ plan(care,'Consulta','Agendar consulta','Guarde perguntas e orientações para a próxima consulta.')
+ actions(care,symptom);button(care,'Gerar relatório de acompanhamento',openReportModal)
+ if(remote)button(care,'Abrir acompanhamento com profissional',()=>byId('care120').click())
+ const meds=section('meds','Medicamentos','Registrar dose, estoque e outros remédios','M4 12L12 4a5.66 5.66 0 0 1 8 8l-8 8a5.66 5.66 0 0 1-8-8 M8 8l8 8')
+ actions(meds,dose,tools[1],tools[3]);if(low)meds.append(low)
+ plan(meds,'Outro medicamento','Lembrar outro medicamento','Use o nome do medicamento como descrição e siga a orientação recebida.')
+ const agenda=section('agenda','Agenda e lembretes','Calendário e próximos horários','M3 6h18v15H3z M3 10h18 M7 3v5 M17 3v5')
+ actions(agenda,tools[0]);agenda.append(next);button(agenda,'＋ Novo lembrete',()=>schedule('Lembrete'))
+ byId('quickHistory128').replaceChildren(history)
+ if(award){award.className='fold128';award.id='fold-awards';award.open=opened.has('awards');parts.append(award)}
+ root.querySelector('.dock15').remove();quick.remove();root.append(parts)
+}
