@@ -148,9 +148,21 @@
   try{await fn()}catch(e){if(valid(n))msg.textContent=e.message||'Tente novamente.'}
   finally{if(n===epoch)lock(false)}
  }
+ // Compare session identifiers only to avoid revoking the app's own
+ // session after token rotation. Authorization remains server-side.
+ function separateSession(access){
+  const current=stored(sessionKey,sessionStorage)?.access
+  if(!access||access===current)return false
+  if(!current)return true
+  const session=a=>JSON.parse(atob(a.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).session_id
+  try{
+   const panelId=session(access),appId=session(current)
+   return panelId&&appId&&panelId!==appId
+  }catch{return false}
+ }
  function leave(){
   epoch++;clearTimeout(timer);lock(false)
-  resume126=false;if(token&&token!==stored(sessionKey,sessionStorage)?.access)fetch(config.url+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:config.publishableKey,Authorization:'Bearer '+token}}).catch(()=>{})
+  resume126=false;if(separateSession(token))fetch(config.url+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:config.publishableKey,Authorization:'Bearer '+token}}).catch(()=>{})
   token=null;body.replaceChildren();nav.replaceChildren();msg.textContent=''
  }
  dlg.oncancel=e=>{if(locked)e.preventDefault()}
@@ -165,11 +177,11 @@
   const data=await r.json()
   if(!valid(n))throw Error()
   if(!r.ok){
-   if([401,403].includes(r.status)&&token&&dlg.open&&['publish','hide','summary'].includes(op)){
+   if([401,403].includes(r.status)&&token&&dlg.open&&['publish','hide','summary','push'].includes(op)){
     await renewPanel126()
     throw Error('Confirme o acesso administrativo de novo. Confira os avisos antes de repetir o envio.')
    }
-   if(op==='push'&&[401,403].includes(r.status))throw Error('Autorização administrativa vencida. Feche e reabra o painel. Sua conta continua separada do painel.')
+   if(op==='push'&&[401,403].includes(r.status))throw Error('Autorização administrativa vencida. Confira os avisos antes de repetir o envio.')
    throw Error(data.error||'Não foi possível concluir.')
   }
   return data
@@ -182,7 +194,7 @@
   info=await rpc('status',{sub:sub?{endpoint:sub.endpoint}:null})
   admin.hidden=!info.admin
   const latest=info.news?.[0]
-  const newer=latest?.version&&latest.version.localeCompare('1.2.8','pt-BR',{numeric:true})>0
+  const newer=latest?.version&&latest.version.localeCompare('1.2.9','pt-BR',{numeric:true})>0
   banner.hidden=!latest
   banner.textContent=latest?(latest.version?(newer?'Nova versão ':'Versão ')+latest.version:'Comunicado')+' · '+latest.body.slice(0,72)+(latest.body.length>72?'…':''):''
   return {reg,sub}
@@ -261,7 +273,7 @@
  async function renewPanel126(){
   clearTimeout(timer)
   const old=token;token=null
-  if(old&&old!==stored(sessionKey,sessionStorage)?.access)fetch(config.url+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:config.publishableKey,Authorization:'Bearer '+old}}).catch(()=>{})
+  if(separateSession(old))fetch(config.url+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:config.publishableKey,Authorization:'Bearer '+old}}).catch(()=>{})
   resume126=tab==='news';nav.replaceChildren()
   await reauth('admin')
  }
@@ -376,7 +388,7 @@
   d.setAttribute('aria-label','Sobre o Dose Certa')
   const a=el('div',d,null,'dc-card')
   a.style.cssText='max-height:82dvh;overflow:auto;line-height:1.6;font-size:14px'
-  const h=el('div',a,null,'dc-sheet-head');el('h2',h,'Dose Certa • 1.2.8')
+  const h=el('div',a,null,'dc-sheet-head');el('h2',h,'Dose Certa • 1.2.9')
   const close=el('button',h,'×');close.setAttribute('aria-label','Fechar');close.onclick=()=>d.close()
   d.onclose=()=>d.remove()
   function group(label,paragraphs){
@@ -401,6 +413,7 @@
    'Proteja sua senha e o autenticador. Publique apenas conteúdo autorizado. Não divulgue dados de terceiros, prescrições, comércio irregular ou material ofensivo. A equipe pode remover publicações ou suspender o acesso após análise.',
    'Cortesias não geram cobranças. Preços apresentados no teste são informativos. As condições comerciais precisam ser revistas antes do lançamento.'])
   group('Histórico de versões',[
+   '1.2.9 • Início personalizável, navegação e dicas do King.',
    '1.2.8 • Agenda, avisos por aparelho e Central de Conhecimento.',
    '1.2.6 • Feed, visibilidade, capas, objetivos, Medidor e acesso administrativo.',
    '1.2.5 • Guia do King, resumo semanal, lembretes de backup e gráficos por data.',
@@ -547,7 +560,7 @@
   line(a,'Ao enviar push, a mensagem ficará pública, inclusive para visitantes. Não inclua informações pessoais.')
   const submit=form(a,'Publicar no app',()=>act('publish',{body:'[Público] '+t.value.trim(),version:v.value.trim()},'Publicar','Publicar para todas as contas?'))
   const f=a.lastChild,t=input(f,'Mensagem','textarea');t.maxLength=390;t.minLength=3;t.rows=3
-  const v=input(f,'Versão anunciada (opcional)');v.required=false;v.placeholder='1.2.8';v.pattern='[0-9]{1,3}[.][0-9]{1,3}[.][0-9]{1,3}'
+  const v=input(f,'Versão anunciada (opcional)');v.required=false;v.placeholder='1.2.9';v.pattern='[0-9]{1,3}[.][0-9]{1,3}[.][0-9]{1,3}'
   el('small',f,'Anunciar a versão não atualiza o código. O app mostra os cinco avisos mais recentes.')
   submit()
   line(body,data.devices+' inscrição(ões) de push')
