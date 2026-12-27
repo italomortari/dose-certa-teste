@@ -19,6 +19,18 @@ async function alerts128(){
  msg.textContent=install128?'No iPhone com iOS 16.4 ou posterior, abra o link no Safari. Toque em Compartilhar → Adicionar à Tela de Início. Abra pelo ícone e volte a Perfil → Notificações neste aparelho.':!available?'Este navegador não oferece notificações. Use o app instalado e verifique a versão do sistema.':Notification.permission==='denied'?denied:'Escolha os avisos que deseja receber neste aparelho.'
  try{
   const reg=available?await Promise.race([navigator.serviceWorker.ready,new Promise(resolve=>setTimeout(resolve,4500))]):null
+  if(reg){
+   const test=line('Testar neste aparelho',box,'button');test.className='dc-button dc-secondary'
+   test.onclick=async()=>{
+    test.disabled=true
+    try{
+     if(Notification.permission!=='granted'){msg.textContent=Notification.permission==='denied'?denied:'Ative uma categoria de avisos primeiro.';return}
+     await reg.showNotification('Dose Certa',{body:'Teste local de notificações.',tag:'dc-local-test'})
+     msg.textContent='Teste local solicitado. Ele verifica a exibição no aparelho, sem testar a entrega pelo servidor.'
+    }catch{msg.textContent='Confira a permissão de notificações do aparelho.'}
+    finally{test.disabled=false}
+   }
+  }
   let sub=await reg?.pushManager.getSubscription().catch(()=>null)
   const info=await visitor128('check',sub)
   if(!d.open)return
