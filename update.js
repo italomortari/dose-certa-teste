@@ -289,7 +289,12 @@ const alarm23=(()=>{
  const kind=byId('kind128')||document.createElement('select');if(!kind.options.length)kind.add(new Option('Lembrete'))
  const notes=document.createElement('textarea');notes.id='notes128';notes.maxLength=2500
  const box128=document.createElement('label');box128.className='block text-xs font-semibold';box128.textContent='Plano ou orientações recebidas (opcional)';box128.append(notes);label.after(box128)
+ const planOnly=()=>['Treino','Plano alimentar','Tratamento estético'].includes(kind.value)
+ const clockHint=document.createElement('p');clockHint.textContent='Para guardar apenas o plano, deixe o horário em branco. Para receber um lembrete, preencha o horário e a frequência.';clockHint.className='text-xs text-violet-700';box128.after(clockHint)
  kind.onchange=()=>{
+  clockHint.hidden=!planOnly()
+  title.placeholder=({'Treino':'Ex.: Treino A','Plano alimentar':'Ex.: Plano de segunda a sexta','Tratamento estético':'Nome do procedimento','Consulta':'Nome da consulta','Outro medicamento':'Nome do medicamento'})[kind.value]||'Descrição do lembrete'
+  document.querySelector('[onclick="addReminder()"]').textContent=planOnly()?'Salvar plano':'Salvar lembrete'
   label.hidden=kind.selectedIndex!==0
   notes.placeholder=['Detalhes para consultar depois','Treino A · exercícios, séries, repetições e descanso','Refeição, alimentos, porções e substituições','Procedimento, profissional e cuidados','Copie as orientações da receita','Profissional, local e perguntas'][kind.selectedIndex]||''
  };kind.onchange()
@@ -393,14 +398,15 @@ const alarm23=(()=>{
  function add(){
   if(!requirePro())return;
   const r=current(),list=readList(RKEY);
-  if(!r.title||!r.date||!r.time)return notice('Preencha a descrição, a data e o horário.');
+  if(planOnly()&&!r.time){r.enabled=false;r.repeat='once';r.days=0;r.date=r.date||day15();if(!r.title)return notice('Preencha a descrição do plano.')}
+  else if(!r.title||!r.date||!r.time)return notice('Preencha a descrição, a data e o horário.');
   if(r.repeat==='custom'&&!days.checkValidity())return notice('Escolha um intervalo inteiro de 1 a 3650 dias.');
-  if(!next23(r))return notice('Escolha um horário futuro.');
+  if(r.enabled!==false&&!next23(r))return notice('Escolha um horário futuro.');
   if(!edit&&list.length>=40)return notice('Limite de 40 lembretes neste teste.');
   if(edit){const i=list.findIndex(a=>a.id===edit);if(i<0)return reset();list[i]={...r,id:edit}}
   else list.push({...r,id:crypto.randomUUID()});
-  persist(RKEY,list);reset();notice('Lembrete salvo neste navegador.');render();
-  if(!enabled()||!allowed())prompt10(true)
+  persist(RKEY,list);reset();notice(r.enabled===false?'Plano salvo no Diário, sem lembrete.':'Lembrete salvo neste navegador.');render();
+  if(r.enabled!==false&&(!enabled()||!allowed()))prompt10(true)
  }
  function render(){
   if(!entitled())return;
@@ -413,12 +419,12 @@ const alarm23=(()=>{
    card.innerHTML='<b></b><p class="text-xs"></p><p class="text-xs font-bold text-violet-700"></p><div style="display:flex;gap:20px;margin-top:8px"><button class="text-xs font-bold text-violet-700">Editar</button><button class="text-xs text-red-600">Excluir</button></div>';
    card.firstChild.textContent=[r.med115||r.kind128,r.title].filter(Boolean).join(' · ');
    if(r.notes128){const more=document.createElement('details'),sum=document.createElement('summary');sum.textContent='Ver plano';more.append(sum,document.createTextNode(r.notes128));card.append(more)}
-   card.children[1].textContent=(i===1?'Todos os dias':i?'A cada '+i+' dias':'Uma vez')+' · '+r.time;
-   card.children[2].textContent=dt?'Próximo · '+date14(local14(dt)):'Encerrado';
+   card.children[1].textContent=r.enabled===false?'Plano sem lembrete':(i===1?'Todos os dias':i?'A cada '+i+' dias':'Uma vez')+' · '+r.time;
+   card.children[2].textContent=r.enabled===false?'':dt?'Próximo · '+date14(local14(dt)):'Encerrado';
    const [change,remove]=card.querySelectorAll('button');
    change.dataset.edit128=r.id;change.onclick=()=>{edit=r.id;kind.value=r.kind128||'Lembrete';kind.onchange();notes.value=r.notes128||'';med.value=r.med115||'';title.value=r.title;time.value=r.time;date.value=r.date;days.value=r.days||'';repeat.value=r.repeat;preview();title.focus();save.textContent='Salvar alterações'};
    change.addEventListener('click',()=>byId('cancelEdit23').hidden=false);
-   remove.onclick=async()=>{const k=RKEY;if(await ask23('Excluir este lembrete?','Excluir')&&k===RKEY&&entitled()){if(edit===r.id)reset();persist(k,readList(k).filter(x=>x.id!==r.id));render()}};
+   remove.onclick=async()=>{const k=RKEY;if(await ask23('Excluir este item da agenda?','Excluir')&&k===RKEY&&entitled()){if(edit===r.id)reset();persist(k,readList(k).filter(x=>x.id!==r.id));render()}};
    box.append(card)
   }
   sync();updateHomePanel();if(activeTab==='diario')drawTracking()
