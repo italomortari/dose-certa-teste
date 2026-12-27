@@ -453,8 +453,8 @@ async function refreshMember(boot=false){
   try{updated=await api('account')}catch(err){
    if(!err.invalid||!same()||!session.refresh||!session.access||busy)throw err;
    const current=stored(sessionKey,sessionStorage);
-   if(current.refresh!==session.refresh)throw err;
-   persist(sessionKey,{...current,until:0},sessionStorage);
+   // Uma chamada simultânea pode já ter renovado a sessão.
+   if(current.access===session.access)persist(sessionKey,{...current,until:0},sessionStorage);
    updated=await api('account')
   }
   if(!same()||busy||(!boot&&member?.id!==updated.id)||(boot&&member))return;
@@ -470,7 +470,7 @@ async function refreshMember(boot=false){
   }
  }catch(e){
   if(!busy&&same()){
-   if(e.invalid&&stored(sessionKey,sessionStorage)?.refresh===session.refresh&&stored(sessionKey,sessionStorage)?.access===session.access){logoutDemo();byId('homeAccessText').textContent='Sua sessão expirou. Entre novamente para continuar.'}
+   if(e.invalid&&(!session.device||stored(rememberKey)?.refresh===session.refresh)&&stored(sessionKey,sessionStorage)?.refresh===session.refresh&&stored(sessionKey,sessionStorage)?.access===session.access){logoutDemo();byId('homeAccessText').textContent='Sua sessão expirou. Entre novamente para continuar.'}
    else if(boot&&!member){
     hint.textContent='Não foi possível conectar. Tentar novamente';
     clearTimeout(retry101);retry101=setTimeout(retryLogin101,8000)
