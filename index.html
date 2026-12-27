@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#351358" />
   <meta name="description" content="Dose Certa: informação, orientação e cuidado sobre medicamentos para controle de peso." />
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="icon" href="./v21-logo-dose-certa.svg" type="image/svg+xml"><link rel="stylesheet" href="./king.css?v=1.2.6"><link rel="preload" href="./v21-king-poses.webp" as="image">
+  <link rel="icon" href="./v21-logo-dose-certa.svg" type="image/svg+xml"><link rel="stylesheet" href="./king.css?v=1.2.8"><link rel="preload" href="./v21-king-poses.webp" as="image">
   <link rel="apple-touch-icon" href="dose-v21-192.png" />
 
   <style>@font-face{font-family:Poppins;font-style:normal;font-weight:400;font-display:swap;src:url("./poppins-latin-400-normal.woff2") format("woff2")}@font-face{font-family:Poppins;font-style:normal;font-weight:500;font-display:swap;src:url("./poppins-latin-500-normal.woff2") format("woff2")}@font-face{font-family:Poppins;font-style:normal;font-weight:600;font-display:swap;src:url("./poppins-latin-600-normal.woff2") format("woff2")}@font-face{font-family:Poppins;font-style:normal;font-weight:700;font-display:swap;src:url("./poppins-latin-700-normal.woff2") format("woff2")}@font-face{font-family:Poppins;font-style:normal;font-weight:800;font-display:swap;src:url("./poppins-latin-800-normal.woff2") format("woff2")}</style>
@@ -256,16 +256,16 @@
     .dc-syringe-visual.compact .barrel{width:145px;height:42px}
 
   </style>
-  <link href="./account.css?v=1.2.6" rel="stylesheet">
-  <script src="./config.js?v=1.2.6"></script>
-<link rel="stylesheet" href="./tracking.css"><link rel="stylesheet" href="./journey.css?v=1.2.6">
-<style>.brand-symbol.brand19 img{position:static;width:100%;height:100%;object-fit:contain}</style><link rel="stylesheet" href="./hub123.css?v=1.2.6"></head>
+  <link href="./account.css?v=1.2.8" rel="stylesheet">
+  <script src="./config.js?v=1.2.8"></script>
+<link rel="stylesheet" href="./tracking.css"><link rel="stylesheet" href="./journey.css?v=1.2.8">
+<style>.brand-symbol.brand19 img{position:static;width:100%;height:100%;object-fit:contain}</style><link rel="stylesheet" href="./hub123.css?v=1.2.8"></head>
 <body>
-  <div id="kingCover" role="status" aria-label="Dose Certa, versão 1.2.6">
+  <div id="kingCover" role="status" aria-label="Dose Certa, versão 1.2.8">
     <img src="./dose-v21-192.png" alt="" width="86" height="86" fetchpriority="high">
     <strong>Dose Certa</strong><span>Seu cuidado, no seu ritmo.</span>
     <i class="king-pose" data-pose="1" aria-hidden="true"></i>
-    <small>Versão 1.2.6</small>
+    <small>Versão 1.2.8</small>
   </div>
   <script>
   (()=>{
@@ -310,7 +310,7 @@
         <p id="accountStatus" role="status"></p>
         <button id="accountSubmit" type="submit" class="dc-button">Entrar</button>
       </form>
-      <button class="dc-button dc-secondary" id="accountAlternate" type="button" onclick="switchAccountKind()">Sou médico ou nutricionista</button>
+      <button class="dc-button dc-secondary" id="accountAlternate" type="button" onclick="switchAccountKind()">Sou profissional</button>
       <button class="dc-link" id="backPlans" type="button" onclick="openProModal()">Ver planos</button>
       <p class="fine">Teste online · Use um e-mail válido e dados fictícios. O Diário fica neste aparelho.</p>
     </div>
@@ -320,7 +320,7 @@
       <div class="dc-sheet-head"><h2 id="planHeading">Dose Certa PRO</h2><button type="button" onclick="closeProModal()" aria-label="Fechar">×</button></div>
       <div class="dc-segment"><button id="personalTab" onclick="planView(false)">Pessoal</button><button id="businessTab" onclick="planView(true)">Profissional</button></div>
       <div id="personalOffer">
-        <div class="offer-top"><b id="trialHeadline">7 dias grátis</b><p>Compare exames de bioimpedância, acompanhe metas e registre doses e sintomas no Diário.</p></div>
+        <div class="offer-top"><b id="trialHeadline">7 dias grátis</b><p>Organize treinos e refeições, programe lembretes e compare seus exames. Leve um relatório em PDF à consulta.</p></div>
         <div class="prices" role="group" aria-label="Período de assinatura">
           <button id="monthly" onclick="pickPlan('monthly')"><span>Mensal</span><b>R$ 10<small>/mês</small></b><small>Cobrança mensal</small></button>
           <button id="annual" onclick="pickPlan('annual')"><span>Anual <em>−20%</em></span><b>R$ 8<small>/mês</small></b><small>R$ 96 por ano</small></button>
@@ -329,8 +329,8 @@
         <p class="fine">O Medidor, o IMC, os guias e a busca na Rede continuam gratuitos e sem cadastro.</p>
       </div>
       <div id="businessOffer" hidden>
-        <div class="offer-top"><b>R$ 10 por mês</b><p>Divulgue seu atendimento na Rede. Pacientes encontram sua especialidade, localização e contatos.</p></div>
-        <p>Exclusivo para médicos e nutricionistas. A divulgação exige registro conferido, autorização e mensalidade em dia. Sem período gratuito.</p>
+        <div class="offer-top"><b>R$ 10 por mês</b><p>Apareça nas buscas por cidade e especialidade. Mostre seus contatos, redes sociais e modalidade de atendimento. Explore também o Diário PRO.</p></div>
+        <p>Para profissionais de medicina, nutrição, biomedicina, estética e educação física. A divulgação exige credencial conferida, autorização e mensalidade em dia. Sem período gratuito.</p>
       </div>
       <p id="proModalStatus" role="status"></p>
       <button id="activateProBtn" class="dc-button" onclick="planAction()">Começar 7 dias grátis</button>
@@ -449,7 +449,7 @@
           <script>
           (()=>{
             const get=id=>document.getElementById(id),king=get('king'),box=get('kingTips');
-            const tips=[
+            const tips=['Em Minha agenda, guarde a ficha de treino e defina os dias de repetição.','Em Perfil, abra Notificações neste aparelho para ativar os comunicados.','Toque em CDC para conhecer os princípios ativos.',
               'Toque no Diário, no centro da barra, para registrar como foi seu dia.',
               'No Diário PRO, toque em + Exame para importar uma foto da bioimpedância. Confira os valores antes de salvar.',
               'O calendário do Diário reúne registros e lembretes. Toque em uma data para ver os detalhes.',
@@ -467,7 +467,7 @@
               get('kingText').hidden=false;
               get('kingText').textContent=tips[pos];
               get('kingCount').textContent=(pos+1)+' de '+tips.length;
-              king.querySelector('.king-pose').dataset.pose=String((pos+1)%4);
+              king.querySelector('.king-pose').dataset.pose=String((pos+1)%4);king.dataset.theme=String((pos+1)%8);
             }
             king.addEventListener('click',next);
             get('kingNext').addEventListener('click',next);
@@ -701,14 +701,28 @@
           <a class="dc-source" href="https://www.gov.br/anvisa/pt-br/assuntos/noticias-anvisa/2025/anvisa-esclarece-sobre-proibicao-de-ingresso-de-canetas-emagrecedoras" target="_blank" rel="noopener noreferrer">Anvisa — proibição de ingresso de produtos irregulares</a>
           <a class="dc-source" href="https://www.gov.br/anvisa/pt-br/assuntos/noticias-anvisa/2026/retatrutida-ainda-nao-esta-aprovada-para-uso-em-nenhum-lugar-do-mundo" target="_blank" rel="noopener noreferrer">Anvisa — situação regulatória da retatrutida</a>
           <a class="dc-source" href="https://www.lilly.com/news/stories/what-to-know-about-retatrutide" target="_blank" rel="noopener noreferrer">Fabricante — informações sobre retatrutida</a>
-          <button class="dc-button dc-secondary" onclick="switchTab('medicamentos')">Medicamentos e dispositivos</button>
+          <button class="dc-button dc-secondary" onclick="switchTab('guia')">Central de Conhecimento</button>
           <button class="dc-button dc-secondary" onclick="switchTab('informacoes')">Biblioteca de fontes</button>
         </div>
 
       </section>
 
-      <section id="tab-medicamentos" class="tab-panel space-y-4">
-        <h2 class="text-xl font-extrabold text-slate-900">Medicamentos e dispositivos</h2>
+      <section id="tab-guia" class="tab-panel space-y-4">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">Central de Conhecimento</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Conteúdos educativos, medicamentos, segurança, evidências e fontes confiáveis.</p>
+        </div>
+
+<article class="dc-card" id="pharma128"><h3>Como agem os medicamentos?</h3>
+<p>Toque em um princípio ativo para entender sua ação. As indicações variam conforme o produto. Confirme a bula com seu médico ou farmacêutico.</p>
+<details><summary>Tirzepatida</summary>Ativa os receptores de GIP e GLP-1. Participa da regulação da glicose e pode aumentar a saciedade.</details>
+<details><summary>Semaglutida</summary>Ativa o receptor de GLP-1. Pode reduzir o apetite e ajuda a regular a glicose. Há diferentes apresentações.</details>
+<details><summary>Liraglutida</summary>Também ativa o receptor de GLP-1 e atua nos sinais de fome e saciedade. As apresentações têm indicações próprias.</details>
+<details><summary>Orlistate</summary>Reduz a ação das enzimas que digerem gorduras no intestino. Assim, parte da gordura ingerida deixa de ser absorvida.</details>
+<details><summary>Naltrexona + bupropiona</summary>Combina dois medicamentos que atuam em circuitos cerebrais ligados à fome e à recompensa alimentar.</details>
+<details><summary>Sibutramina</summary>Atua no sistema nervoso central, aumentando a saciedade. Há restrições cardiovasculares e controle de prescrição.</details>
+<a class="dc-source" href="https://www.niddk.nih.gov/health-information/weight-management/prescription-medications-treat-overweight-obesity/" target="_blank" rel="noopener">Como funcionam · NIDDK</a>
+<a class="dc-source" href="https://www.gov.br/anvisa/pt-br/assuntos/noticias-anvisa/2018/sibutramina-e-remedios-para-emagrecer-entenda" target="_blank" rel="noopener">Sibutramina · Anvisa</a></article>
         <button class="dc-button dc-secondary" onclick="switchTab('medidor')">Abrir Medidor Interativo</button>
         <div class="dc-card">
           <h3>Entenda o seu medicamento</h3>
@@ -719,15 +733,6 @@
           <button class="dc-button" onclick="openPart('guia','pregnancyCard')">Gravidez e anticoncepcionais</button>
           <button class="dc-button dc-secondary" onclick="switchTab('informacoes')">Bulas e fontes oficiais</button>
         </div>
-      </section>
-
-      <!-- ==================== ABA 3: GUIA REGULATÓRIO & FASE 3 ==================== -->
-      <section id="tab-guia" class="tab-panel space-y-4">
-        <div>
-          <h2 class="text-lg font-extrabold text-slate-900">Central de Conhecimento</h2>
-          <p class="text-xs text-slate-500 mt-0.5">Conteúdos educativos, medicamentos, segurança, evidências e fontes confiáveis.</p>
-        </div>
-
         <button onclick="switchTab('informacoes')" class="w-full text-left rounded-2xl p-4 bg-gradient-to-r from-emerald-800 to-green-700 text-white"><b>📚 Biblioteca de fontes oficiais</b><span class="block text-xs text-emerald-100 mt-1">Bulas, ANVISA, diretrizes e estudos científicos →</span></button>
         <div class="rounded-2xl border border-violet-100 bg-violet-50 p-3 text-xs text-violet-900"><b>Como usar esta central:</b> comece pelas orientações de segurança, confira a bula específica do produto e converse com um profissional habilitado antes de qualquer decisão clínica.</div>
         <!-- NOVA SEÇÃO REGULATÓRIA (ANVISA & IMPORTADOS) -->
@@ -820,8 +825,8 @@
 
         <!-- Conteúdo do Diário protegido por sessão local -->
         <div id="diarioContentWrap" class="hidden space-y-4">
-<div id="tracking"></div>
-        <div class="dc-shortcuts"><button onclick="openPart('diario','diary-goals')">Minha Jornada<small>Metas e objetivos</small></button><button onclick="switchTab('lembretes')">Meus lembretes<small>Horários e frequência</small></button></div>
+<button type="button" class="dc-button dc-secondary" onclick="switchTab('lembretes')">Minha agenda · treinos, dieta e cuidados</button><div id="tracking"></div>
+        <div class="dc-shortcuts"><button onclick="openPart('diario','diary-goals')">Minha Jornada<small>Metas e objetivos</small></button><button onclick="switchTab('lembretes')">Agenda<small>Planos e lembretes</small></button></div>
 <button class="dc-button dc-secondary" onclick="openReportModal()">Ver relatório de acompanhamento</button>
 <details id="fullLog"><summary>Registro completo do Diário</summary>
         <!-- Formulário de Registro -->
@@ -1054,13 +1059,13 @@
 
 
       <section id="tab-lembretes" class="tab-panel space-y-4">
-        <h2 class="text-xl font-extrabold text-slate-900">Meus lembretes <span class="dc-pro-tag">PRO</span></h2>
+        <h2 class="text-xl font-extrabold text-slate-900">Minha agenda <span class="dc-pro-tag">PRO</span></h2>
         <p class="text-xs text-slate-500">Cadastre horários definidos por você e pelo seu profissional de saúde.</p>
         <div id="remindersProBanner" class="dc-lock-card"><span class="dc-pro-tag">PRO</span><h3>Organize seus horários</h3><p>Cadastre lembretes pessoais, defina frequência e receba avisos enquanto o aplicativo estiver aberto.</p><button class="dc-button" onclick="openProModal(false)">Ver planos e entrar</button></div>
         <div id="remindersContent" class="hidden space-y-4">
         <div class="rounded-2xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900"><b>Aviso:</b> o Dose Certa não calcula doses nem define horários. Os avisos dependem do aplicativo estar aberto. Notificações em segundo plano ainda não estão disponíveis.</div>
         <div class="rounded-3xl bg-white p-4 shadow-card space-y-3">
-          <label class="block text-xs font-semibold">Descrição<input id="reminderTitle" maxlength="70" placeholder="Ex.: horário combinado com meu médico" class="mt-1 w-full rounded-xl border p-3 text-sm"></label>
+          <label class="block text-xs font-semibold">Tipo de compromisso<select id="kind128" class="mt-1 w-full rounded-xl border p-3 text-sm"><option>Lembrete</option><option>Treino</option><option>Plano alimentar</option><option>Tratamento estético</option><option>Outro medicamento</option><option>Consulta</option></select></label><label class="block text-xs font-semibold">Descrição<input id="reminderTitle" maxlength="70" placeholder="Ex.: horário combinado com meu médico" class="mt-1 w-full rounded-xl border p-3 text-sm"></label>
           <div class="grid grid-cols-2 gap-2"><label class="text-xs font-semibold">Data<input id="reminderDate" type="date" class="mt-1 w-full rounded-xl border p-3 text-sm"></label><label class="text-xs font-semibold">Horário<input id="reminderTime" type="time" class="mt-1 w-full rounded-xl border p-3 text-sm"></label></div>
           <label class="block text-xs font-semibold">Frequência<select id="reminderRepeat" class="mt-1 w-full rounded-xl border p-3 text-sm"><option value="once">Uma vez</option><option value="daily">Diária</option><option value="weekly">Semanal</option></select></label>
           <button onclick="requestReminderPermission()" class="text-xs font-bold text-emerald-700">Ativar notificações neste dispositivo</button>
@@ -1069,15 +1074,15 @@
               </div>
       </section>
       <section id="tab-profissionais" class="tab-panel space-y-4">
-<div style="background:linear-gradient(140deg,#281154,#6830a8);color:white;padding:20px;border-radius:24px"><h2 style="font-size:20px;font-weight:800">Rede de profissionais</h2><p style="font-size:13px;margin-top:6px">Encontre médicos e nutricionistas por localização e especialidade.</p></div>
+<div style="background:linear-gradient(140deg,#281154,#6830a8);color:white;padding:20px;border-radius:24px"><h2 style="font-size:20px;font-weight:800">Rede de profissionais</h2><p style="font-size:13px;margin-top:6px">Encontre profissionais por localização e especialidade.</p></div>
 <div class="dc-card">
 <h3>Buscar profissional</h3>
 <label>Nome ou especialidade<input id="professionalSearch" placeholder="Ex.: endocrinologia" oninput="filterProfessionalInfo()"></label>
-<label>Categoria<select id="professionalCategory" onchange="filterProfessionalInfo()"><option value="">Todas</option><option value="Médico(a)">Médico(a)</option><option value="Nutricionista">Nutricionista</option></select></label>
+<label>Categoria<select id="professionalCategory" onchange="filterProfessionalInfo()"><option value="">Todas</option><option value="Médico(a)">Médico(a)</option><option value="Nutricionista">Nutricionista</option><option>Biomédico(a)</option><option>Esteticista</option><option value="Educador(a) físico(a)">Educação física · Personal trainer</option></select></label>
 <div class="dc-row"><label>Estado<select id="professionalState" onchange="filterProfessionalInfo()"><option value="">Todos</option><option value="AC">AC — Acre</option><option value="AL">AL — Alagoas</option><option value="AP">AP — Amapá</option><option value="AM">AM — Amazonas</option><option value="BA">BA — Bahia</option><option value="CE">CE — Ceará</option><option value="DF">DF — Distrito Federal</option><option value="ES">ES — Espírito Santo</option><option value="GO">GO — Goiás</option><option value="MA">MA — Maranhão</option><option value="MT">MT — Mato Grosso</option><option value="MS">MS — Mato Grosso do Sul</option><option value="MG">MG — Minas Gerais</option><option value="PA">PA — Pará</option><option value="PB">PB — Paraíba</option><option value="PR">PR — Paraná</option><option value="PE">PE — Pernambuco</option><option value="PI">PI — Piauí</option><option value="RJ">RJ — Rio de Janeiro</option><option value="RN">RN — Rio Grande do Norte</option><option value="RS">RS — Rio Grande do Sul</option><option value="RO">RO — Rondônia</option><option value="RR">RR — Roraima</option><option value="SC">SC — Santa Catarina</option><option value="SP">SP — São Paulo</option><option value="SE">SE — Sergipe</option><option value="TO">TO — Tocantins</option></select></label><label>Cidade<input id="professionalCity" oninput="filterProfessionalInfo()" placeholder="Digite a cidade"></label></div>
 <div id="professionalDirectoryState" class="dc-note" role="status">Carregando diretório...</div>
 <div id="professionalDirectory"></div>
-<p>A Rede exibe anúncios pagos de médicos e nutricionistas com registro conferido.</p>
+<p>A Rede exibe anúncios pagos de profissionais com credencial conferida.</p>
 </div>
 <div class="dc-card" id="networkPanel">
 <h3>Área profissional <span>R$ 10/mês</span></h3>
@@ -1091,9 +1096,9 @@
 <details id="networkEditor"><summary style="font-weight:700;cursor:pointer;padding:10px 0">Dados de divulgação</summary>
 <form id="professionalForm" onsubmit="submitProfessionalInterest(event)">
 <label>Nome completo<input id="proName" maxlength="100" required></label>
-<label>Categoria<select id="proCategory" required onchange="updateCouncilHint()"><option value="Médico(a)">Médico(a)</option><option value="Nutricionista">Nutricionista</option></select></label>
+<label>Categoria<select id="proCategory" required onchange="updateCouncilHint()"><option value="Médico(a)">Médico(a)</option><option value="Nutricionista">Nutricionista</option><option>Biomédico(a)</option><option>Esteticista</option><option value="Educador(a) físico(a)">Educação física · Personal trainer</option></select></label>
 <label>Especialidade / área de atuação<input id="proSpecialty" maxlength="100" required placeholder="Ex.: nutrição clínica"></label>
-<div class="dc-row"><label>Conselho e região<input id="proCouncil" maxlength="24" required placeholder="CRM-SP / CRN-3"></label><label>Número de registro<input id="proRegistration" maxlength="32" required></label></div>
+<div class="dc-row"><label>Conselho ou certificado<input id="proCouncil" maxlength="24" required placeholder="CRM-SP / CRN-3"></label><label>Registro ou referência pública<input id="proRegistration" maxlength="32" required></label></div>
 <div class="dc-row"><label>Estado<select id="proState" required><option value="">Selecione</option><option value="AC">AC — Acre</option><option value="AL">AL — Alagoas</option><option value="AP">AP — Amapá</option><option value="AM">AM — Amazonas</option><option value="BA">BA — Bahia</option><option value="CE">CE — Ceará</option><option value="DF">DF — Distrito Federal</option><option value="ES">ES — Espírito Santo</option><option value="GO">GO — Goiás</option><option value="MA">MA — Maranhão</option><option value="MT">MT — Mato Grosso</option><option value="MS">MS — Mato Grosso do Sul</option><option value="MG">MG — Minas Gerais</option><option value="PA">PA — Pará</option><option value="PB">PB — Paraíba</option><option value="PR">PR — Paraná</option><option value="PE">PE — Pernambuco</option><option value="PI">PI — Piauí</option><option value="RJ">RJ — Rio de Janeiro</option><option value="RN">RN — Rio Grande do Norte</option><option value="RS">RS — Rio Grande do Sul</option><option value="RO">RO — Rondônia</option><option value="RR">RR — Roraima</option><option value="SC">SC — Santa Catarina</option><option value="SP">SP — São Paulo</option><option value="SE">SE — Sergipe</option><option value="TO">TO — Tocantins</option></select></label><label>Cidade<input id="proCity" maxlength="90" required></label></div>
 <label>Endereço profissional (opcional)<input id="proAddress" maxlength="180" placeholder="Rua, número, bairro"></label>
 <label>Modalidade<select id="proModality"><option>Presencial</option><option>Teleatendimento</option><option>Presencial e teleatendimento</option></select></label>
@@ -1109,12 +1114,12 @@
 
 <section class="tab-panel" id="tab-menu" aria-labelledby="menuTitle">
  <div id="moreMenu">
- <div class="heading105"><h2 id="menuTitle">Meu perfil</h2><small>Versão 1.2.6</small></div>
+ <div class="heading105"><h2 id="menuTitle">Meu perfil</h2><small>Versão 1.2.8</small></div>
  <div class="hero105"><div id="initials105" aria-hidden="true">DC</div><div><strong id="menuProfileName">Visitante</strong><p id="menuProfileStatus">Plano gratuito</p></div>
  <div id="social110" hidden><p id="bio110"></p><div><button type="button" onclick="social17.mine(false)">Ver perfil público</button><button type="button" id="edit110" onclick="social17.mine(true)">Editar perfil</button></div></div>
  <button id="menuLoginBtn"  type="button" class="dc-button" onclick="openAccountModal('login')">Entrar ou criar perfil PRO</button><button type="button" id="menuAccount" class="dc-button hidden" onclick="handleHomeAccount()">Meu perfil</button></div>
  <button hidden type="button" class="dc-button dc-secondary" id="personal122" onclick="if(pro122())openAccountModal('edit',false)">Meus dados pessoais do PRO</button>
- <div class="start125"><button id="guide125" class="dc-button dc-secondary">Guia do King</button><button id="new125" class="dc-button dc-secondary">Novidades</button><button id="week125" hidden class="dc-button dc-secondary">Resumo semanal</button><button id="backupFreq125" hidden class="dc-button dc-secondary">Lembrete de backup</button></div>
+ <button type="button" class="dc-button dc-secondary" onclick="alerts128()">Notificações neste aparelho</button><div class="start125"><button id="guide125" class="dc-button dc-secondary">Guia do King</button><button id="new125" class="dc-button dc-secondary">Novidades</button><button id="week125" hidden class="dc-button dc-secondary">Resumo semanal</button><button id="backupFreq125" hidden class="dc-button dc-secondary">Lembrete de backup</button></div>
  <button id="edit123" class="dc-button dc-secondary" type="button">Aparência e início</button>
  <button id="care120"  hidden class="dc-button dc-secondary" type="button"></button>
  <details style="margin:12px 0" id="backups124" class="dc-menu-group" hidden><summary>Backup e restauração</summary>
@@ -1129,11 +1134,11 @@
     </main>
 
     <!-- NAVEGAÇÃO INFERIOR FIXA -->
-<nav class="dc-nav" aria-label="Navegação principal"><button type="button" onclick="switchTab('home')" data-tab="home" class="nav-btn text-brand" aria-current="page"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Início</span></button><button type="button" onclick="switchTab('medidor')" data-tab="medidor" class="nav-btn"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-6 10a1.3 1.3 0 0 0 1.2 2h13.6a1.3 1.3 0 0 0 1.2-2L14 9V3M8 14h8M7 17h3M14 18h3"/></svg><span>Medidor</span></button><button type="button" onclick="switchTab('feed')" data-tab="feed" class="nav-btn"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 11a9 9 0 0 1-12 9l-6 1 1-6a9 9 0 1 1 17-4ZM8 10h8m-8 4h5"/></svg><span>Feed</span></button><button type="button" onclick="switchTab('diario')" data-tab="diario" class="nav-btn"><span class="dc-diary-icon"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M6 3h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M8 2v4M16 2v4M4 9h16m-12 6 3 3 5-5"/></svg></span><span>Diário</span></button><button type="button" onclick="switchTab('medicamentos')" aria-label="Medicamentos" data-tab="medicamentos" class="nav-btn"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m8.5 14.5 7-7"/><path d="M6 18.5a5 5 0 0 1-.5-7.5l5.5-5.5a5 5 0 0 1 7.5 7L13 19a5 5 0 0 1-7-.5Z"/></svg><span>Medicamentos</span></button><button type="button" onclick="switchTab('profissionais')" data-tab="profissionais" class="nav-btn"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v1"/></svg><span>Rede</span></button><button type="button" onclick="openMenu()" data-tab="menu" class="nav-btn" id="moreMenuBtn" aria-controls="tab-menu"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 6 0 0 1 16 0v2"/></svg><span>Perfil</span></button></nav>
+<nav class="dc-nav" aria-label="Navegação principal"><button type="button" onclick="switchTab('home')" data-tab="home" class="nav-btn text-brand" aria-current="page"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Início</span></button><button type="button" onclick="switchTab('medidor')" data-tab="medidor" class="nav-btn"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-6 10a1.3 1.3 0 0 0 1.2 2h13.6a1.3 1.3 0 0 0 1.2-2L14 9V3M8 14h8M7 17h3M14 18h3"/></svg><span>Medidor</span></button><button type="button" onclick="switchTab('feed')" data-tab="feed" class="nav-btn"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 11a9 9 0 0 1-12 9l-6 1 1-6a9 9 0 1 1 17-4ZM8 10h8m-8 4h5"/></svg><span>Feed</span></button><button type="button" onclick="switchTab('diario')" data-tab="diario" class="nav-btn"><span class="dc-diary-icon"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M6 3h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M8 2v4M16 2v4M4 9h16m-12 6 3 3 5-5"/></svg></span><span>Diário</span></button><button type="button" onclick="switchTab('guia')" aria-label="Central de Conhecimento" data-tab="guia" class="nav-btn"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m8.5 14.5 7-7"/><path d="M6 18.5a5 5 0 0 1-.5-7.5l5.5-5.5a5 5 0 0 1 7.5 7L13 19a5 5 0 0 1-7-.5Z"/></svg><span>CDC</span></button><button type="button" onclick="switchTab('profissionais')" data-tab="profissionais" class="nav-btn"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v1"/></svg><span>Rede</span></button><button type="button" onclick="openMenu()" data-tab="menu" class="nav-btn" id="moreMenuBtn" aria-controls="tab-menu"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 6 0 0 1 16 0v2"/></svg><span>Perfil</span></button></nav>
   </div>
 
 
-  <script src="./account.js?v=1.2.6"></script>
+  <script src="./account.js?v=1.2.8"></script>
   <script>
     /* ================= ESTADO GLOBAL ================= */
     document.addEventListener('DOMContentLoaded', () => { const splash = document.getElementById('landingScreen'); if (splash) splash.remove(); });
@@ -1228,11 +1233,12 @@
     let activeTab='home';
 
     function switchTab(tabId) {
+      if(tabId==='medicamentos')tabId='guia';
       if(tabId==="home")window.hub123?.paint();
       const target=document.getElementById('tab-'+tabId);if(!target)return;
       activeTab=tabId;social17.enter(tabId);
       document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));target.classList.add('active');
-      const direct=['home','medidor','feed','diario','medicamentos','profissionais'].includes(tabId)?tabId:'menu';
+      const direct=['home','medidor','feed','diario','guia','profissionais'].includes(tabId)?tabId:'menu';
       document.querySelectorAll('.nav-btn').forEach(btn=>{
         const on=btn.dataset.tab===direct;btn.classList.toggle('text-brand',on);btn.classList.toggle('text-slate-400',!on);
         if(on)btn.setAttribute('aria-current','page');else btn.removeAttribute('aria-current');
@@ -1273,8 +1279,8 @@
       const p=document.createElement('p');p.textContent=topic.text;el.append(p);
       const link=document.createElement('a');link.className='dc-source';link.href=topic.source;link.target='_blank';link.rel='noopener noreferrer';link.textContent=topic.label;el.append(link);
       const action=document.createElement('button');action.className='dc-button dc-secondary';
-      action.textContent=topic.action==='sos'?'Ver sinais de alerta':topic.action==='pregnancy'?'Ver cuidados reprodutivos':'Abrir guia de medicamentos';
-      action.onclick=()=>topic.action==='sos'?openEmergencyModal():topic.action==='pregnancy'?openPart('guia','pregnancyCard'):switchTab('medicamentos');el.append(action);
+      action.textContent=topic.action==='sos'?'Ver sinais de alerta':topic.action==='pregnancy'?'Ver cuidados reprodutivos':'Abrir Central de Conhecimento';
+      action.onclick=()=>topic.action==='sos'?openEmergencyModal():topic.action==='pregnancy'?openPart('guia','pregnancyCard'):switchTab('guia');el.append(action);
     }
 
     function openEmergencyModal(text) {
@@ -1594,7 +1600,7 @@
       byId('professionalDirectoryState').textContent=!directoryAvailable?'Diretório indisponível no momento.':result.length?result.length+' perfil(is) verificado(s).':publicProfiles.length?'Nenhum perfil verificado corresponde aos filtros.':'Ainda não há perfis verificados publicados.';
       result.forEach(p=>out.append(profileCard(p)));
     }
-    function updateCouncilHint(){byId('proCouncil').placeholder=byId('proCategory').value==='Nutricionista'?'Ex.: CRN-3':'Ex.: CRM-SP';}
+    function updateCouncilHint(){const c=byId('proCouncil'),k=byId('proCategory').value;c.placeholder=({Nutricionista:'CRN-3','Biomédico(a)':'CRBM','Educador(a) físico(a)':'CREF'})[k]||'CRM-SP';if(k==='Esteticista')c.value='Certificado';else if(c.value==='Certificado')c.value='';}
     async function submitProfessionalInterest(event){
       if(!isBusiness()){event.preventDefault();return;}
       event.preventDefault();const form=byId('professionalForm');if(!form.reportValidity())return;
@@ -1603,8 +1609,8 @@
       Object.entries(fields).forEach(([k,v])=>p[k]=byId('pro'+v).value.trim());
       if(['instagram','website','social'].some(k=>p[k]&&!safeUrl(p[k]))){byId('professionalSubmitStatus').textContent='Use links HTTPS válidos para as redes sociais e o site.';return;}
       if(!['name','specialty','council','registration','city','phone'].every(k=>p[k])){byId('professionalSubmitStatus').textContent='Preencha os campos obrigatórios.';return;}
-      const council=p.category==='Nutricionista'?/^CRN/i:/^CRM/i;
-      if(!council.test(p.council)){byId('professionalSubmitStatus').textContent='Confira o conselho da sua categoria (CRM ou CRN).';return;}
+      const council=({'Nutricionista':/^CRN/i,'Biomédico(a)':/^CRBM/i,'Educador(a) físico(a)':/^CREF/i,Esteticista:/^Certificado$/i})[p.category]||/^CRM/i;
+      if(!council.test(p.council)){byId('professionalSubmitStatus').textContent='Confira o registro da sua categoria.';return;}
       await saveListing(p);
     }
     // Verificação de lembretes enquanto o app estiver aberto, sem dados clínicos na notificação.
@@ -1652,10 +1658,10 @@
 
   </script>
   <dialog class="dc-sheet" id="foodDialog114" aria-label="Diário alimentar"></dialog><dialog class="dc-sheet" id="trackDialog" aria-labelledby="trackTitle"></dialog>
-  <dialog class="dc-sheet" id="journeyDialog" aria-labelledby="title15"></dialog><link rel="stylesheet" href="./feed.css?v=1.2.6"><script src="./feed.js?v=1.2.6"></script><script src="./journey.js?v=1.2.6"></script><script src="./tracking.js?v=1.2.6"></script><script src="./tesseract.min.js"></script><script src="./update.js?v=1.2.6"></script><link rel="stylesheet" href="./update.css">
-  <script src="./panel.js?v=1.2.6"></script><script src="./qr121.js?v=1.2.6"></script><script src="./care.js?v=1.2.6"></script>
+  <dialog class="dc-sheet" id="journeyDialog" aria-labelledby="title15"></dialog><link rel="stylesheet" href="./feed.css?v=1.2.8"><script src="./feed.js?v=1.2.8"></script><script src="./journey.js?v=1.2.8"></script><script src="./tracking.js?v=1.2.8"></script><script src="./tesseract.min.js"></script><script src="./update.js?v=1.2.8"></script><link rel="stylesheet" href="./update.css">
+  <script src="./panel.js?v=1.2.8"></script><script src="./qr121.js?v=1.2.8"></script><script src="./care.js?v=1.2.8"></script>
  <dialog class="dc-sheet" id="hub123" aria-labelledby="hubTitle"><header class="dc-sheet-head"><h2 id="hubTitle"></h2><button aria-label="Fechar">×</button></header><section></section></dialog>
- <script src="./hub123.js?v=1.2.6"></script>
+ <script src="./hub123.js?v=1.2.8"></script>
   <script>
     
     // Boot inicial
@@ -1667,5 +1673,5 @@
     document.getElementById('reminderDate').value = day15();
     renderReminders(); renderGoals(); updateHomePanel(); loadProfessionalDirectory(); checkReminders(); setInterval(checkReminders,15000);
   </script>
-</body>
+<script src="./rotina128.js?v=1.2.8"></script></body>
 </html>
