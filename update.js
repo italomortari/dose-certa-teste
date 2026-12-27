@@ -416,7 +416,7 @@ const alarm23=(()=>{
    card.children[1].textContent=(i===1?'Todos os dias':i?'A cada '+i+' dias':'Uma vez')+' · '+r.time;
    card.children[2].textContent=dt?'Próximo · '+date14(local14(dt)):'Encerrado';
    const [change,remove]=card.querySelectorAll('button');
-   change.onclick=()=>{edit=r.id;kind.value=r.kind128||'Lembrete';kind.onchange();notes.value=r.notes128||'';med.value=r.med115||'';title.value=r.title;time.value=r.time;date.value=r.date;days.value=r.days||'';repeat.value=r.repeat;preview();title.focus();save.textContent='Salvar alterações'};
+   change.dataset.edit128=r.id;change.onclick=()=>{edit=r.id;kind.value=r.kind128||'Lembrete';kind.onchange();notes.value=r.notes128||'';med.value=r.med115||'';title.value=r.title;time.value=r.time;date.value=r.date;days.value=r.days||'';repeat.value=r.repeat;preview();title.focus();save.textContent='Salvar alterações'};
    change.addEventListener('click',()=>byId('cancelEdit23').hidden=false);
    remove.onclick=async()=>{const k=RKEY;if(await ask23('Excluir este lembrete?','Excluir')&&k===RKEY&&entitled()){if(edit===r.id)reset();persist(k,readList(k).filter(x=>x.id!==r.id));render()}};
    box.append(card)
