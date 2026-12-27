@@ -37,7 +37,7 @@ window.dc129=(()=>{
  ]
  let pose=0,owner,returning=false,first=false
  function show(i){
-  pose=i;art.style.setProperty('--x',i%4*100/3+'%');art.style.setProperty('--y',Math.floor(i/4)*100/3+'%')
+  pose=i;art.dataset.sheet=Math.floor(i/4);art.style.setProperty('--x',i%2*100+'%');art.style.setProperty('--y',Math.floor(i/2)%2*100+'%')
  }
  function next(){
   show((pose+1)%tips.length)
@@ -84,7 +84,7 @@ window.dc129=(()=>{
   const [pic,caption]=[
    [!privateView&&birthday,13,'Feliz aniversário! Que seu novo ciclo seja leve.'],
    [exam?.at.startsWith(today),5,'Exame registrado. Veja sua evolução no Diário.'],
-   [diary.some(x=>x.date===today&&x.workout),3,'Treino registrado. Como foi hoje?'],
+   [log.some(x=>x.kind==='training'&&x.at===today)||diary.some(x=>x.date===today&&x.workout),3,'Treino registrado. Como foi hoje?'],
    [goals.some(g=>g.pct===100),11,'Uma meta alcançada! Veja sua Jornada.'],
    [returning,14,'Que bom ter você de volta!'],
    [soon&&!privateView,8,'Hoje às '+soon?.time+' · '+soon?.detail],

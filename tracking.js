@@ -2,7 +2,7 @@ const bioFields={
  weight:['Peso','kg'],fat:['Gordura corporal','%'],muscleKg:['Massa muscular','kg'],muscle:['Massa muscular','%'],lean:['Massa livre de gordura','kg'],fatKg:['Massa de gordura','kg'],
  skeletal:['Músculo esquelético','%'],skeletalKg:['Músculo esquelético','kg'],bone:['Massa óssea','kg'],waterPct:['Água corporal','%'],waterKg:['Água corporal','kg'],protein:['Proteína','%'],proteinKg:['Proteína','kg'],visceral:['Gordura visceral','nível'],basal:['Metabolismo basal','kcal/dia'],metAge:['Idade metabólica','anos'],bmi:['IMC','kg/m²'],height:['Altura','cm'],waist:['Cintura','cm'],abdomen:['Abdômen','cm'],hip:['Quadril','cm']
 };
-const labels14={bio:'Bioimpedância',weight:'Peso',dose:'Dose registrada',symptom:'Sintoma'};
+const labels14={training:'Treino',care:'Consulta',meds:'Utilização',procedure:'Procedimento',bio:'Bioimpedância',weight:'Peso',dose:'Dose registrada',symptom:'Sintoma'};
 let metric='weight',period=0,whichHistory='all',selectedExam='',previousExam='',focusPoint=-1,trackOwner='',savedMessage='';
 const local14=(d=new Date())=>new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);
 const trackKey=()=> 'dc14.log.'+member.id;
@@ -32,6 +32,7 @@ function nextReminder14(){
 }
 setInterval(()=>{if(entitled()&&activeTab==='diario'&&byId('next14'))byId('next14').innerHTML=nextReminder14()},15000);
 function describe14(x){
+ if(x.section)return diario129.describe(x);
  if(x.kind==='dose')return [x.med,fmt14(x.dose)+' mg',x.route,x.site].filter(Boolean).join(' · ');
  if(x.kind==='symptom')return x.symptom+' · '+x.level+'/10';
  return Object.keys(bioFields).filter(k=>x[k]!=null).map(k=>bioFields[k][0]+' '+fmt14(x[k])+' '+bioFields[k][1]).join(' · ');
@@ -40,6 +41,7 @@ function trackingReport(){
  return trackLog().map(x=>[time14(x.at),labels14[x.kind],x.source,describe14(x),x.note].filter(Boolean).join(' | '));
 }
 function trackerForm(kind,id=''){
+ if(Object.hasOwn(diario129.fields,kind))return diario129.editor(kind,trackLog().find(x=>x.id===id));
  if(!requirePro())return;
  const x=trackLog().find(r=>r.id===id)||{},dlg=byId('trackDialog');
  trackOwner=member.id;
@@ -162,7 +164,7 @@ function graph14(){
  const combined=[...getDiaryEntries().map(x=>({...x,at:x.date+'T00:00',kind:'diary'})),...trackLog().filter(x=>x.kind==='weight'||x.kind==='bio')];
  const rows=combined.filter(r=>(!range124[0]||r.at.slice(0,10)>=range124[0])&&(!range124[1]||r.at.slice(0,10)<=range124[1])).filter(x=>x[metric]!=null&&x[metric]!==''&&Number.isFinite(Number(x[metric]))&&!(x.kind==='diary'&&Number(x[metric])===0)&&(!period||x.at.slice(0,10)>=local14(start).slice(0,10))).sort((a,b)=>a.at.localeCompare(b.at));
  byId('count14').textContent=rows.length===1?'1 medida':rows.length+' medidas';
- const filters=(range124.some(Boolean)?'<p>'+(range124[0]?date14(range124[0]):'Início')+' → '+(range124[1]?date14(range124[1]):'Hoje')+'</p>':'')+'<div class="tabs14">' +[30,60,90,0].map(n=>`<button aria-pressed="${!range124.some(Boolean)&&period===n}" onclick="range124=['',''];compare14();period=${n};focusPoint=-1;graph14()">${n?n+' dias':'Tudo'}</button>`).join('')+'</div>';
+ const filters=(range124.some(Boolean)?'<p>'+(range124[0]?date14(range124[0]):'Início')+' → '+(range124[1]?date14(range124[1]):'Hoje')+'</p>':'')+'<div class="tabs14">' +[7,30,90,365,0].map(n=>`<button aria-pressed="${!range124.some(Boolean)&&period===n}" onclick="range124=['',''];compare14();period=${n};focusPoint=-1;graph14()">${n?n+' dias':'Tudo'}</button>`).join('')+'</div>';
  if(!rows.length){box.innerHTML=filters+'<p>Sem medidas neste período. Registre o indicador ou escolha outro intervalo.</p>';return}
  const values=rows.map(r=>Number(r[metric])),last=values.length-1,unit=bioFields[metric][1];
  const stats=[['Inicial',fmt14(values[0])],['Atual',fmt14(values[last])],['Variação',last?delta14(values[last]-values[0])+(unit==='%'?' p.p.':''):'—']];
@@ -243,7 +245,7 @@ function groupDiary128(opened){
  section('bio','Bioimpedância','Importar exame e comparar medidas','M5 3h14v18H5z M8 8q4-4 8 0 M12 10l2-3 M9 16h6').append(bio)
  const ev=section('graph','Evolução','Peso, gráficos e fotos','M3 4v16h18 M6 15l5-6 4 3 6-8')
  actions(ev,weight,tools[2]);ev.append(graph)
- plan(section('training','Treinos','Exercícios, séries e repetições','M2 10v4 M5 6v12 M8 8v8 M8 12h8 M16 8v8 M19 6v12 M22 10v4'),'Treino','Adicionar treino','Copie a ficha do personal no campo de orientações e escolha quando treinar.')
+ plan(section('training','Treinos','Exercícios, séries e repetições','M2 10v4 M5 6v12 M8 8v8 M8 12h8 M16 8v8 M19 6v12 M22 10v4'),'Treino','Adicionar treino','Crie uma ficha para registrar séries ou escolha quando treinar.')
  plan(section('procedure','Procedimentos','Tratamentos estéticos e sessões','M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5Z'),'Tratamento estético','Adicionar procedimento','Anote o procedimento, o profissional e os cuidados combinados.')
  const care=section('care','Acompanhamento médico','Consultas, sintomas e relatórios','M9 3h6v6h6v6h-6v6H9v-6H3V9h6z')
  plan(care,'Consulta','Agendar consulta','Guarde perguntas e orientações para a próxima consulta.')
@@ -256,5 +258,7 @@ function groupDiary128(opened){
  actions(agenda,tools[0]);agenda.append(next);button(agenda,'＋ Novo lembrete',()=>schedule('Lembrete'))
  byId('quickHistory128').replaceChildren(history)
  if(award){award.className='fold128';award.id='fold-awards';award.open=opened.has('awards');parts.append(award)}
- root.querySelector('.dock15').remove();quick.remove();root.append(parts)
+ root.querySelector('.dock15').remove();quick.remove();const reports=section('reports','Relatórios','Prévia, PDF, CSV e compartilhamento','M5 2h10l4 4v16H5z M9 11h6 M9 16h6')
+ button(reports,'Configurar relatório',openReportModal)
+ root.append(parts);diario129.enhance()
 }

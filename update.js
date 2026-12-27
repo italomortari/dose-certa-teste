@@ -54,6 +54,11 @@ async function readExam22(worker,canvas){
  }
  // Releitura da tabela em prints longos, sem a coluna de ícones nem as barras de classificação.
  if(H>3*W&&/massa muscular/i.test(data.text)){
+  const header=await region(0,0,W*.76,H*.115)
+  const measured=examDate23(header)
+  if(measured&&/\d+:\d+/.test(header)&&!out.at)out.at={v:measured,raw:'Data do cabeçalho'}
+  const topWeight=header.match(/\b(\d{2,3}[.,]\d{1,2})\s*kg\b/)
+  if(topWeight&&num(topWeight[1])<600)put('weight',num(topWeight[1]),topWeight[0])
   const start=words.find(a=>a.x<W*.45&&/^peso\s*\(?kg/.test(a.text));
   if(start&&start.x>W*.1){
    const left=Math.max(0,start.x-W*.025),y=Math.max(0,start.y-W*.065);
@@ -116,12 +121,13 @@ async function readExam22(worker,canvas){
    }
   }
  }
+ if(data.confidence<70)for(const x of Object.values(out))x.raw='Leitura incerta · '+x.raw
  return out;
 }
 function import16(f,dlg,editing=false){
  const box=document.createElement('div');box.className='ocr16';
  f.querySelector('.hint').before(box);
- box.innerHTML=`<label>Importar foto ou print do exame<input type="file" accept="image/jpeg,image/png,image/webp"></label><p>Leitura neste aparelho. Use um recorte nítido da tabela com unidades. A imagem não é salva no Diário.</p><p role="status"></p><div></div>`;
+ box.innerHTML=`<label>Importar até 5 imagens do mesmo exame<input type="file" multiple accept="image/jpeg,image/png,image/webp"></label><p>Leitura neste aparelho. Use um recorte nítido da tabela com unidades. A imagem não é salva no Diário.</p><p role="status"></p><div></div>`;
  const file=box.querySelector('input'),status=box.querySelector('[role=status]'),list=box.querySelector('div'),save=f.querySelector('.foot14 button');
  const when=f.elements.at;
  let worker,closed=false,manual=editing,suggested='';
@@ -129,26 +135,38 @@ function import16(f,dlg,editing=false){
  when.addEventListener('input',()=>{manual=true});
  dlg.addEventListener('close',()=>{closed=true;worker?.terminate();box.remove()},{once:true});
  file.onchange=async()=>{
-  const img=file.files[0];if(!img)return;
+  const images=[...file.files];if(!images.length)return;
+  if(images.length>5){status.textContent='Selecione até cinco imagens do mesmo exame.';file.value='';return}
   if(suggested&&!manual&&when.value===suggested)when.value=initial;
   suggested='';
   file.disabled=save.disabled=true;list.replaceChildren();status.textContent='Lendo imagem…';
   try{
+   const result={},conflicts=new Set()
+   for(const img of images){
    if(img.size>12000000||!['image/jpeg','image/png','image/webp'].includes(img.type))throw Error();
    const bitmap=await createImageBitmap(img),canvas=document.createElement('canvas'),scale=Math.min(3,2200/bitmap.width,4500/bitmap.height);
    canvas.width=bitmap.width*scale;canvas.height=bitmap.height*scale;
    const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();
    if(closed)return;
    const url=x=>new URL('./'+x,location.href).href;
-   worker=await Tesseract.createWorker('por',1,{workerPath:url('worker.min.js'),corePath:url('tesseract-core-lstm.wasm.js'),langPath:url(''),workerBlobURL:false,cacheMethod:'none',errorHandler:()=>{}});
+   worker??=await Tesseract.createWorker('por',1,{workerPath:url('worker.min.js'),corePath:url('tesseract-core-lstm.wasm.js'),langPath:url(''),workerBlobURL:false,cacheMethod:'none',errorHandler:()=>{}});
    if(closed)return;
    await worker.setParameters({tessedit_pageseg_mode:'6'});
-   const result=await readExam22(worker,canvas);
+   const scan=await readExam22(worker,canvas)
+   for(const [key,x] of Object.entries(scan)){
+    if(result[key]&&result[key].v!==x.v)conflicts.add(key)
+    else result[key]=x
+   }
+   canvas.width=0
+   }
+   for(const key of conflicts)delete result[key]
    if(closed)return;
    const auto=result.at&&!manual&&when.value===initial;
    if(auto){suggested=result.at.v;when.value=suggested;delete result.at}
    const rows=Object.entries(result).filter(([k])=>k==='at'||!f.elements[k].value).sort(([a],[b])=>Number(b==='at')-Number(a==='at'));
    status.textContent=auto?'Data preenchida pelo exame · '+date14(suggested)+'. Confira antes de salvar.'+(rows.length?' Marque as medidas corretas.':''):rows.length?(result.at?'Confira e marque a data e as medidas corretas.':'Sem data segura na imagem. Confira a data manualmente e marque as medidas corretas.'):'Nenhuma medida nova identificada. Recorte a tabela ou preencha manualmente.';
+   if(conflicts.size)status.textContent+=' Valores divergentes, preencha à mão: '+[...conflicts].map(k=>k==='at'?'Data':fieldTitle(k)).join(', ')+'.'
+   if(auto&&getExams().some(x=>x.at.startsWith(suggested)))status.textContent+=' Já existe um exame nessa data. Edite o registro anterior.'
    if(rows.length){
     list.innerHTML=rows.map(([k,x])=>`<label><input type="checkbox" value="${k}"> ${k==='at'?'Data do exame':fieldTitle(k)} · ${k==='at'?date14(x.v):fmt14(x.v)}<small>${esc(x.raw)}</small></label>`).join('')+'<button type="button" class="dc-button">Preencher selecionadas</button>';
     list.querySelector('button').onclick=()=>{
@@ -164,7 +182,7 @@ function import16(f,dlg,editing=false){
 }
 function openReportModal(){
  if(!requirePro())return;
- byId('reportModal').hidden=false;byId('days16').value='0';byId('notes16').checked=false;render16();byId('days16').focus()
+ diario129.report();byId('reportModal').hidden=false;byId('days16').value='0';byId('notes16').checked=false;render16();byId('days16').focus()
 }
 function closeReportModal(){
  byId('reportModal').hidden=true;byId('paper16').replaceChildren();byId('medicalReportText').value='';
@@ -179,9 +197,9 @@ function render16(){
  if(!entitled())return closeReportModal();
  const n=+byId('days16').value,d=new Date(),end=day15(),notes=byId('notes16').checked;
  d.setDate(d.getDate()-n+1);
- const start=n?local14(d).slice(0,10):'';
- const rows=[...food114.rows(),...trackLog(),...getDiaryEntries().map(x=>({...x,at:x.date,kind:'full'}))].filter(r=>r.at>=start&&r.at.slice(0,10)<=end).sort((a,b)=>a.at.localeCompare(b.at));
- const first=rows[0]?.at||start||end,weights=rows.filter(x=>+x.weight>0),exams=rows.filter(x=>x.kind==='bio'),a=exams.length>1?exams[0]:null,b=exams.at(-1);
+ const start=byId('from129').value||(n?local14(d).slice(0,10):'');
+ const rows=[...food114.rows(),...trackLog(),...getDiaryEntries().map(x=>({...x,at:x.date,kind:'full'}))].filter(r=>diario129.include(r)&&r.at>=start&&r.at.slice(0,10)<=(byId('to129').value||end)).sort((a,b)=>a.at.localeCompare(b.at));
+ diario129.exportRows(rows,notes);const first=rows[0]?.at||start||end,weights=rows.filter(x=>+x.weight>0),exams=rows.filter(x=>x.kind==='bio'),a=exams.length>1?exams[0]:null,b=exams.at(-1);
  const days=new Set(rows.map(r=>r.at.slice(0,10))).size;
  const w=weights.at(-1)?.weight,change=weights.length>1?delta14(w-weights[0].weight)+' kg':'—';
  const stat=(name,v)=>`<div>${name}<strong>${v}</strong></div>`;
@@ -223,7 +241,7 @@ function render16(){
    if(x.med&&x.med!=='Sem medicamento')parts.push([x.med,x.dose&&x.dose+' mg',x.site].filter(Boolean).join(' · '));
    if(x.symptoms?.length)parts.push('Sintomas · '+x.symptoms.join(', '));
    parts.push([x.weight&&'Peso '+fmt14(x.weight)+' kg',x.muscle&&'Músculo '+fmt14(x.muscle)+'%',x.waist&&'Cintura '+x.waist+' cm',x.hip&&'Quadril '+x.hip+' cm',x.height&&'Altura '+x.height+' cm',notes&&x.workout,notes&&x.diet].filter(Boolean).join(' · '))
-  }else parts.push(describe14(x));
+  }else parts.push(x.section?diario129.describe(x,notes):describe14(x));
   if(notes&&x.note)parts.push(x.note);
   html+='<div class="line16"><b>'+date14(x.at)+' · '+esc(labels14[x.kind]||'Diário')+'</b>'+parts.filter(Boolean).map(v=>'<p>'+esc(v)+'</p>').join('')+'</div>'
  }
@@ -282,6 +300,12 @@ const alarm23=(()=>{
  const notice=msg=>status.textContent=msg,deviceKey='dc.push23',zone=()=>Intl.DateTimeFormat().resolvedOptions().timeZone;
  repeat.add(new Option('Personalizada · a cada X dias','custom'));
  repeat.parentElement.insertAdjacentHTML('afterend','<label id="period23" class="block text-xs font-semibold" hidden>Repetir a cada quantos dias?<input id="days23" type="number" inputmode="numeric" required min="1" max="3650" step="1" placeholder="Ex.: 10" class="mt-1 w-full rounded-xl border p-3 text-sm"></label><p id="preview23" class="text-xs font-bold text-violet-700"></p>');
+ const extra=document.createElement('details');extra.className='entry129'
+ extra.innerHTML='<summary>Dias da semana e aviso antecipado</summary><p>Ao criar, cada dia selecionado gera um lembrete semanal separado. O aviso antecipado cria outro lembrete.</p><div></div><label>Avisar antes (minutos)<input type="number" min="0" max="1440" step="1" value="0"></label>'
+ byId('period23').after(extra)
+ const early=extra.querySelector('input'),weekdays=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].map((day,i)=>{
+  const l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.value=i;l.append(c,day+' ');extra.querySelector('div').append(l);return c
+ })
  const days=byId('days23'),date=byId('reminderDate'),time=byId('reminderTime'),title=byId('reminderTitle');
  const med=document.createElement('select');med.id='med115';med.className=repeat.className
  med.innerHTML='<option value="">Lembrete geral</option>'+byId('dMed').innerHTML.split('<option value="Sem medicamento"')[0]
@@ -391,7 +415,7 @@ const alarm23=(()=>{
  }
  const save=document.querySelector('[onclick="addReminder()"]');
  function reset(){
-  edit=null;med.value='';notes.value='';kind.selectedIndex=0;kind.onchange();days.value='';repeat.value='once';date.value=day15();time.value=title.value='';save.textContent='Salvar lembrete';byId('cancelEdit23').hidden=true;preview()
+  extra.hidden=false;extra.open=false;early.value=0;weekdays.forEach(c=>c.checked=false);edit=null;med.value='';notes.value='';kind.selectedIndex=0;kind.onchange();days.value='';repeat.value='once';date.value=day15();time.value=title.value='';save.textContent='Salvar lembrete';byId('cancelEdit23').hidden=true;preview()
  }
  save.insertAdjacentHTML('afterend','<button id="cancelEdit23" hidden class="dc-button dc-secondary">Cancelar edição</button>');
  byId('cancelEdit23').onclick=reset;
@@ -404,7 +428,24 @@ const alarm23=(()=>{
   if(r.enabled!==false&&!next23(r))return notice('Escolha um horário futuro.');
   if(!edit&&list.length>=40)return notice('Limite de 40 lembretes neste teste.');
   if(edit){const i=list.findIndex(a=>a.id===edit);if(i<0)return reset();list[i]={...r,id:edit}}
-  else list.push({...r,id:crypto.randomUUID()});
+  else {
+   const chosen=weekdays.filter(c=>c.checked)
+   if(!early.checkValidity()||((chosen.length||+early.value)&&r.enabled===false))return notice('Confira o horário e a antecedência.')
+   const batch=chosen.length?chosen.map(c=>{
+    const dt=new Date(r.date+'T'+r.time)
+    dt.setDate(dt.getDate()+(+c.value-dt.getDay()+7)%7)
+    return {...r,date:local14(dt).slice(0,10),repeat:'weekly',days:7}
+   }):[r]
+   for(const row of batch){
+    list.push({...row,id:crypto.randomUUID()})
+    if(+early.value){
+     const dt=new Date(row.date+'T'+row.time);dt.setMinutes(dt.getMinutes()-Number(early.value))
+     if(dt<=new Date())return notice('O primeiro aviso antecipado já passou. Ajuste o horário.')
+     list.push({...row,date:local14(dt).slice(0,10),time:local14(dt).slice(11,16),med115:'',kind128:'Lembrete',notes128:'',title:('Aviso · '+row.title).slice(0,70),id:crypto.randomUUID()})
+    }
+   }
+   if(list.length>40)return notice('A seleção supera 40 lembretes. Escolha menos dias.')
+  }
   persist(RKEY,list);reset();notice(r.enabled===false?'Plano salvo no Diário, sem lembrete.':'Lembrete salvo neste navegador.');render();
   if(r.enabled!==false&&(!enabled()||!allowed()))prompt10(true)
  }
@@ -422,7 +463,7 @@ const alarm23=(()=>{
    card.children[1].textContent=r.enabled===false?'Plano sem lembrete':(i===1?'Todos os dias':i?'A cada '+i+' dias':'Uma vez')+' · '+r.time;
    card.children[2].textContent=r.enabled===false?'':dt?'Próximo · '+date14(local14(dt)):'Encerrado';
    const [change,remove]=card.querySelectorAll('button');
-   change.dataset.edit128=r.id;change.onclick=()=>{edit=r.id;kind.value=r.kind128||'Lembrete';kind.onchange();notes.value=r.notes128||'';med.value=r.med115||'';title.value=r.title;time.value=r.time;date.value=r.date;days.value=r.days||'';repeat.value=r.repeat;preview();title.focus();save.textContent='Salvar alterações'};
+   change.dataset.edit128=r.id;change.onclick=()=>{edit=r.id;extra.hidden=true;kind.value=r.kind128||'Lembrete';kind.onchange();notes.value=r.notes128||'';med.value=r.med115||'';title.value=r.title;time.value=r.time;date.value=r.date;days.value=r.days||'';repeat.value=r.repeat;preview();title.focus();save.textContent='Salvar alterações'};
    change.addEventListener('click',()=>byId('cancelEdit23').hidden=false);
    remove.onclick=async()=>{const k=RKEY;if(await ask23('Excluir este item da agenda?','Excluir')&&k===RKEY&&entitled()){if(edit===r.id)reset();persist(k,readList(k).filter(x=>x.id!==r.id));render()}};
    box.append(card)
@@ -496,13 +537,15 @@ const journey23=(()=>{
  link.innerHTML='<span>Atualizar progresso com</span><select id="goalLink24"><option value="">Registro manual</option><option value="log">Dias com registro no Diário</option><option value="weight">Peso registrado (kg)</option><option value="waist">Cintura registrada (cm)</option></select>';
  form.querySelector('button').before(link);
  const source=byId('goalLink24');
- const names={log:'Dias com registro',weight:'Peso',waist:'Cintura'};
+ for(const u of ['ml','%'])unit.add(new Option(u,u))
+ const names={training:'Dias de treino',water:'Água (ml)',fat:'Gordura corporal (%)',muscleKg:'Massa muscular (kg)',log:'Dias com registro',weight:'Peso',waist:'Cintura'};
+ for(const k of ['training','water','fat','muscleKg'])source.add(new Option(names[k],k))
  function configure(){
   const key=source.value;
-  unit.disabled=!!key;start.disabled=key==='log';
+  unit.disabled=!!key;const habit=['training','log'].includes(key);start.disabled=habit;
   if(key){
-   unit.value=key==='log'?'dias':key==='weight'?'kg':'cm';
-   if(key==='log')start.value='0';
+   unit.value=habit?'dias':({water:'ml',fat:'%',waist:'cm'})[key]||'kg';
+   if(habit)start.value='0';
    else start.value=records().filter(x=>Number(x[key])>0).at(-1)?.[key]||'';
    if(!title.value.trim())title.value=names[key]
   }
@@ -511,13 +554,14 @@ const journey23=(()=>{
  }
  source.onchange=configure;
  function records(){
-  return [...getDiaryEntries().map(r=>({...r,day:r.date,kind:'diary'})),...trackLog().map(r=>({...r,day:r.at.slice(0,10)}))].sort((a,b)=>a.day.localeCompare(b.day))
+  return [...food114.rows().map(r=>({...r,day:r.at})),...getDiaryEntries().map(r=>({...r,water:null,day:r.date,kind:'diary'})),...trackLog().map(r=>({...r,day:r.at.slice(0,10)}))].sort((a,b)=>a.day.localeCompare(b.day))
  }
  function linked(g,rows){
-  if(!g.source||g.done)return g;
+  if(!g.source||g.done||g.paused)return g;
   const days=new Map();
   for(const r of rows){
    if(r.day<g.created||r.day>day15())continue;
+   if(g.source==='training'){if(r.kind==='training'||r.workout)days.set(r.day,{day:r.day});continue}
    if(g.source==='log')days.set(r.day,{day:r.day});
    else if(+r[g.source]>0)days.set(r.day,{day:r.day,value:String(r[g.source])})
   }
@@ -654,6 +698,9 @@ const journey23=(()=>{
    const left=g.date?Math.round((Date.parse(g.date)-Date.parse(today))/86400000):null;
    el('small',g.type+' · '+(g.done?'Concluído':left===null?'Sem prazo':(left<0?'Prazo encerrado':left===0?'Termina hoje':'Faltam '+left+' dia(s)')+' · '+date14(g.date)));
    el('h4',g.title);
+   if(!g.done)action(g.paused?'Retomar':'Pausar',()=>mutate(g.id,x=>{x.paused=!x.paused;if(x.paused){x.history=g.history;x.current=g.current}}))
+   action('Reiniciar',async()=>{const key=GKEY;if(await ask23('Zerar o progresso da meta a partir de hoje? Os registros do Diário serão mantidos.','Reiniciar')&&key===GKEY)mutate(g.id,x=>{x.history=[];x.current=x.start;x.created=day15();x.done=false;x.paused=false})})
+   if(g.paused){el('p','Objetivo pausado. Ao retomar, os registros vinculados serão recalculados.');continue}
    el('p',[has(g.start)?'Início '+g.start:'',has(now)?'Atual '+now:'',has(g.target)?'Meta '+g.target:''].filter(Boolean).join('  ·  ')+(has(now)||has(g.target)?' '+g.unit:''));
    if(has(g.start)&&has(g.target)&&+g.start!==+g.target&&has(now)){
     const pct=Math.round(Math.min(1,Math.max(0,(now-g.start)/(g.target-g.start)))*100);
@@ -680,7 +727,7 @@ const journey23=(()=>{
     l.value=g.title;v.value=g.target||'';d.value=g.date||''
     if(g.habit){v.min='1';v.step='1';v.required=true}
     if(g.source&&!g.habit)v.required=true
-    if(g.challenge||!g.habit||g.done)m.parentElement.hidden=true
+    if(g.challenge||g.source==='training'||!g.habit||g.done)m.parentElement.hidden=true
     m.value=g.source?'auto':'manual'
     const hint=f.querySelector('small')
     m.onchange=()=>{hint.textContent=m.value==='auto'?'Conta dias de registro desde a criação. Marcações manuais ficam guardadas separadamente.':'No modo manual, marque apenas os dias em que cumpriu o objetivo.'}
@@ -700,7 +747,7 @@ const journey23=(()=>{
     l.focus()
    })
    if(g.source&&!g.done){
-    el('small',g.source==='log'?'Cada dia com registro conta uma vez. Para contar treinos específicos, crie uma meta manual ou edite uma meta comum.':'Atualizado pelas medidas registradas no Diário.')
+    el('small',g.source==='log'?'Cada dia com registro conta uma vez. Para treinos, selecione Dias de treino em um novo objetivo.':'Atualizado pelas medidas registradas no Diário.')
     action('Abrir Diário',()=>{byId('fullLog').open=true;byId('fullLog').scrollIntoView({block:'start'})})
    }
    if(g.habit&&hist.length)action('Criar cartão',()=>share(hist.length))
@@ -771,7 +818,7 @@ const food114=(()=>{
  }
  function line(row,notes){
   return '<div class="line16"><b>'+date14(row.at)+' · Alimentação e hidratação</b><p>'+detail(row)+'</p>'+
-   row.meals.map(x=>'<p>'+esc(x.type)+(notes?' · '+esc(x.title):'')+' · '+detail(x)+'</p>').join('')+'</div>'
+   row.meals.map(x=>'<p>'+esc(x.type)+(notes?' · '+esc(x.title)+' '+esc((x.ingredients||[]).map(i=>i.name+' '+i.amount+' '+i.unit).join(', ')):'')+(detail(x)?' · '+detail(x):'')+'</p>').join('')+'</div>'
  }
  function chart(map,goal){
   const points=Array.from({length:period},(_,i)=>shift(date,i+1-period))
@@ -806,7 +853,7 @@ const food114=(()=>{
   <button class="dc-button" data-act="meal">＋ Adicionar refeição</button>
   <p>Totais dos valores preenchidos. O traço indica dado ausente.</p>
   <details id="history114" ${historyOpen?'open':''}><summary>Histórico e gráficos</summary>${chart(map,goal)}</details>`
-  byId('history114').ontoggle=e=>{if(e.target.isConnected)historyOpen=e.target.open}
+  diario129.reuse(box,items,x=>edit('meal',{...x,id:null}));byId('history114').ontoggle=e=>{if(e.target.isConnected)historyOpen=e.target.open}
   byId('date114').onchange=e=>{if(e.target.value&&e.target.validity.valid){date=e.target.value;render()}else e.target.value=date}
   byId('metric114').onchange=e=>{metric=e.target.value;historyOpen=true;render()}
   byId('period114').onchange=e=>{period=+e.target.value;historyOpen=true;render()}
@@ -833,7 +880,7 @@ const food114=(()=>{
   if(!remove)list.push(item)
   try{persist(key(),list)}catch{out.textContent='Sem espaço para salvar neste aparelho.';return}
   if(item.date)date=item.date
-  dialog.close();dialog.replaceChildren();render()
+  dialog.close();dialog.replaceChildren();render();drawTracking();hub123.paint()
   byId('status114').textContent=remove?'Registro excluído.':item.kind==='water'?'Água atualizada.':'Alterações salvas.'
  }
  function edit(kind,x){
@@ -849,13 +896,13 @@ const food114=(()=>{
   dialog.querySelector('button').onclick=()=>dialog.close()
   const f=dialog.querySelector('form'),a=f.elements,out=f.querySelector('[role=alert]')
   if(meal&&x.id)f.querySelector('[type=button]').onclick=async()=>{if(await ask23('Excluir esta refeição?','Excluir')&&f.isConnected&&dialog.open)save(x,true,out)}
-  if(meal)window.plate128?.(f)
+  if(meal){diario129.food(f,x);window.plate128?.(f)}
   f.onsubmit=e=>{
    e.preventDefault()
    const item={kind}
    if(!goal)item.date=a.day.value
    if(meal){
-    item.id=x.id||crypto.randomUUID();item.type=a.type.value;item.title=a.food.value.trim()
+    item.favorite=a.favorite129.checked;item.ingredients=f.ingredients();item.id=x.id||crypto.randomUUID();item.type=a.type.value;item.title=a.food.value.trim()
     if(!item.title){out.textContent='Descreva a refeição.';return}
    }
    for(const k of ids){

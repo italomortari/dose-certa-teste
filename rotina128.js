@@ -143,10 +143,12 @@ function plate128(form){
   if(f.size>15*1024*1024){msg.textContent='Escolha uma foto de até 15 MB.';return}
   const url=URL.createObjectURL(f)
   try{const img=new Image();img.src=url;await img.decode();if(file.files[0]!==f)return
-   photo=img;canvas.width=720;canvas.height=Math.min(2160,Math.round(720*img.height/img.width));canvas.hidden=false;draw()
+   photo=img;const scale=Math.min(1000/img.width,1800/img.height);canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);canvas.hidden=false;draw()
   }catch{msg.textContent='Use uma foto em JPEG ou PNG.'}finally{URL.revokeObjectURL(url)}
  }
  canvas.onclick=e=>{const r=canvas.getBoundingClientRect();points.push([(e.clientX-r.left)*canvas.width/r.width,(e.clientY-r.top)*canvas.height/r.height]);draw()}
+ const reset=document.createElement('button');reset.type='button';reset.className='dc-button dc-secondary';reset.textContent='Refazer contorno';undo.after(reset)
+ reset.onclick=()=>{points=points.slice(0,2);draw()}
  undo.onclick=()=>{points.pop();draw()};diam.oninput=height.oninput=draw
  apply.onclick=()=>{const food=form.elements.food;if(!volume||!food.value.trim()){msg.textContent='Descreva primeiro o alimento.';return}
  const value=food.value.replace(/ · ≈ \d+ mL$/,'')+' · ≈ '+volume+' mL'

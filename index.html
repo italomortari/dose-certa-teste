@@ -287,7 +287,7 @@ html.night123 #tab-diario :is(.fold128,#fullLog){background:#251c35;border-color
   (()=>{
     const el=document.getElementById('kingCover'),html=document.documentElement;
     if(!html.classList.contains('starting21')){el.remove();return}
-    const art=new Image();art.src='./v21-king-poses.webp';
+    const art=new Image();art.src='./v21-king.webp';
     const wait=ms=>new Promise(done=>setTimeout(done,ms));
     const ready=Promise.allSettled([art.decode(),el.querySelector('img').decode(),document.fonts.load('800 36px Poppins')]);
     Promise.race([ready,wait(1600)]).then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
@@ -358,8 +358,8 @@ html.night123 #tab-diario :is(.fold128,#fullLog){background:#251c35;border-color
 <section><div class="row15"><b>Relatório de acompanhamento</b><button onclick="closeReportModal()" aria-label="Fechar">×</button></div>
 <div class="filters16"><select id="days16" aria-label="Período" onchange="render16()"><option value="0">Todo o histórico</option><option value="7">7 dias</option><option value="30">30 dias</option><option value="90">90 dias</option></select>
 <label><input type="checkbox" id="notes16" onchange="render16()"> Incluir notas</label></div>
-<article id="paper16"></article><textarea hidden id="medicalReportText"></textarea>
-<footer><button id="copy16" onclick="copyMedicalReport()">Copiar texto</button><button onclick="window.print()">Imprimir / PDF</button></footer></section></div>
+<details id="select129"><summary>Período e conteúdo</summary><label>De <input type="date" id="from129"></label> <label>Até <input type="date" id="to129"></label><div></div></details><article id="paper16"></article><textarea hidden id="medicalReportText"></textarea>
+<footer><button id="csv129">CSV</button><button id="share129">Compartilhar</button><button id="copy16" onclick="copyMedicalReport()">Copiar texto</button><button onclick="window.print()">Imprimir / PDF</button></footer></section></div>
   <!-- MODAL DE EMERGÊNCIA MÉDICA -->
   <div id="emergencyModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
     <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl border-2 border-risk-red">
@@ -963,7 +963,7 @@ html.night123 #tab-diario :is(.fold128,#fullLog){background:#251c35;border-color
                 <details id="goals128" class="fold128"><summary>Minha jornada · metas e objetivos</summary><div id="diary-goals" class="space-y-4">
         <h3 class="text-lg font-extrabold text-slate-900">Minha jornada · metas e objetivos</h3><p class="text-xs text-slate-500">Objetivos pessoais, no seu ritmo e sem comparações.</p>
         <div class="rounded-3xl bg-gradient-to-br from-violet-800 to-purple-600 text-white p-5"><p class="text-lg font-extrabold">Seu progresso não precisa ser linear.</p><p class="text-xs text-purple-100 mt-2">Crie objetivos de bem-estar escolhidos por você, de preferência em conjunto com seu profissional.</p></div>
-        <div class="rounded-3xl bg-white p-4 shadow-card space-y-3"><label class="block text-xs font-semibold">Categoria<select id="goalType" class="mt-1 w-full rounded-xl border p-3 text-sm"><option>Emagrecimento</option><option>Ganho muscular</option><option>Saúde e bem-estar</option><option>Atividade física</option><option>Hidratação</option><option>Objetivo personalizado</option></select></label>
+        <div class="rounded-3xl bg-white p-4 shadow-card space-y-3"><label class="block text-xs font-semibold">Categoria<select id="goalType" class="mt-1 w-full rounded-xl border p-3 text-sm"><option>Emagrecimento</option><option>Ganho muscular</option><option>Saúde e bem-estar</option><option>Atividade física</option><option>Hidratação</option><option>Objetivo personalizado</option><option>Manutenção do peso</option><option>Redução de gordura</option><option>Frequência de registros</option></select></label>
         <label class="block text-xs font-semibold">Descrição<input id="goalTitle" maxlength="90" placeholder="Ex.: manter rotina de exercícios" class="mt-1 w-full rounded-xl border p-3 text-sm"></label>
         <div class="grid grid-cols-2 gap-2"><label class="text-xs font-semibold">Valor inicial<input id="goalStart" type="number" step="0.1" class="mt-1 w-full rounded-xl border p-3 text-sm" placeholder="Opcional"></label><label class="text-xs font-semibold">Objetivo<input id="goalTarget" type="number" step="0.1" class="mt-1 w-full rounded-xl border p-3 text-sm" placeholder="Opcional"></label></div>
         <label class="block text-xs font-semibold">Unidade<select id="goalUnit" class="mt-1 w-full rounded-xl border p-3 text-sm"><option>kg</option><option>cm</option><option>minutos</option><option>vezes por semana</option><option>dias</option><option>livre</option></select></label><label class="block text-xs font-semibold">Data desejada<input id="goalDate" type="date" class="mt-1 w-full rounded-xl border p-3 text-sm"></label>
@@ -1153,7 +1153,7 @@ html.night123 #tab-diario :is(.fold128,#fullLog){background:#251c35;border-color
   </div>
 
 
-  <script src="./account.js?v=1.2.9"></script>
+  <script src="./account.js?v=1.2.9-d4"></script>
   <script>
     /* ================= ESTADO GLOBAL ================= */
     document.addEventListener('DOMContentLoaded', () => { const splash = document.getElementById('landingScreen'); if (splash) splash.remove(); });
@@ -1674,7 +1674,7 @@ html.night123 #tab-diario :is(.fold128,#fullLog){background:#251c35;border-color
 
   </script>
   <dialog class="dc-sheet" id="foodDialog114" aria-label="Diário alimentar"></dialog><dialog class="dc-sheet" id="trackDialog" aria-labelledby="trackTitle"></dialog>
-  <dialog class="dc-sheet" id="journeyDialog" aria-labelledby="title15"></dialog><link rel="stylesheet" href="./feed.css?v=1.2.9"><script src="./feed.js?v=1.2.9"></script><script src="./journey.js?v=1.2.9"></script><script src="./tracking.js?v=1.2.9"></script><script src="./tesseract.min.js"></script><script src="./update.js?v=1.2.9"></script><link rel="stylesheet" href="./update.css">
+  <dialog class="dc-sheet" id="journeyDialog" aria-labelledby="title15"></dialog><link rel="stylesheet" href="./feed.css?v=1.2.9"><script src="./feed.js?v=1.2.9"></script><script src="./journey.js?v=1.2.9-d4"></script><script src="./diario129.js?v=1.2.9-d4"></script><script src="./tracking.js?v=1.2.9-d4"></script><script src="./tesseract.min.js"></script><script src="./update.js?v=1.2.9-d4"></script><link rel="stylesheet" href="./update.css">
   <script src="./panel.js?v=1.2.9"></script><script src="./qr121.js?v=1.2.9"></script><script src="./care.js?v=1.2.9"></script>
  <dialog class="dc-sheet" id="hub123" aria-labelledby="hubTitle"><header class="dc-sheet-head"><h2 id="hubTitle"></h2><button aria-label="Fechar">×</button></header><section></section></dialog>
  <script src="./hub123.js?v=1.2.9"></script>
@@ -1689,5 +1689,5 @@ html.night123 #tab-diario :is(.fold128,#fullLog){background:#251c35;border-color
     document.getElementById('reminderDate').value = day15();
     renderReminders(); renderGoals(); updateHomePanel(); loadProfessionalDirectory(); checkReminders(); setInterval(checkReminders,15000);
   </script>
-<script src="./rotina128.js?v=1.2.9"></script><link rel="stylesheet" href="./inicio129.css?v=1.2.9"><script src="./inicio129.js?v=1.2.9"></script></body>
+<script src="./rotina128.js?v=1.2.9-d4"></script><link rel="stylesheet" href="./inicio129.css?v=1.2.9-d4"><script src="./inicio129.js?v=1.2.9-d4"></script></body>
 </html>

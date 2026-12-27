@@ -583,7 +583,7 @@ const vault22=(()=>{
   for(const p of x.photos){
    check(n);const data=await compact(p.file);size+=data.length;
    if(size>3750000)break;
-   photos.push({id:p.id,date:p.date,time:p.time,data})
+   photos.push({id:p.id,date:p.date,view129:p.view129,time:p.time,data})
   }
   const raw=enc.encode(JSON.stringify({rows:x.rows,photos}));
   check(n);if(size>3750000||raw.length>3749900){if(portableOnly)throw alert22('Arquivo acima de 5 MB. Nenhuma cópia foi criada.');live=null;throw alert22('Sincronização pausada. Limite de 5 MB atingido. A cópia anterior foi preservada.')}
@@ -602,7 +602,7 @@ const vault22=(()=>{
   }catch{throw alert22('Senha incorreta ou cópia inválida. Nada foi substituído.')}
   if(x.rows.length===6)x.rows.push([]);
   if(x.rows.length!==7||!Array.isArray(x.rows[6])||!x.rows.slice(0,5).every(Array.isArray)||!Array.isArray(x.photos))throw Error();
-  x.photos=x.photos.map(p=>({id:p.id,date:p.date,time:p.time,file:new Blob([bytes(p.data)],{type:'image/jpeg'})}));
+  x.photos=x.photos.map(p=>({id:p.id,date:p.date,view129:p.view129,time:p.time,file:new Blob([bytes(p.data)],{type:'image/jpeg'})}));
   return {x,state:{key,salt,rev:cloud.rev,at:cloud.at}}
  }
  async function execute(fn){

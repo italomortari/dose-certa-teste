@@ -95,19 +95,19 @@ function calendar15(){
 
 function stock15(){
  const rows=inventory115();
- byId('panel15').innerHTML='<p>Ajuste as unidades aqui ou escolha retirar uma unidade ao registrar uma nova dose. O aviso de estoque baixo aparece no Diário.</p>'+rows.map((r,i)=>`<div class="entry15 ${r.count<=r.limit?"warn115":""}"><strong>${esc(r.name)}</strong><div class="row15"><button aria-label="Retirar unidade" ${r.count?'':'disabled'} onclick="adjust15(${i},-1)">−</button><b>${r.count} · ${esc(r.unit)}</b><button aria-label="Adicionar unidade" onclick="adjust15(${i},1)">+</button></div><small>${r.count<=r.limit?'Estoque baixo · ':''}Avisar com ${r.limit} ou menos</small><button class="restock115" data-restock="${i}">Lembrar de repor</button><div class="row15"><button onclick="editStock15(${i})">Editar</button><button onclick="adjust15(${i},0)">Excluir</button></div></div>`).join('')+
- `<form id="stockForm"><h3 id="stockHeading">Adicionar item</h3><label>Princípio ativo ou insumo<input required name="itemName" maxlength="70"></label><label>Unidade<select name="unit"><option>Canetas</option><option>Frascos</option><option>Caixas</option><option>Comprimidos</option><option>Agulhas</option><option>Seringas</option><option>Unidades</option></select></label><div class="dc-row"><label>Quantidade<input name="qty" required type="number" min="0" max="9999" step="1"></label><label>Aviso de estoque baixo<input name="limit" type="number" min="0" max="9999" required value="1"></label></div><button class="dc-button">Salvar item</button></form>`;
+ byId('panel15').innerHTML='<p>Ajuste as unidades aqui ou escolha retirar uma unidade ao registrar uma nova dose. O aviso de estoque baixo aparece no Diário.</p>'+rows.map((r,i)=>`<div class="entry15 ${r.count<=r.limit?"warn115":""}"><strong>${esc(r.name)}</strong>${r.expiry?" · Validade "+esc(date14(r.expiry)):""}<div class="row15"><button aria-label="Retirar unidade" ${r.count?'':'disabled'} onclick="adjust15(${i},-1)">−</button><b>${r.count} · ${esc(r.unit)}</b><button aria-label="Adicionar unidade" onclick="adjust15(${i},1)">+</button></div><small>${r.count<=r.limit?'Estoque baixo · ':''}Avisar com ${r.limit} ou menos</small><button class="restock115" data-restock="${i}">Lembrar de repor</button><div class="row15"><button onclick="editStock15(${i})">Editar</button><button onclick="adjust15(${i},0)">Excluir</button></div></div>`).join('')+
+ `<form id="stockForm"><label>Validade opcional<input name="expiry" type="date"></label><h3 id="stockHeading">Adicionar item</h3><label>Princípio ativo ou insumo<input required name="itemName" maxlength="70"></label><label>Unidade<select name="unit"><option>Canetas</option><option>Frascos</option><option>Caixas</option><option>Comprimidos</option><option>Agulhas</option><option>Seringas</option><option>Unidades</option></select></label><div class="dc-row"><label>Quantidade<input name="qty" required type="number" min="0" max="9999" step="1"></label><label>Aviso de estoque baixo<input name="limit" type="number" min="0" max="9999" required value="1"></label></div><button class="dc-button">Salvar item</button></form>`;
  byId('panel15').querySelectorAll('[data-restock]').forEach(b=>b.onclick=()=>reminder115(day15(),('Repor '+rows[b.dataset.restock].name).slice(0,70)))
  const f=byId('stockForm');f.onsubmit=e=>{
   e.preventDefault();if(!current15(epoch15))return;
   const a=f.elements;if(!a.itemName.value.trim())return;
-  rows[f.dataset.index??rows.length]={id:rows[f.dataset.index]?.id||crypto.randomUUID(),name:a.itemName.value.trim(),unit:a.unit.value,count:+a.qty.value,limit:+a.limit.value};
+  rows[f.dataset.index??rows.length]={id:rows[f.dataset.index]?.id||crypto.randomUUID(),name:a.itemName.value.trim(),unit:a.unit.value,count:+a.qty.value,expiry:a.expiry.value,limit:+a.limit.value};
   persist(key15('stock'),rows);stock15();drawTracking();byId('journeyDialog').scrollTop=0;
  };
 }
 function editStock15(i){
  const f=byId('stockForm'),e=f.elements,r=readList(key15('stock'))[i];f.dataset.index=i;
- e.itemName.value=r.name;e.qty.value=r.count;e.unit.value=r.unit;e.limit.value=r.limit;byId('stockHeading').textContent='Editar item';e.itemName.focus();
+ e.expiry.value=r.expiry||"";e.itemName.value=r.name;e.qty.value=r.count;e.unit.value=r.unit;e.limit.value=r.limit;byId('stockHeading').textContent='Editar item';e.itemName.focus();
 }
 async function adjust15(i,d){
  if(!current15(epoch15))return;
@@ -204,7 +204,7 @@ async function photos15(selectedId,compare=false){
  p.innerHTML=`<div class="album113">
  <div class="intro113"><span>ÁLBUM PRIVADO</span><h3>Minha evolução</h3><p>Fotos neste aparelho e no backup privado, se ativado. Limpar os dados do navegador apaga o álbum local.</p></div>
  <details id="add113"><summary>＋ Adicionar foto</summary>
- <form id="photoForm"><label>Data da foto<input name="date" type="date" required max="${day15()}" value="${day15()}"></label>
+ <form id="photoForm"><label>Vista<select name="view129"><option>Frente</option><option>Perfil</option><option>Costas</option><option>Procedimento</option></select></label><label>Data da foto<input name="date" type="date" required max="${day15()}" value="${day15()}"></label>
  <label>JPG, PNG ou WebP · até 10 MB<input required name="imageFile" type="file" accept="image/jpeg,image/png,image/webp"></label>
  <img hidden class="sample113" alt="Prévia da foto escolhida"><p role="alert"></p><button class="dc-button" disabled>Salvar no álbum privado</button></form></details>
  <div id="album15">Carregando fotos…</div></div>`
@@ -234,7 +234,7 @@ async function photos15(selectedId,compare=false){
   save.disabled=true
   try{
    const id=crypto.randomUUID()
-   await db15('add',{id,owner:owner15,date:f.elements.date.value,time:Date.now(),file:chosen})
+   await db15('add',{id,owner:owner15,view129:f.elements.view129.value,date:f.elements.date.value,time:Date.now(),file:chosen})
    if(current15(n)){viewer.scrollTop=0;photos15(id)}
   }catch{err.textContent='Não foi possível salvar. Confira o espaço no aparelho.';save.disabled=false}
  }
@@ -259,7 +259,7 @@ async function photos15(selectedId,compare=false){
   return '<section class="metrics113"><b>'+esc(date14(items[i].date))+'</b><strong>'+(short(i)||'')+'</strong>'+
    (exam?'<details><summary>Ver exame</summary>'+rows.join('')+'</details>':!num(weight)?'<p>Sem medidas nesta data.</p>':'')+'</section>'
  }
- const timeline=items.map((x,i)=>'<button type="button" data-photo="'+i+'"><img loading="lazy" alt="" src="'+images[i]+'"><b>'+esc(date14(x.date))+'</b><small>'+short(i)+'</small></button>').reverse().join('')
+ const timeline=items.map((x,i)=>'<button type="button" data-photo="'+i+'"><img loading="lazy" alt="" src="'+images[i]+'"><b>'+esc(date14(x.date))+' '+esc(x.view129||'')+'</b><small>'+short(i)+'</small></button>').reverse().join('')
  box.innerHTML=`<div class="modes113"><button>Linha do tempo</button><button ${items.length<2?'disabled':''}>Comparar</button></div><div id="view113"></div>
  <p>As medidas vêm dos registros do mesmo dia. Se houver mais de um exame, usamos o último do dia.</p>
  <div class="share113"><label>Visibilidade<select id="visibility113"><option value="private">Privado · só no álbum</option><option value="public">Público · preparar para o Feed</option></select></label>
@@ -290,7 +290,7 @@ async function photos15(selectedId,compare=false){
   v.innerHTML=`<div class="select113"><label>Antes<select>${opts}</select></label><label>Depois<select>${opts}</select></label></div>
   <div class="slide113"><img alt="Depois" src="${images[right]}"><img alt="Antes" src="${images[left]}"><span aria-hidden="true">↔</span>
   <input type="range" aria-label="Divisor entre antes e depois" min="0" max="100" value="50"></div>
-  <p>Arraste para comparar. No Feed as fotos aparecem lado a lado.</p>
+  <p>Arraste para comparar.</p><details><summary>Ver lado a lado</summary><div style="display:flex"><img style="width:50%;object-fit:contain" alt="Antes" src="${images[left]}"><img style="width:50%;object-fit:contain" alt="Depois" src="${images[right]}"></div></details>
   <div class="select113">${stats(left)}${stats(right)}</div>`
   const [a,b]=v.querySelectorAll('select')
   a.value=left;b.value=right;a.options[items.length-1].disabled=true;b.options[0].disabled=true
