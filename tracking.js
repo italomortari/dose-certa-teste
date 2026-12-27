@@ -227,7 +227,7 @@ function groupDiary128(opened){
   button(box,'＋ '+label,()=>schedule(kind))
   for(const r of plans.filter(r=>r.kind128===kind)){
    const item=el('article',null,'plan128'),dt=next23(r)
-   item.append(el('b',r.title),el('small',dt?'Próximo · '+dt.toLocaleDateString('pt-BR')+' às '+r.time:'Encerrado · '+r.date.split('-').reverse().join('/')))
+   item.append(el('b',r.title),el('small',r.enabled===false?'Sem lembrete':dt?'Próximo · '+dt.toLocaleDateString('pt-BR')+' às '+r.time:'Encerrado · '+r.date.split('-').reverse().join('/')))
    if(r.notes128)item.append(el('p',r.notes128))
    button(item,'Editar na agenda',()=>schedule(kind,r.id));box.append(item)
   }
