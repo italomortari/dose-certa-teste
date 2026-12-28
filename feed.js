@@ -192,7 +192,7 @@ function pinEditor(f,u){
  if(a.goal)a.goal.onchange=()=>{const item=goals[a.goal.value];if(item){a.pinTitle.value=item.title.slice(0,70);a.pct.value=item.pct}}
 }
 
-let timeline13=0,recent13,expiry13
+let timeline13=0,recent13,expiry13,warmTimer,restoreScroll=0
 function clear13(){clearTimeout(expiry13);recent13=null}
 function page13(n){
  timeline13=n;expanded='';data=null
@@ -206,7 +206,7 @@ function paging13(){
 function read13(p){
  const action=member?'feed':'feedPublic'
  if(author||p.op!=='read'||p.page||p.find126||p.topic13||p.saved13||p.following13){
-  clear13()
+  if(p.op!=='read')clear13()
   return api(action,{payload:p})
  }
  if(!recent13||recent13.owner!==who()||recent13.until<=Date.now()){
@@ -214,8 +214,15 @@ function read13(p){
   const entry=recent13={owner:who(),until:Infinity}
   entry.request=api(action,{payload:p}).then(result=>{
    if(entry===recent13){
-    entry.until=Date.now()+15000
-    expiry13=setTimeout(clear13,15000)
+    const ttl=member?30000:60000
+    entry.until=Date.now()+ttl
+    expiry13=setTimeout(clear13,ttl)
+    const pic=ownPic(result.posts?.find(x=>!x.parent&&x.pic)?.pic)
+    if(pic&&!document.hidden){
+     const img=new Image()
+     img.decoding='async';img.src=pic
+     img.decode?.().catch(()=>{})
+    }
    }
    return result
   }).catch(e=>{if(entry===recent13)clear13();throw e})
@@ -223,9 +230,28 @@ function read13(p){
  return recent13.request
 }
 
+// Fetch only the default first page while the app is visible. Never poll.
+function prepareFeed(){
+ clearTimeout(warmTimer)
+ if(!remote||recent13||document.hidden||!navigator.onLine||activeTab==='feed')return
+ const uid=who()
+ warmTimer=setTimeout(()=>{
+  const net=navigator.connection
+  if(uid!==who()||recent13||document.hidden||activeTab==='feed'||!navigator.onLine||
+    net?.saveData||['slow-2g','2g'].includes(net?.effectiveType)||
+    (!member&&stored(sessionKey,sessionStorage))||new URLSearchParams(location.search).has('painel'))return
+  read13({op:'read',page:0,photos:true}).catch(()=>{})
+ },100)
+}
+window.addEventListener('load',prepareFeed)
+window.addEventListener('online',prepareFeed)
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){clearTimeout(warmTimer);clear13()}
+ else prepareFeed()
+})
 let openAlerts123=false;
 function enter(tab){
- if(owner!==who())clear13()
+ if(recent13&&recent13.owner!==who())clear13()
  timeline13=0
  filter126='';section5='Para você'
  openAlerts123=false;
@@ -233,9 +259,17 @@ function enter(tab){
 
  pending24=null;
  seq++;busy=false;owner=who();data=null;root().replaceChildren();view='Tudo';expanded='';notice='';
- if(tab==='feed')send()
+ if(tab==='feed'){
+  clearTimeout(warmTimer)
+  restoreScroll=0
+  send()
+ }else prepareFeed()
 }
-function sync(){if(recent13&&recent13.owner!==who())clear13();if(activeTab==='feed'&&owner!==who())enter('feed')}
+function sync(){
+ if(recent13&&recent13.owner!==who())clear13()
+ if(activeTab==='feed'&&owner!==who())enter('feed')
+ else if(member&&owner!==who())prepareFeed()
+}
 function guard(op){if(["like","save","follow"].includes(op)){if(member)return true;openAccountModal("login",false);return false}if(can())return true;openProModal(isBusiness());return false}
 async function send(p={op:'read'}){
  if(busy)return;
@@ -290,6 +324,9 @@ async function send(p={op:'read'}){
  if(p.op==='pin111'&&author&&page&&p.on){busy=false;page=0;window.scrollTo(0,0);return send()}
  if(p.op==='post'&&!p.target){section5='Para você';filter126='';view='Tudo';if(author){page=0;photos=false;if(p.anon)author='';busy=false;return send()}}
  draw()
+ if(restoreScroll&&p.op==='read'&&!author&&activeTab==='feed'){
+  window.scrollTo({top:restoreScroll,behavior:'instant'});restoreScroll=0
+ }
  if(top126!=null&&['post','save','like'].includes(p.op)){
   const idx=data.posts.findIndex(x=>x.id===p.target),el=root().querySelector('article[data-index="'+idx+'"]')
   if(el)window.scrollBy({top:el.getBoundingClientRect().top-top126,behavior:'instant'})
@@ -804,7 +841,7 @@ function editor(mode,x){
  send(payload).then(msg=>{if(d.open){f.inert=false;submit.disabled=false;err.textContent=msg||'Atualize o feed antes de reenviar.'}})
  }
 }
-return {enter,sync,draft24,mine,open123(handle){switchTab('feed');openAlerts123=handle||true},redraw123(){if(data&&activeTab==='feed')draw()}}
+return {enter,sync,draft24,mine,restore(y){if(!author)restoreScroll=y},open123(handle){switchTab('feed');openAlerts123=handle||true},redraw123(){if(data&&activeTab==='feed')draw()}}
 })();
 
 navigator.serviceWorker?.addEventListener('message',e=>{

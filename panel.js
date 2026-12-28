@@ -37,7 +37,7 @@
  #panel102 img{max-height:300px;width:100%;object-fit:contain}
  #panel102 summary{cursor:pointer;color:#6930a6;font-weight:bold}
  #panel102 small{display:block;color:#675978;margin:6px 0}
- #devices104[hidden],#menuFeedback103[hidden],#menuAdmin102[hidden],#menuNews102[hidden],#homeNews102[hidden]{display:none!important}
+ #devices104[hidden],#menuFeedback103[hidden],#menuAdmin102[hidden],#menuNews102[hidden]{display:none!important}
  `)
  const dlg=el('dialog',document.body);dlg.id='panel102';dlg.setAttribute('aria-label','Dose Certa')
  const head=el('header',dlg),top=el('div',head,null,'row'),title=el('h2',top)
@@ -153,8 +153,6 @@
   }
   el('small',c,'Esta lista confere a configuração do servidor. A validação de uma transação exige um teste separado na Stripe.')
  }
- const banner=btn(document.body,'',()=>open(false),'dc-button dc-secondary');banner.id='homeNews102';banner.hidden=true
- byId('homeAccess').after(banner)
  const valid=n=>n===epoch&&uid&&member?.id===uid
  function lock(v){locked=v;nav.inert=body.inert=v;close.disabled=v}
  async function run(fn){
@@ -218,10 +216,6 @@
    if(info.admin){closeProModal();switchTab('menu');admin.click()}
    else switchTab('menu')
   }
-  const latest=info.news?.[0]
-  const newer=latest?.version&&latest.version.localeCompare('1.2.9','pt-BR',{numeric:true})>0
-  banner.hidden=!latest
-  banner.textContent=latest?(latest.version?(newer?'Nova versão ':'Versão ')+latest.version:'Comunicado')+' · '+latest.body.slice(0,72)+(latest.body.length>72?'…':''):''
   return {reg,sub}
  }
  const prev=window.setMember
@@ -229,7 +223,7 @@
   prev(next)
   if(uid!==next?.id){
    if(dlg.open)dlg.close()
-   leave();uid=next?.id;info=null;admin.hidden=banner.hidden=true;news.hidden=feedback.hidden=safety.hidden=!uid;marked=''
+   leave();uid=next?.id;info=null;admin.hidden=true;news.hidden=feedback.hidden=safety.hidden=!uid;marked=''
   }
   if(uid){status().catch(()=>{});track().catch(()=>{})}
  }
