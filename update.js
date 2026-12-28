@@ -369,7 +369,7 @@ const alarm23=(()=>{
   enable.textContent=enabled()?'Desativar avisos em segundo plano':'Ativar notificações neste dispositivo';
   if(!entitled()||enabled()&&allowed())tip.hidden=true
  }
- const pack=()=>({tz:zone(),items:readList(RKEY).filter(r=>r.enabled!==false).map(r=>({d:r.date,t:r.time,i:interval23(r)}))});
+ const pack=()=>notify89.schedule(readList(RKEY),zone(),interval23);
  function sync(force=false){
   if(!enabled()||!entitled()||!allowed())return;
   const uid=member.id,body=pack(),hash=JSON.stringify([uid,body]);
@@ -443,7 +443,7 @@ const alarm23=(()=>{
     if(+early.value){
      const dt=new Date(row.date+'T'+row.time);dt.setMinutes(dt.getMinutes()-Number(early.value))
      if(dt<=new Date())return notice('O primeiro aviso antecipado já passou. Ajuste o horário.')
-     list.push({...row,date:local14(dt).slice(0,10),time:local14(dt).slice(11,16),med115:'',kind128:'Lembrete',notes128:'',title:('Aviso · '+row.title).slice(0,70),id:crypto.randomUUID()})
+     list.push({...row,topic89:notify89.category(row),date:local14(dt).slice(0,10),time:local14(dt).slice(11,16),med115:'',kind128:'Lembrete',notes128:'',title:('Aviso · '+row.title).slice(0,70),id:crypto.randomUUID()})
     }
    }
    if(list.length>40)return notice('A seleção supera 40 lembretes. Escolha menos dias.')
@@ -478,7 +478,7 @@ const alarm23=(()=>{
   sync();
   const today=day15(),now=local14().slice(11),list=readList(RKEY);
   let due=false;
-  for(const r of list)if(occurs23(r,today)&&r.time===now&&r.lastNotice!==today){due=true;r.lastNotice=today}
+  for(const r of list)if(notify89.enabled(r)&&occurs23(r,today)&&r.time===now&&r.lastNotice!==today){due=true;r.lastNotice=today}
   if(due){persist(RKEY,list);notice('Você tem um lembrete para este horário. Confira seu planejamento.');render()}
  }
  window.addEventListener('online',()=>sync(true));

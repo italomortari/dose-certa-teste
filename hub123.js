@@ -4,7 +4,7 @@ window.hub123=(()=>{
  const modules={med:home.querySelector(':scope>.bg-gradient-to-br'),quiz:home.querySelector(':scope>button[onclick*="papo"]'),shortcuts:home.querySelector('.dc-shortcuts'),quick:home.querySelector(':scope>.grid'),links:home.querySelector(':scope>.space-y-3')}
  const labels={stats129:'Evolução e metas PRO',quick129:'Ações rápidas',alerts129:'Últimos avisos',hide129:'Ocultar dados pessoais no início',agenda:'Resumo da agenda',first:'Agenda antes do King',med:'Medidor virtual',quiz:'Papo Reto',shortcuts:'IMC e contracepção',quick:'Conhecimento e Diário',links:'Lembretes, jornada e rede'}
  const who=()=>member?.id||'guest',pref=()=> 'dc123.settings.'+who()
- let uid='',cache={},stamp=0,epoch=0,offline=false,screen='',prefs,filter='Tudo'
+ let uid='',cache={},stamp=0,epoch=0,offline=false,screen='',prefs,filter='Todas'
  const media=matchMedia('(prefers-color-scheme: dark)')
  const node=(tag,label,parent=body)=>{const n=document.createElement(tag);n.textContent=label;parent.append(n);return n}
  function btn(label,fn,parent=body){const b=node('button',label,parent);b.type='button';b.onclick=fn;return b}
@@ -84,7 +84,7 @@ window.hub123=(()=>{
     let d=next23(r,now)
     if(!d)continue
     if(r.med115&&logs.some(x=>x.med===r.med115&&x.at.startsWith(local14(d).slice(0,10))))d=next23(r,new Date(+d+60000))
-    if(d)items.push({date:local14(d).slice(0,10),time:r.time,label:r.med115||r.title,detail:r.med115?'Aplicação prevista':r.kind128||'Lembrete',type:'Lembrete'})
+    if(d)items.push({date:local14(d).slice(0,10),time:r.time,label:r.med115||r.title,detail:r.med115?'Aplicação prevista':r.kind128||'Lembrete',pref89:notify89.category(r),type:'Lembrete'})
    }
   }
   return items.sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))
@@ -138,35 +138,77 @@ window.hub123=(()=>{
   const add=(group,tab,label,detail,unread,go)=>a.push({group,tab,label,detail,unread,go})
   for(const x of links()){
    const msg=x.pending?'Solicitação de acompanhamento':x.fresh?'Novo relatório':x.requested?'Atualização solicitada':x.visit&&!x.confirmed&&!isBusiness()&&Date.parse(x.visit)>Date.now()?'Horário para confirmar':''
-   if(msg)add('Perfil','menu',msg,x.name,true,care)
+   if(msg&&(!msg.startsWith('Horário')||notify89.allow('visit')))add('Acompanhamento profissional','menu',msg,x.name,true,care)
   }
   if(entitled()){
    const freq=stored(key125('freq'))??7
    if(freq&&(trackLog().length||getDiaryEntries().length||readList(GKEY).length||readList(RKEY).length||readList('dc15.stock.'+uid).length||readList('doseCerta.food114.'+uid).length)){
     if(!stored(key125('since')))try{persist(key125('since'),Date.now())}catch{}
-    if(Date.now()-(stored(key125('last'))||stored(key125('since'))||Date.now())>=freq*86400000)add('Perfil','menu','Revise seu backup','Confira se você guardou uma cópia recente.',true,cadence)
+    if(Date.now()-(stored(key125('last'))||stored(key125('since'))||Date.now())>=freq*86400000)add('Conta','menu','Revise seu backup','Confira se você guardou uma cópia recente.',true,cadence)
    }
-   for(const x of readList('dc15.stock.'+uid))if(x.count<=x.limit)add('Diário','diario','Estoque baixo',x.name+' · '+x.count,true,closeGo(()=>open15('stock')))
-   for(const x of agenda())if(x.date===day15()&&x.type==='Lembrete')add('Diário','diario',x.label,x.detail+' · '+x.time,true,()=>calendar(x.date))
+   for(const x of readList('dc15.stock.'+uid))if(notify89.allow('med')&&x.count<=x.limit)add('Agenda','diario','Estoque baixo',x.name+' · '+x.count,true,closeGo(()=>open15('stock')))
+   for(const x of agenda())if(x.date===day15()&&notify89.allow(x.pref89||'visit'))add('Agenda','diario',x.label,x.detail+' · '+x.time,true,()=>calendar(x.date))
   }
-  for(const x of cache.alerts||[])add('Feed','feed',(x.name||'Alguém')+' '+(words[x.type]||'interagiu com você'),shortDate(x.at),Date.parse(x.at)>seen,closeGo(()=>social17.open123()))
-  for(const x of cache.news||[])add('Perfil','news',x.version?'Versão '+x.version:'Comunicado',x.body,Date.parse(x.created)>news,closeGo(()=>{readNews();byId('menuNews102').click()}))
+  for(const x of cache.alerts||[])if(notify89.allow(x.type))add('Comunidade','feed',(x.name||'Alguém')+' '+(words[x.type]||'interagiu com você'),shortDate(x.at),Date.parse(x.at)>seen,closeGo(()=>social17.open123(x.handle)))
+  for(const x of cache.news||[])if(notify89.allow(x.version?'version':'news'))add('Comunicados','news',x.version?'Versão '+x.version:'Comunicado',x.body,Date.parse(x.created)>news,closeGo(()=>{readNews();byId('menuNews102').click()}))
   return a
  }
  function readNews(){if(member&&cache.news?.length)persist('dc123.news.'+uid,Math.max(...cache.news.map(x=>Date.parse(x.created)||0)));paint()}
+
+ function preferences(){
+  title('Preferências de avisos','prefs89')
+  const current=uid,inputs={}
+  node('small','Comunidade e comunicados seguem a conta. Os lembretes seguem este aparelho. A agenda continua completa mesmo com avisos desligados.')
+  for(const [k,label] of Object.entries(notify89.labels)){
+   const row=node('label',label);row.className='pref89'
+   const c=inputs[k]=node('input','',row)
+   c.type='checkbox';c.checked=notify89.allow(k);c.dataset.pref=k
+  }
+  node('small','Os comunicados públicos têm uma inscrição separada em “Avisos neste aparelho”, que continua após sair.')
+  const msg=node('p','');msg.setAttribute('role','status')
+  const save=btn('Salvar preferências',async()=>{
+   save.disabled=true
+   try{
+    await notify89.sync(Object.fromEntries(Object.entries(inputs).map(([k,c])=>[k,c.checked])))
+    if(current!==uid)return
+    renderReminders();paint()
+    if(dlg.open&&screen==='prefs89')center()
+   }catch{msg.textContent='Falha ao salvar. Confira sua conexão e tente novamente.'}
+   finally{save.disabled=false}
+  })
+  save.className='dc-button'
+  btn('Voltar',center).className='dc-button dc-secondary'
+ }
  function center(){
   title('Notificações','center')
-  if(!member){node('p','Entre para ver suas notificações.');btn('Entrar',closeGo(()=>openAccountModal('login'))).className='dc-button';return}
-  const tabs=node('div','');tabs.className='tabs123'
-  for(const s of ['Tudo','Feed','Diário','Perfil'])btn(s,()=>{filter=s;center()},tabs).setAttribute('aria-pressed',filter===s)
-  const rows=alerts().filter(x=>filter==='Tudo'||filter===x.group)
+  const controls=node('div','');controls.className='tabs123 filters89'
+  if(member)btn('Preferências',preferences,controls)
+  btn('Avisos neste aparelho',closeGo(()=>alerts128()),controls)
+  if(!member){
+   node('h3','Comunicados públicos')
+   const box=node('div','Buscando avisos…')
+   visitor128('check',null).then(({news})=>{
+    box.replaceChildren()
+    for(const x of news){
+     const b=node('article','',box);b.className='notice123'
+     node('b',x.version?'Versão '+x.version:shortDate(x.sent),b)
+     node('span',x.body.replace(/^\[Público\] /,''),b)
+    }
+    if(!news.length)box.textContent='Nenhum comunicado público.'
+   }).catch(()=>box.textContent='Não foi possível atualizar os comunicados.')
+   btn('Entrar para ver avisos pessoais',closeGo(()=>openAccountModal('login'))).className='dc-button'
+   return
+  }
+  const tabs=node('div','');tabs.className='tabs123 filters89'
+  for(const s of ['Todas','Comunidade','Agenda','Comunicados','Conta','Acompanhamento profissional'])btn(s,()=>{filter=s;center()},tabs).setAttribute('aria-pressed',filter===s)
+  const rows=alerts().filter(x=>filter==='Todas'||filter===x.group)
   if(offline)node('small','Falha ao atualizar. Os avisos online podem estar desatualizados.')
-  if(!rows.length)node('p',!stamp&&!offline?'Buscando avisos…':'Nenhum aviso por aqui.')
+  if(!rows.length)node('p',remote&&!stamp&&!offline?'Buscando avisos…':'Nenhum aviso por aqui.')
   for(const x of rows){
    const b=btn('',x.go);b.className='notice123'
    node('small',x.group+(x.unread?' •':'') ,b);node('b',x.label,b);node('span',x.detail,b)
   }
-  if(filter==='Tudo'&&rows.some(x=>x.unread&&(x.group==='Feed'||x.tab==='news')))btn('Marcar Feed e comunicados como lidos',()=>{
+  if(filter==='Todas'&&rows.some(x=>x.unread&&(x.group==='Comunidade'||x.tab==='news')))btn('Marcar Feed e comunicados como lidos',()=>{
    if(cache.alerts?.length)persist('dc17.'+uid+'.seen',cache.alerts[0].at)
    readNews();social17.redraw123();center()
   }).className='dc-button dc-secondary'
@@ -204,7 +246,9 @@ window.hub123=(()=>{
  }
  function sync(){
   if(uid!==who()){
-   uid=who();epoch++;stamp=0;cache={};offline=false
+   uid=who();filter='Todas';central89.reset()
+   if(member)notify89.sync().then(()=>{paint();if(dlg.open&&screen==='center')center()}).catch(()=>{})
+   epoch++;stamp=0;cache={};offline=false
    dlg.close();body.replaceChildren()
    prefs={...defaults,...stored(pref())};layout();intro()
   }
@@ -342,7 +386,7 @@ window.hub123=(()=>{
  const prior=window.paintAccount
  window.paintAccount=function(){prior();sync()}
  media.addEventListener('change',theme)
- bell.onclick=()=>{filter='Tudo';center();refresh(true)}
+ bell.onclick=()=>{filter='Todas';center();refresh(true)}
  byId('edit123').onclick=settings
  dlg.querySelector('header button').onclick=()=>dlg.close()
  byId('menuNews102')?.addEventListener('click',readNews)
@@ -351,5 +395,24 @@ window.hub123=(()=>{
  setInterval(()=>{if(!document.hidden)sync()},60000)
  document.addEventListener('close',e=>{if(e.target.id==='careSheet')refresh(true);paint()},true)
  sync()
- return {backupSaved,visits,refresh,paint,feed(rows){if(uid===who()){cache.alerts=rows;paint()}},showAgenda}
+ return {openFilter(name){filter=name;center();refresh(true)},backupSaved,visits,refresh,paint,feed(rows){if(uid===who()){cache.alerts=rows;paint()}},showAgenda}
+})()
+;(()=>{
+ const destinations={agenda89:'Agenda',social89:'Comunidade',care89:'Acompanhamento profissional'}
+ let pending=destinations[location.hash.slice(1)]
+ if(pending)history.replaceState(null,'',location.pathname+location.search)
+ function route(){
+  if(!pending||document.querySelector('dialog[open]'))return
+  const target=pending;pending=null
+  if(target==='Agenda'){
+   if(member)hub123.showAgenda()
+   else switchTab('lembretes')
+  }else if(member)hub123.openFilter(target)
+  else switchTab(target==='Comunidade'?'feed':'menu')
+ }
+ navigator.serviceWorker?.addEventListener('message',e=>{
+  if(Object.hasOwn(destinations,e.data?.kind)){pending=destinations[e.data.kind];route()}
+ })
+ document.addEventListener('close',()=>setTimeout(route,0),true)
+ window.addEventListener('load',()=>setTimeout(route,2300))
 })()

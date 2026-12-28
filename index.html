@@ -1088,7 +1088,7 @@ html.night123 #tab-diario :is(.fold128,#fullLog){background:#251c35;border-color
         <button class="dc-button dc-secondary" type="button" onclick="switchTab('diario')">← Voltar ao Diário</button><div id="remindersContent" class="hidden space-y-4">
         <div class="rounded-2xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900"><b>Aviso:</b> o Dose Certa não calcula doses nem define horários. Os avisos dependem do aplicativo estar aberto. Notificações em segundo plano ainda não estão disponíveis.</div>
         <div class="rounded-3xl bg-white p-4 shadow-card space-y-3">
-          <label class="block text-xs font-semibold">Tipo de compromisso<select id="kind128" class="mt-1 w-full rounded-xl border p-3 text-sm"><option>Lembrete</option><option>Treino</option><option>Plano alimentar</option><option>Tratamento estético</option><option>Outro medicamento</option><option>Consulta</option></select></label><label class="block text-xs font-semibold">Descrição<input id="reminderTitle" maxlength="70" placeholder="Ex.: horário combinado com meu médico" class="mt-1 w-full rounded-xl border p-3 text-sm"></label>
+          <label class="block text-xs font-semibold">Tipo de compromisso<select id="kind128" class="mt-1 w-full rounded-xl border p-3 text-sm"><option>Lembrete</option><option>Treino</option><option>Plano alimentar</option><option>Tratamento estético</option><option>Outro medicamento</option><option>Consulta</option><option>Hidratação</option><option>Alimentação</option></select></label><label class="block text-xs font-semibold">Descrição<input id="reminderTitle" maxlength="70" placeholder="Ex.: horário combinado com meu médico" class="mt-1 w-full rounded-xl border p-3 text-sm"></label>
           <div class="grid grid-cols-2 gap-2"><label class="text-xs font-semibold">Data<input id="reminderDate" type="date" class="mt-1 w-full rounded-xl border p-3 text-sm"></label><label class="text-xs font-semibold">Horário<input id="reminderTime" type="time" class="mt-1 w-full rounded-xl border p-3 text-sm"></label></div>
           <label class="block text-xs font-semibold">Frequência<select id="reminderRepeat" class="mt-1 w-full rounded-xl border p-3 text-sm"><option value="once">Uma vez</option><option value="daily">Diária</option><option value="weekly">Semanal</option></select></label>
           <button onclick="requestReminderPermission()" class="text-xs font-bold text-emerald-700">Ativar notificações neste dispositivo</button>
@@ -1690,10 +1690,10 @@ html.night123 #tab-diario :is(.fold128,#fullLog){background:#251c35;border-color
 
   </script>
   <dialog class="dc-sheet" id="foodDialog114" aria-label="Diário alimentar"></dialog><dialog class="dc-sheet" id="trackDialog" aria-labelledby="trackTitle"></dialog>
-  <dialog class="dc-sheet" id="journeyDialog" aria-labelledby="title15"></dialog><link rel="stylesheet" href="./feed.css?v=1.2.9-f5"><script src="./feed.js?v=1.2.9-f5"></script><script src="./journey.js?v=1.2.9-d4"></script><script src="./diario129.js?v=1.2.9-m7"></script><script src="./tracking.js?v=1.2.9-m7"></script><script src="./tesseract.min.js"></script><script src="./minha-dose.js?v=1.2.9-m7"></script><script src="./update.js?v=1.2.9-m7"></script><link rel="stylesheet" href="./update.css">
+  <dialog class="dc-sheet" id="journeyDialog" aria-labelledby="title15"></dialog><link rel="stylesheet" href="./feed.css?v=1.2.9-f5"><script src="./feed.js?v=1.2.9-c9"></script><script src="./journey.js?v=1.2.9-d4"></script><script src="./diario129.js?v=1.2.9-m7"></script><script src="./tracking.js?v=1.2.9-m7"></script><script src="./tesseract.min.js"></script><script src="./minha-dose.js?v=1.2.9-m7"></script><link rel="stylesheet" href="./central89.css?v=1.2.9-c9"><script src="./central89.js?v=1.2.9-c9"></script><script src="./update.js?v=1.2.9-c9"></script><link rel="stylesheet" href="./update.css">
   <script src="./panel.js?v=1.2.9-r6"></script><script src="./qr121.js?v=1.2.9"></script><script src="./care.js?v=1.2.9-r6"></script>
  <dialog class="dc-sheet" id="hub123" aria-labelledby="hubTitle"><header class="dc-sheet-head"><h2 id="hubTitle"></h2><button aria-label="Fechar">×</button></header><section></section></dialog>
- <script src="./hub123.js?v=1.2.9"></script>
+ <script src="./hub123.js?v=1.2.9-c9"></script>
   <script>
     
     // Boot inicial
@@ -1705,5 +1705,5 @@ html.night123 #tab-diario :is(.fold128,#fullLog){background:#251c35;border-color
     document.getElementById('reminderDate').value = day15();
     renderReminders(); renderGoals(); updateHomePanel(); loadProfessionalDirectory(); checkReminders(); setInterval(checkReminders,15000);
   </script>
-<script src="./rotina128.js?v=1.2.9-d4"></script><link rel="stylesheet" href="./inicio129.css?v=1.2.9-d4"><script src="./inicio129.js?v=1.2.9-d4"></script></body>
+<script src="./rotina128.js?v=1.2.9-c9"></script><link rel="stylesheet" href="./inicio129.css?v=1.2.9-d4"><script src="./inicio129.js?v=1.2.9-d4"></script></body>
 </html>

@@ -3,7 +3,7 @@ const ios128=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform===
 const install128=ios128&&!navigator.standalone&&!matchMedia('(display-mode: standalone)').matches;
 const decode128=key=>Uint8Array.from(atob(key.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-key.length%4)%4)),c=>c.charCodeAt(0));
 async function visitor128(mode,sub){
- const r=await fetch(config.url+'/rest/v1/rpc/dc_visitor128',{method:'POST',headers:{apikey:config.publishableKey,'Content-Type':'application/json'},body:JSON.stringify({mode,device:sub?.toJSON()||{}}),signal:AbortSignal.timeout(12000)})
+ const r=await fetch(config.url+'/rest/v1/rpc/dc_visitor128',{method:'POST',headers:{apikey:config.publishableKey,'Content-Type':'application/json'},body:JSON.stringify({mode,device:sub?{...sub.toJSON(),topics129:stored('dc89.public')||{}}:{}}),signal:AbortSignal.timeout(12000)})
  if(!r.ok)throw Error('Serviço indisponível.')
  return r.json()
 }
@@ -57,14 +57,32 @@ async function alerts128(){
    }
   }
   line('Comunicados públicos continuam após sair da conta. Você pode desligá-los aqui.')
-  toggle('comunicados',info.enabled,async(on,s)=>(await visitor128(on?'on':'off',s)).enabled)
+  line('Escolha quais avisos públicos receber neste aparelho, inclusive sem login.')
+  const topics=stored('dc89.public')||{}
+  for(const name of ['version','news']){
+   const l=line(notify89.labels[name],box,'label'),c=line('',l,'input')
+   l.style.cssText='display:flex;justify-content:space-between;padding:8px 0'
+   c.type='checkbox';c.checked=topics[name]!==false
+   c.onchange=async()=>{
+    box.inert=true
+    const next={...topics,[name]:c.checked}
+    try{
+     persist('dc89.public',next)
+     if(info.enabled&&sub&&!(await visitor128('on',sub)).enabled)throw Error()
+     Object.assign(topics,next)
+     msg.textContent='Preferência pública salva.'
+    }catch{c.checked=!c.checked;msg.textContent='Não foi possível confirmar a alteração.';persist('dc89.public',topics)}
+    finally{box.inert=false}
+   }
+  }
+  toggle('comunicados públicos',info.enabled,async(on,s)=>info.enabled=(await visitor128(on?'on':'off',s)).enabled)
   if(uid&&uid===member?.id){
    const social=(op,s)=>{if(member?.id!==uid)throw Error();return api('social112',{payload:{op,sub:s?.toJSON()}})}
    try{
     const state=await social('status',sub)
     line('O Feed avisa sobre novos seguidores, respostas, curtidas e menções durante a sessão.')
     toggle('avisos do Feed',state.on,async(on,s)=>(await social(on?'on':'off',s)).on)
-   }catch{line('Abra o sino do Feed para configurar os avisos sociais.')}
+   }catch{line('Reabra as notificações do aparelho para tentar novamente.')}
    if(entitled()){const b=line('Configurar lembretes da agenda',box,'button');b.className='dc-button dc-secondary';b.onclick=()=>{d.close();switchTab('lembretes')}}
   }
  }catch{news.textContent='Não foi possível carregar. Confira sua conexão e tente novamente.'}
@@ -77,7 +95,8 @@ async function alerts128(){
  if(location.hash==='#avisos128'){history.replaceState({},'',location.pathname);alerts128()}
  const css=document.createElement('style')
  css.textContent=`
- #tab-feed .head17 button{position:relative;flex:0 0 36px;width:36px;height:36px;display:grid;place-items:center;padding:0;overflow:visible}
+ #tab-feed .head17 button[data-do=back110]{flex:0 0 auto;width:auto;max-width:none;white-space:nowrap;overflow-wrap:normal;display:inline-flex;align-items:center;padding:8px 14px;border-radius:24px}
+ #tab-feed .head17 button:not([data-do=back110]){position:relative;flex:0 0 36px;width:36px;height:36px;display:grid;place-items:center;padding:0;overflow:visible}
  #tab-feed .head17 svg{width:21px;height:21px;flex:none}
  #tab-feed .head17 .unread111{position:absolute;top:-6px;right:-5px;font-size:10px;border:2px solid white;line-height:16px;border-radius:15px;min-width:20px;padding:0 4px}
  #pharma128 summary{font-weight:700;color:#6830a8;padding:12px 0;cursor:pointer}

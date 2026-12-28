@@ -1,7 +1,7 @@
-const CACHE_NAME = 'dose-certa-v1.2.9-m7';
-const APP_SHELL = ["./minha-dose.js?v=1.2.9-m7","./minha-dose.css?v=1.2.9-m7","./diario129.js?v=1.2.9-m7","./king-hd0.webp","./king-hd1.webp","./king-hd2.webp","./king-hd3.webp","./inicio129.css?v=1.2.9-d4","./inicio129.js?v=1.2.9-d4","./rotina128.js?v=1.2.9-d4","./hub123.js?v=1.2.9","./hub123.css?v=1.2.9","./qr121.js?v=1.2.9", "./care.js?v=1.2.9-r6", "./panel.js?v=1.2.9-r6", "./", "./account.css?v=1.2.9-r6", "./account.js?v=1.2.9-r6", "./config.js?v=1.2.9", "./dose-v21-192.png", "./dose-v21-512.png", "./dose-v21-adaptativo.png", "./feed.css?v=1.2.9-f5", "./feed.js?v=1.2.9-f5", "./index.html", "./journey.css?v=1.2.9", "./journey.js?v=1.2.9-d4", "./king.css?v=1.2.9", "./manifest.webmanifest", "./poppins-latin-400-normal.woff2", "./poppins-latin-500-normal.woff2", "./poppins-latin-600-normal.woff2", "./poppins-latin-700-normal.woff2", "./poppins-latin-800-normal.woff2", "./por.traineddata.gz", "./profissionais.json", "./tesseract-core-lstm.wasm.js", "./tesseract.min.js", "./tracking.css", "./tracking.js?v=1.2.9-m7", "./ui.css", "./update.css", "./update.js?v=1.2.9-m7", "./v21-king-poses.webp", "./v21-king.webp", "./v21-logo-dose-certa.svg", "./worker.min.js", "./capa-v21.png"];
+const CACHE_NAME = 'dose-certa-v1.2.9-c9';
+const APP_SHELL = ["./central89.js?v=1.2.9-c9","./central89.css?v=1.2.9-c9","./minha-dose.js?v=1.2.9-m7","./minha-dose.css?v=1.2.9-m7","./diario129.js?v=1.2.9-m7","./king-hd0.webp","./king-hd1.webp","./king-hd2.webp","./king-hd3.webp","./inicio129.css?v=1.2.9-d4","./inicio129.js?v=1.2.9-d4","./rotina128.js?v=1.2.9-c9","./hub123.js?v=1.2.9-c9","./hub123.css?v=1.2.9","./qr121.js?v=1.2.9", "./care.js?v=1.2.9-r6", "./panel.js?v=1.2.9-r6", "./", "./account.css?v=1.2.9-r6", "./account.js?v=1.2.9-r6", "./config.js?v=1.2.9", "./dose-v21-192.png", "./dose-v21-512.png", "./dose-v21-adaptativo.png", "./feed.css?v=1.2.9-f5", "./feed.js?v=1.2.9-c9", "./index.html", "./journey.css?v=1.2.9", "./journey.js?v=1.2.9-d4", "./king.css?v=1.2.9", "./manifest.webmanifest", "./poppins-latin-400-normal.woff2", "./poppins-latin-500-normal.woff2", "./poppins-latin-600-normal.woff2", "./poppins-latin-700-normal.woff2", "./poppins-latin-800-normal.woff2", "./por.traineddata.gz", "./profissionais.json", "./tesseract-core-lstm.wasm.js", "./tesseract.min.js", "./tracking.css", "./tracking.js?v=1.2.9-m7", "./ui.css", "./update.css", "./update.js?v=1.2.9-c9", "./v21-king-poses.webp", "./v21-king.webp", "./v21-logo-dose-certa.svg", "./worker.min.js", "./capa-v21.png"];
 self.addEventListener('install', event => event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting())));
-self.addEventListener('activate', event => event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key=>(key.startsWith('dose-certa-v22')||key==='dose-certa-v1.2.0'||key==='dose-certa-v1.2.1'||key==='dose-certa-v1.2.9-r6'||key==='dose-certa-v1.2.9-f5'||key==='dose-certa-v1.2.9-d4'||key==='dose-certa-v1.2.9'||key==='dose-certa-v1.2.8b'||key==='dose-certa-v1.2.8'||key==='dose-certa-v1.2.6'||key==='dose-certa-v1.2.5'||key==='dose-certa-v1.2.4'||key==='dose-certa-v1.2.3'||key==='dose-certa-v1.2.2'||/^dose-certa-v1[.]1[.][0-5]$/.test(key)||key==='dose-certa-v1.0.5'||key==='dose-certa-v1.0.4'||key==='dose-certa-v1.0.3'||key==='dose-certa-v1.0.2'||key==='dose-certa-v1.0.1'||key==='dose-certa-v1.0') && key!==CACHE_NAME).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
+self.addEventListener('activate', event => event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key=>(key.startsWith('dose-certa-v22')||key==='dose-certa-v1.2.0'||key==='dose-certa-v1.2.1'||key==='dose-certa-v1.2.9-m7'||key==='dose-certa-v1.2.9-r6'||key==='dose-certa-v1.2.9-f5'||key==='dose-certa-v1.2.9-d4'||key==='dose-certa-v1.2.9'||key==='dose-certa-v1.2.8b'||key==='dose-certa-v1.2.8'||key==='dose-certa-v1.2.6'||key==='dose-certa-v1.2.5'||key==='dose-certa-v1.2.4'||key==='dose-certa-v1.2.3'||key==='dose-certa-v1.2.2'||/^dose-certa-v1[.]1[.][0-5]$/.test(key)||key==='dose-certa-v1.0.5'||key==='dose-certa-v1.0.4'||key==='dose-certa-v1.0.3'||key==='dose-certa-v1.0.2'||key==='dose-certa-v1.0.1'||key==='dose-certa-v1.0') && key!==CACHE_NAME).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch', event => {
   const req=event.request;
   if(!req.url.startsWith(self.registration.scope)||req.method!=='GET'||new URL(req.url).origin!==self.location.origin)return;
@@ -31,12 +31,16 @@ self.addEventListener('notificationclick',event=>{
      inScope.postMessage({kind:'avisos128'})
     }
     if(event.notification.tag==='dose-certa-care'){
-     if(!inScope)return clients.openWindow('./index.html#care122')
-     inScope.postMessage({kind:'care122'})
+     if(!inScope)return clients.openWindow('./index.html#care89')
+     inScope.postMessage({kind:'care89'})
     }
     if(event.notification.tag==='dose-certa-social'){
-     if(!inScope)return clients.openWindow('./index.html#social112')
-     inScope.postMessage({kind:'social112'})
+     if(!inScope)return clients.openWindow('./index.html#social89')
+     inScope.postMessage({kind:'social89'})
+    }
+    if(event.notification.tag==='dose-certa-reminder'){
+     if(!inScope)return clients.openWindow('./index.html#agenda89')
+     inScope.postMessage({kind:'agenda89'})
     }
     return inScope?inScope.focus():clients.openWindow('./index.html');
   }));
@@ -44,7 +48,7 @@ self.addEventListener('notificationclick',event=>{
  let kind;try{kind=event.data?.json()?.kind}catch{}
  const care=kind==='care122',news=kind==='news',social=kind==='social'||kind==='follow'
  event.waitUntil(self.registration.showNotification('Dose Certa',{
-  body:kind==='follow'?'Você tem um novo seguidor. Confira o Feed.':care?'Há uma atualização no acompanhamento. Abra o Perfil para conferir.':social?'Novas interações na comunidade. Confira o sino do Feed.':news?'Novo comunicado. Toque para ler.':'Você tem um lembrete. Abra o app para conferir seu planejamento.',
+  body:'Há uma atualização no Dose Certa. Abra o app para conferir.',renotify:false,
   tag:care?'dose-certa-care':social?'dose-certa-social':news?'dose-certa-news':'dose-certa-reminder',icon:'./dose-v21-192.png',badge:'./dose-v21-192.png'
  }))
 });

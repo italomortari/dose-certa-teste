@@ -161,7 +161,7 @@ function authorPage(){
  return `<div class="line17 head17">${back}${btn('refresh','Atualizar',icon('refresh'))}</div>
  <section class="public110">${ownPic(a.cover)?'<img class="cover126" alt="Capa do perfil" src="'+a.cover+'">'+(a.own?btn('noCover126','Remover capa','Remover capa'):''):''}<div class="line17"><div class="portrait110">${avatar}</div><div><h2>${esc(a.name)}</h2>${tag111(a)}<small>${a.count} ${a.count===1?'publicação':'publicações'}</small></div>${actions}</div>
  ${a.own?btn('visitor5','Ver como visitante','Ver como visitante')+btn('connections5','Conexões','Solicitações · '+(data.requests129||[]).length):a.locked129?'<p>Conta privada · solicite acesso para ver as publicações.</p>':''}
- <div class="counts111"><button data-do="followers"><b>${a.followers||0}</b> seguidores</button><button data-do="follows"><b>${a.follows||0}</b> seguindo</button></div>
+ <div class="counts111"><button data-do="followers"><b>${a.followers||0}</b> ${a.followers===1?'seguidor':'seguidores'}</button><button data-do="follows"><b>${a.follows||0}</b> seguindo</button></div>
  ${a.bio?'<p>'+esc(a.bio)+'</p>':a.own?'<p>Adicione uma bio para se apresentar à comunidade.</p>':''}
  ${progress111(a.showcase)}
  ${pin?`<div class="pin110"><small>OBJETIVO EM DESTAQUE</small>
@@ -250,7 +250,14 @@ async function send(p={op:'read'}){
   const idx=data.posts.findIndex(x=>x.id===p.target),el=root().querySelector('article[data-index="'+idx+'"]')
   if(el)window.scrollBy({top:el.getBoundingClientRect().top-top126,behavior:'instant'})
  }
- if(openAlerts123){openAlerts123=false;alerts()}
+ if(openAlerts123){
+  const h=openAlerts123;openAlerts123=false
+  if(h===true)alerts()
+  else if(data.alerts.some(x=>x.handle===h&&notify89.allow(x.type))){
+   if(data.alerts.filter(x=>notify89.allow(x.type)).every(x=>x.handle===h)){persist(key()+'.seen',data.alerts[0].at);window.hub123?.paint()}
+   busy=false;return visit(h)
+  }
+ }
  if(editing&&data.author?.own&&can()){editing=false;editor('profile')}
  if(pending24?.ticket===ticket&&pending24.uid===who()&&entitled()){
   const draft=pending24;pending24=null;editor('new',draft)
@@ -400,7 +407,7 @@ function draw(){
  index126=new Map();post126=new Map();counts126=new Map()
  data.posts.forEach((p,i)=>{index126.set(p,i);post126.set(p.id,p);if(p.root)counts126.set(p.root,1+(counts126.get(p.root)||0))})
 
- const unread=data.alerts.filter(x=>Date.parse(x.at)>(Date.parse(stored(key()+'.seen'))||0)).length;
+ 
  const muted=muted5(),filters=['Tudo',...topics,'Salvos'],posts=data.posts.filter(x=>!x.parent&&!muted[x.handle]&&(section5!=='Seguindo'||x.following)&&(member&&remote||!filter126||(x.topic+' '+x.body).toLocaleLowerCase().includes(filter126.toLocaleLowerCase()))&&(view==='Tudo'||view===x.topic||view==='Seguindo'&&x.following||view==='Salvos'&&x.saved));
  if(section5==='Para você'){
   const interests=new Set(data.posts.filter(x=>x.liked||x.saved).map(x=>x.topic))
@@ -408,7 +415,7 @@ function draw(){
   posts.sort((a,b)=>score(b)-score(a))
  }
  const days=entitled()?new Set([...trackLog().map(r=>r.at.slice(0,10)),...getDiaryEntries().map(r=>r.date)]).size:0;
- root().innerHTML=author?authorPage():searchMode?peoplePage():`<div class="line17 head17"><h2>Comunidade</h2>${btn('refresh','Atualizar',icon('refresh'))}${btn('alerts','Notificações',icon('bell')+(unread?'<span class="unread111">'+unread+'</span>':''))}${btn('profile','Meu perfil público',icon('user'))}</div>
+ root().innerHTML=author?authorPage():searchMode?peoplePage():`<div class="line17 head17"><h2>Comunidade</h2>${btn('refresh','Atualizar',icon('refresh'))}${btn('profile','Meu perfil público',icon('user'))}</div>
  ${nav5()}
  <div class="conn5">${member?btn('connections5','Conexões','Conexões · '+(data.requests129||[]).length+' solicitações'):''}
  ${stored(draftKey5())?btn('draft5','Retomar rascunho','Retomar rascunho')+btn('discard5','Descartar','Descartar'):''}</div>
@@ -505,7 +512,7 @@ function options(x){
  d.querySelectorAll('.dc-button').forEach((b,i)=>b.onclick=async()=>{if(await ask23(b.textContent+'?')){d.close();send({op:i?'block':'report',target:x.id,on:true})}})
 }
 function alerts(){
- const d=sheet('Notificações',data.alerts.map((x,i)=>'<button class="row111" type="button" data-alert="'+i+'" '+(!x.handle?'disabled':'')+'><span><b>'+esc(x.name||'Alguém')+'</b> '+({like:'curtiu sua publicação',follow:'começou a seguir você',reply:'respondeu a você',mention:'mencionou você'})[x.type]+'<small>'+new Date(x.at).toLocaleString('pt-BR')+'</small></span></button>').join('')||'<p>Sem novas interações. Atualize o Feed para conferir.</p>')
+ const d=sheet('Notificações',data.alerts.map((x,i)=>!notify89.allow(x.type)?'':'<button class="row111" type="button" data-alert="'+i+'" '+(!x.handle?'disabled':'')+'><span><b>'+esc(x.name||'Alguém')+'</b> '+({like:'curtiu sua publicação',follow:'começou a seguir você',reply:'respondeu a você',mention:'mencionou você'})[x.type]+'<small>'+new Date(x.at).toLocaleString('pt-BR')+'</small></span></button>').join('')||'<p>Sem novas interações. Atualize o Feed para conferir.</p>')
  d.querySelector('.dc-sheet-head').insertAdjacentHTML('afterend','<div class="quote112"><strong>Avisos da comunidade</strong><p class="socialStatus112" role="status">Verificando este aparelho…</p><button type="button" class="dc-button push112" hidden>Ativar push social</button></div>')
  socialPush112(d)
  d.querySelectorAll('[data-alert]').forEach(b=>b.onclick=()=>{const h=data.alerts[b.dataset.alert].handle;if(h){d.onclose=null;d.remove();visit(h)}})
@@ -741,7 +748,7 @@ function editor(mode,x){
  send(payload).then(msg=>{if(d.open){f.inert=false;submit.disabled=false;err.textContent=msg||'Atualize o feed antes de reenviar.'}})
  }
 }
-return {enter,sync,draft24,mine,open123(){switchTab('feed');openAlerts123=true},redraw123(){if(data&&activeTab==='feed')draw()}}
+return {enter,sync,draft24,mine,open123(handle){switchTab('feed');openAlerts123=handle||true},redraw123(){if(data&&activeTab==='feed')draw()}}
 })();
 
 navigator.serviceWorker?.addEventListener('message',e=>{
