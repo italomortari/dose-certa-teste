@@ -394,7 +394,7 @@
   btn(a,'Remover segundo administrador',()=>act('unpair',{},'Remover acesso','Retirar somente a permissão administrativa do segundo Gmail?'),'danger')
  }
  function owns13(k,id){
-  return !!id&&(k.startsWith('dc17.'+id+'.')||k.endsWith('.'+id)&&/^(dose_segura_diary_v1\.|doseCerta\.|dc13\.details\.|dc(11|14|15|17|89|123|125|129)\.|dc\.usage103\.)/.test(k))
+  return !!id&&(k==='dc.rede.fav.'+id||k.startsWith('dc17.'+id+'.')||k.endsWith('.'+id)&&/^(dose_segura_diary_v1\.|doseCerta\.|dc13\.details\.|dc(11|14|15|17|89|123|125|129)\.|dc\.usage103\.)/.test(k))
  }
  async function export13(){
   const n=epoch,id=uid,access=token

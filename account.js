@@ -31,12 +31,12 @@ function profileName(){return member?.id==='italo'?'Ítalo Mortari':member?.name
 function accountStatus(){
  if(!member)return 'Visitante · acesso gratuito';
  if(pro122())return 'Profissional · PRO incluído';
- if(isBusiness())return paid()?'Profissional · mensalidade em dia':'Conta profissional';
+ if(isBusiness())return !member.verified?'Profissional · verificação pendente':'Profissional · plano inativo';
  if(testProfile(member.id))return 'Dose Certa PRO';
  if(lifetime22())return 'PRO vitalício';
  if(paid())return 'PRO '+(member.plan==='annual'?'anual':'mensal')+' · até '+shortDate(member.paidUntil);
  if(isTrial())return 'PRO grátis até '+shortDate(member.trialUntil);
- return 'Período gratuito encerrado';
+ return member.paidUntil?'Plano gratuito · PRO vencido':'Plano gratuito';
 }
 function setMember(next){
  clearTimeout(retry101);
@@ -242,7 +242,7 @@ function planView(biz){
  const different=member&&isBusiness()!==biz;
  const action=byId('activateProBtn');
  visible('planLogin',!member);visible('activateProBtn',true);action.disabled=false;
- byId('proModalStatus').textContent=different?'Cada área usa um e-mail diferente. Sua conta atual continua aberta até o outro acesso ser confirmado.':'';
+ byId('proModalStatus').textContent=different?'Para alternar entre as áreas liberadas nesta conta, use Perfil → Alternar perfil. Você também pode entrar com outra conta.':'';
  action.textContent=different?'Acessar com outra conta':biz?(member?'Abrir área profissional':'Criar conta profissional'):!member?'Começar 7 dias grátis':isProActive?'Abrir meu Diário':'Assinar PRO';
  if(member&&!different&&!biz&&remote&&member.managed)action.textContent='Gerenciar assinatura';
  if(member&&!different&&!biz&&!remote&&!isProActive){action.disabled=true;action.textContent='Pagamento indisponível'}
@@ -612,8 +612,7 @@ async function refreshMember(boot=false){
   }
   if(boot&&location.search.includes('assinatura=')){
    history.replaceState({},'',location.pathname);
-   if(edit&&isBusiness())openMenu();
-   else if(isBusiness())handleHomeAccount();else openProModal(false)
+   if(isBusiness())handleHomeAccount();else openProModal(false)
   }
  }catch(e){
   if(!busy&&!verifying12&&same()){

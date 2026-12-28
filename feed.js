@@ -35,7 +35,6 @@ const muted5=()=>stored(key()+'.muted')||{}
 const draftKey5=()=>key()+'.draft'
 function images5(x){return [x?.pic,...(x?.gallery129||[])].map(ownPic).filter(Boolean)}
 function carousel5(x){
- if(x?.media13)return '<div class="loading13" role="status">Carregando foto…</div>'
  const list=images5(x)
  if(!list.length)return ''
  if(list.length===1)return '<img loading="lazy" decoding="async" class="photo17" alt="Foto da publicação" src="'+list[0]+'">'
@@ -212,46 +211,16 @@ function read13(p){
  }
  if(!recent13||recent13.owner!==who()||recent13.until<=Date.now()){
   clear13()
-  const entry=recent13={owner:who(),until:Date.now()+15000}
-  entry.preview=api(action,{payload:p}).catch(e=>{if(entry===recent13)clear13();throw e})
-  expiry13=setTimeout(clear13,15000)
+  const entry=recent13={owner:who(),until:Infinity}
+  entry.request=api(action,{payload:p}).then(result=>{
+   if(entry===recent13){
+    entry.until=Date.now()+15000
+    expiry13=setTimeout(clear13,15000)
+   }
+   return result
+  }).catch(e=>{if(entry===recent13)clear13();throw e})
  }
- return recent13.full||recent13.preview
-}
-async function photos13(batch,p,ticket){
- const valid=()=>ticket===seq&&data===batch&&owner===who()
- const entry=recent13
- try{
-  const request=api(member?'feed':'feedPublic',{payload:{...p,photos:true}})
-  if(entry)entry.full=request
-  const full=await request
-  if(!valid())return
-  const lookup=new Map(full.posts.map(x=>[x.id,x]))
-  if(batch.posts.some(x=>!lookup.has(x.id)||lookup.get(x.id).edited129!==x.edited129)){
-   clear13()
-   const dialog=root().querySelector('dialog[open]')
-   if(dialog){
-    // A concurrent edit or deletion must never discard an open composition.
-    root().querySelectorAll('.post17').forEach(el=>el.remove())
-    dialog.addEventListener('close',()=>{if(valid()){data=full;draw()}},{once:true})
-   }else{data=full;draw()}
-   return
-  }
-  for(const x of batch.posts){
-   if(!x.media13)continue
-   const item=lookup.get(x.id)
-   x.pic=item.pic;x.gallery129=item.gallery129;x.media13=false
-   const article=root().querySelector('article[data-index="'+index126.get(x)+'"]')
-   if(!article)continue
-   const slot=article.querySelector('.loading13')
-   if(slot){slot.insertAdjacentHTML('afterend',carousel5(x));slot.remove();albums5(article)}
-   if(x.own&&!x.parent&&ownPic(x.pic)&&!x.anon&&x.approved&&can()&&x.audience==='public')
-    article.querySelector('.actions17')?.insertAdjacentHTML('beforeend',btn('cover126','Usar foto como capa','Usar como capa'))
-  }
- }catch{
-  if(entry&&entry===recent13)clear13()
-  if(valid())root().querySelectorAll('.loading13').forEach(el=>el.innerHTML=btn('retry13','Recarregar fotos','Recarregar fotos'))
- }
+ return recent13.request
 }
 
 let openAlerts123=false;
@@ -301,7 +270,8 @@ async function send(p={op:'read'}){
  if(remote&&!author){
   if(p.op==='post'&&!p.target){timeline13=0;section5='Para você';view='Tudo';filter126=''}
   p.page=timeline13
-  if(p.op==='read')p.photos=false
+  // One paged request includes media without repeating authentication.
+  if(p.op==='read')p.photos=true
   if(member){
    if(topics.includes(view))p.topic13=view
    if(view==='Salvos')p.saved13=true
@@ -320,7 +290,6 @@ async function send(p={op:'read'}){
  if(p.op==='pin111'&&author&&page&&p.on){busy=false;page=0;window.scrollTo(0,0);return send()}
  if(p.op==='post'&&!p.target){section5='Para você';filter126='';view='Tudo';if(author){page=0;photos=false;if(p.anon)author='';busy=false;return send()}}
  draw()
- if(remote&&!author&&p.op==='read'&&next.posts.some(x=>x.media13))photos13(next,p,ticket)
  if(top126!=null&&['post','save','like'].includes(p.op)){
   const idx=data.posts.findIndex(x=>x.id===p.target),el=root().querySelector('article[data-index="'+idx+'"]')
   if(el)window.scrollBy({top:el.getBoundingClientRect().top-top126,behavior:'instant'})
@@ -510,12 +479,12 @@ function draw(){
  ${paging13()}<div id="editor17"></div>`;
  if(byId('find126'))byId('find126').onsubmit=e=>{e.preventDefault();if(busy)return;filter126=e.target.querySelector('input').value.trim();view='Tudo';if(remote&&member)page13(0);else draw()}
  if(byId('find111'))byId('find111').onsubmit=e=>{e.preventDefault();find111(0)}
+ const first=root().querySelector('.post17 .photo17,.post17 .slide5 img')
+ if(first){first.loading='eager';first.fetchPriority='high'}
  albums5(root()); root().onclick=async e=>{
  const b=e.target.closest('button[data-do]');if(!b||busy)return;
  const op=b.dataset.do,x=data.posts[b.closest('article')?.dataset.index];
  if(op==='prev13'||op==='next13')return page13(Math.max(0,timeline13+(op==='next13'?1:-1)))
- if(op==='retry13'){clear13();return send()}
- if(x?.media13&&['review','edit5'].includes(op)){byId('status17').textContent='Aguarde a foto antes de editar.';return}
  if(op==='prev5'||op==='next5')return
  if(op.startsWith('section5')){
   const sel=sections5[+op.slice(-1)]
