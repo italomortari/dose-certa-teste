@@ -187,6 +187,7 @@ const diario129=(()=>{
     art.dataset.sheet=Math.floor(i/4);art.style.setProperty('--x',i%2*100+'%');art.style.setProperty('--y',Math.floor(i/2)%2*100+'%')
     if(!ok)art.style.filter='grayscale(1) opacity(.45)'
     el(cell,'b',(ok?'✓ ':'')+label)
+    if(ok)btn(cell,'Compartilhar',()=>social17.draft24('Conquistei a medalha '+label+' no Dose Certa!',''))
    }
   }
   const ordered=[...log,...food,...full.map(x=>({...x,at:x.date}))].sort((a,b)=>a.at.localeCompare(b.at))
