@@ -57,3 +57,15 @@ header{gap:6px}
 #homeStats span{display:block;line-height:1.4}
 #homeMain{padding:13px 8px}
 #homeAccountCTA{margin-top:9px}
+
+.netHead129,.netLinks129{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.netHead129>div{flex:1;min-width:115px}
+.netHead129 h4{font-weight:700;font-size:17px}
+.netPhoto129:not([hidden]){display:block;width:76px;height:76px;border-radius:50%;object-fit:cover;margin:6px 0}
+.verified129{display:inline-block;padding:4px 9px;background:#dff7ee;color:#135740;border-radius:18px;font-weight:600}
+#tab-profissionais .dc-profile{overflow-wrap:anywhere;display:grid;gap:9px;min-width:0}
+#tab-profissionais .dc-profile summary{cursor:pointer;color:inherit;font-weight:700;padding:12px 0}
+#tab-profissionais .dc-profile details p{margin:6px 0;white-space:pre-line}
+.netLinks129{gap:7px;margin:12px 0}
+.netLinks129 a{background:#efe8fb;color:#582884;padding:10px 14px;font-weight:600;border-radius:14px}
+#professionalForm textarea{display:block;width:100%;border-radius:12px;border:1px solid #ccc1dc;background:transparent;padding:12px}

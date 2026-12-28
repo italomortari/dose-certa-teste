@@ -33,7 +33,16 @@ function accountStatus(){
 function setMember(next){
  clearTimeout(retry101);
  if(byId('restore101'))byId('restore101').hidden=true;
+ const ownerChanged=member?.id!==next?.id
+ if(ownerChanged){
+  photoTicket129++;viewed129.clear()
+  byId('professionalForm').reset();byId('professionalForm').querySelector('[type=submit]').disabled=false
+  byId('networkEditor').open=false;byId('professionalDrafts').replaceChildren();portrait129('')
+  byId('netFavorites').checked=false;byId('networkMessage').textContent=byId('professionalSubmitStatus').textContent=''
+  for(const id of ['professionalSearch','professionalCity','professionalCategory','professionalState','netMode'])byId(id).value=''
+ }
  member=next;
+ if(ownerChanged)filterProfessionalInfo();
  isProActive=entitled();
  const suffix=member?.id==='italo'?'':'.'+(member?.id||'guest');
  STORAGE_KEY='dose_segura_diary_v1'+suffix;RKEY='doseCerta.reminders.v1'+suffix;GKEY='doseCerta.goals.v1'+suffix;
@@ -149,7 +158,7 @@ function initAccounts(){
  const expire=()=>{
    if(member&&isProActive!==entitled()){closeAccountModal();closeReportModal();byId('medicalReportText').value='';syncExpired()}
    if(member&&isBusiness()&&member.active&&!paid()){member.active=false;paintAccount()}
-   if(publicProfiles.length)filterProfessionalInfo();
+   if(publicProfiles.some(p=>!isListed(p))){publicProfiles=publicProfiles.filter(isListed);filterProfessionalInfo()}
  };
  function syncExpired(){isProActive=entitled();syncProUI();if(byId('proModal').open)planView(false)}
  setInterval(expire,15000);
@@ -356,9 +365,115 @@ function logoutDemo(){
  byId('professionalSubmitStatus').textContent='';byId('networkMessage').textContent='';
  setMember(null);switchTab('home');
 }
-const fieldsNetwork={name:'Name',category:'Category',specialty:'Specialty',council:'Council',registration:'Registration',state:'State',city:'City',address:'Address',modality:'Modality',phone:'Phone',whatsapp:'Whatsapp',email:'Email',instagram:'Instagram',website:'Website',social:'Social'};
+// Rede 1.2.9. Não enviar pesquisas, favoritos ou dados do Diário à contagem.
+async function network129(q){
+ const id=member?.id,headers=await api('vault22')
+ if(!id||member?.id!==id)throw Error('Sessão alterada.')
+ const r=await fetch(config.url+'/rest/v1/rpc/care_120',{method:'POST',headers,body:JSON.stringify({q}),cache:'no-store',signal:AbortSignal.timeout(20000)})
+ if(!r.ok||member?.id!==id)throw Error('Não foi possível salvar. Confira a sessão, os campos e os links HTTPS.')
+ return r.json()
+}
+const favoriteKey129=()=> 'dc.rede.fav.'+(member?.id||'guest')
+const profileId129=p=>JSON.stringify([p.council,p.registration,p.state,p.name])
+const viewed129=new Set()
+function metric129(p,event){
+ if(!remote||!member||!isListed(p))return
+ const {council,registration,state,name}=p,key=profileId129(p)
+ if(event==='view'){
+  if(viewed129.has(key))return
+  viewed129.add(key)
+ }
+ network129({op:'network129',event,council,registration,state,name}).catch(()=>{})
+}
+const cards129=new WeakMap()
+const watch129=typeof IntersectionObserver==='function'?new IntersectionObserver(rows=>{
+ for(const row of rows)if(row.isIntersecting&&row.target.isConnected&&activeTab==='profissionais'&&!document.hidden){
+  metric129(cards129.get(row.target),'view')
+ }
+}):null
+function portrait129(src){
+ const img=byId('proPreview')
+ byId('proPortrait').value=src||''
+ img.hidden=byId('proRemovePhoto').hidden=!src
+ if(src)img.src=src;else img.removeAttribute('src')
+}
+let photoTicket129=0
+async function choosePortrait129(input){
+ const file=input.files[0],id=member?.id,status=byId('professionalSubmitStatus')
+ input.value=''
+ if(!file||!isBusiness()||busy)return
+ const t=++photoTicket129
+ let src
+ const submit=byId('professionalForm').querySelector('[type=submit]')
+ submit.disabled=true
+ try{
+  if(file.size>12000000||!['image/jpeg','image/webp','image/png'].includes(file.type))throw Error()
+  src=await createImageBitmap(file)
+  if(t!==photoTicket129||member?.id!==id)return
+  const size=Math.min(src.width,src.height)
+  if(size<80)throw Error()
+  const c=document.createElement('canvas');c.width=c.height=Math.min(540,size)
+  const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height)
+  ctx.drawImage(src,(src.width-size)/2,(src.height-size)/2,size,size,0,0,c.width,c.height)
+  for(const quality of [.87,.72,.55,.39]){
+   const data=c.toDataURL('image/jpeg',quality)
+   if(data.length<65000){portrait129(data);status.textContent='';return}
+  }
+  throw Error()
+ }catch{if(t===photoTicket129)status.textContent='Use JPG, PNG ou WebP até 12 MB, com ao menos 80 px por lado.'}
+ finally{src?.close();if(t===photoTicket129)submit.disabled=false}
+}
+function profileCard(p,published=false){
+ const card=document.createElement('article');card.className='dc-profile'
+ const add=(parent,tag,text,cls)=>{
+  const el=document.createElement(tag);if(text)el.textContent=text;if(cls)el.className=cls;parent.append(el);return el
+ }
+ const header=add(card,'div','','netHead129')
+ if(p.portrait?.startsWith('data:image/jpeg;base64,')){
+  const img=add(header,'img','','netPhoto129');img.alt='';img.src=p.portrait
+ }
+ const title=add(header,'div')
+ add(title,'h4',p.name)
+ if(published)add(title,'small','✓ Credencial verificada','verified129')
+ add(card,'strong',category128(p.category))
+ add(card,'p',p.specialty)
+ add(card,'p',p.city+' · '+p.state+' · '+p.modality)
+ const details=add(card,'details')
+ add(details,'summary',published?'Ver perfil e contatos':'Prévia do perfil')
+ for(const [name,v] of [['',[p.council,p.registration].join(' ')],['',p.about],['Formação',p.training],['Horários',p.hours],['Convênios',p.insurance],['Endereço',p.address]]){
+  if(v)add(details,'p',name?name+' · '+v:v)
+ }
+ const links=add(details,'div','','netLinks129')
+ const digits=v=>(v||'').replace(/\D/g,'')
+ const wa=digits(p.whatsapp)
+ for(const [label,url] of [['WhatsApp',wa?'https://wa.me/'+(wa.length<=11?'55':'')+wa:null],['Ligar','tel:'+digits(p.phone)],['E-mail','mailto:'+encodeURIComponent(p.email).replace('%40','@')],['Instagram',safeUrl(p.instagram)],['Site',safeUrl(p.website)],['Outra rede',safeUrl(p.social)]]){
+  if(!url)continue
+  const a=add(links,'a',label);a.href=url;a.rel='noopener noreferrer';if(url.startsWith('https:'))a.target='_blank'
+  if(published)a.onclick=()=>metric129(p,'contact')
+ }
+ add(details,'small',[p.phone,p.whatsapp,p.email].filter(Boolean).join(' · '))
+ if(published){
+  details.ontoggle=()=>{if(details.open)metric129(p,'open')}
+  const key=favoriteKey129(),id=profileId129(p)
+  const fav=add(card,'button','','dc-link')
+  const render=()=>{const on=readList(key).includes(id);fav.textContent=on?'★ Favorito':'☆ Favoritar';fav.setAttribute('aria-pressed',String(on))}
+  render()
+  fav.onclick=()=>{
+   if(key!==favoriteKey129())return filterProfessionalInfo()
+   const ids=new Set(readList(key));if(ids.has(id))ids.delete(id);else ids.add(id)
+   try{persist(key,[...ids]);if(byId('netFavorites').checked)filterProfessionalInfo();else render()}
+   catch{byId('professionalDirectoryState').textContent='Não foi possível salvar os favoritos neste aparelho.'}
+  }
+  cards129.set(card,p);watch129?.observe(card)
+ }
+ return card
+}
+
+
+const fieldsNetwork={training:'Training',about:'About',hours:'Hours',insurance:'Insurance',portrait:'Portrait',name:'Name',category:'Category',specialty:'Specialty',council:'Council',registration:'Registration',state:'State',city:'City',address:'Address',modality:'Modality',phone:'Phone',whatsapp:'Whatsapp',email:'Email',instagram:'Instagram',website:'Website',social:'Social'};
 function paintListing(){
  const p=member.listing;
+ visible('openNetwork129',remote);visible('netDiary129',pro122());
  const view=byId('professionalDrafts');view.replaceChildren();
  if(p)view.append(profileCard(p));
  byId('proAccessStatus').textContent=!p?'Preencha os dados de divulgação. O perfil verificado com mensalidade ativa inclui o Diário PRO.':!remote?'Rascunho neste aparelho. A publicação depende de verificação e pagamento.':!member.verified?'Em análise. Confira os dados do seu registro.':paid()?'Publicado na Rede · mensalidade válida até '+shortDate(member.paidUntil):'Registro conferido. Assine para aparecer na Rede.';
@@ -371,30 +486,32 @@ function paintListing(){
      if(p?.[k])byId('pro'+v).value=p[k];
    }
    if(!p){byId('proName').value=profileName();byId('proEmail').value=member.email}
-   byId('proConsent').checked=!!p;updateCouncilHint();byId('networkEditor').open=!p;
+   portrait129(p?.portrait);byId('proConsent').checked=false;updateCouncilHint();byId('networkEditor').open=!p;
  }
  byId('withdraw').textContent=remote?'Retirar perfil da Rede':'Excluir rascunho';
 }
 async function saveListing(p){
- if(!isBusiness()||busy)return;
+ if(!isBusiness()||busy||byId('professionalForm').querySelector('[type=submit]').disabled)return;
  busy=true;
  const status=byId('networkMessage'),id=member.id;
  try{
    if(remote){
-     const updated=await api(p?'listing':'withdraw',{listing:p});
-     if(member?.id!==id)return;member=updated;
+     const updated=p?{...member,...await network129({op:'listing129',listing:p}),verified:false}:await api('withdraw',{listing:null});
+     if(member?.id!==id)return;setMember(updated);
    }else{member={...member,listing:p};persist(memberKey+member.email,member)}
    byId('networkEditor').open=false;byId('professionalSubmitStatus').textContent='';
    paintListing();status.textContent=remote?(p?'Dados enviados para análise.':'Perfil removido. Gerencie a assinatura separadamente.'):(p?'Rascunho salvo.':'Rascunho excluído.');
    byId('networkPanel').scrollIntoView({block:'start',behavior:'smooth'});loadProfessionalDirectory();
- }catch(e){status.textContent=e.message;byId('professionalSubmitStatus').textContent=e.message}
+ }catch(e){if(member?.id!==id)return;status.textContent=e.message;byId('professionalSubmitStatus').textContent=e.message}
  finally{busy=false}
 }
 async function withdrawListing(){if(await ask23(remote?'Retirar os dados de divulgação? Isso não cancela a mensalidade.':'Excluir o rascunho profissional?'))saveListing(null)}
 function isListed(p){
  return p?.verified===true&&p.consent===true&&p.active===true&&Date.parse(p.paidUntil)>Date.now()&&['Médico(a)','Nutricionista','Biomédico(a)','Esteticista','Educador(a) físico(a)'].includes(p.category);
 }
+let directoryTicket129=0
 async function loadProfessionalDirectory(){
+ const ticket=++directoryTicket129
  try{
    let rows=[];
    if(remote)rows=await api('directory');
@@ -402,8 +519,11 @@ async function loadProfessionalDirectory(){
      const response=await fetch('./profissionais.json',{cache:'no-store'});
      if(!response.ok)throw Error();rows=await response.json();
    }
-   publicProfiles=rows.filter(isListed);directoryAvailable=true;
- }catch{publicProfiles=[];directoryAvailable=false}
+   if(ticket!==directoryTicket129)return
+   const next=rows.filter(isListed)
+   if(directoryAvailable&&JSON.stringify(next)===JSON.stringify(publicProfiles))return
+   publicProfiles=next;directoryAvailable=true;
+ }catch{if(ticket!==directoryTicket129)return;publicProfiles=[];directoryAvailable=false}
  filterProfessionalInfo();
 }
 async function authRequest(path,body){

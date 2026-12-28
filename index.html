@@ -256,7 +256,7 @@
     .dc-syringe-visual.compact .barrel{width:145px;height:42px}
 
   </style>
-  <link href="./account.css?v=1.2.9" rel="stylesheet">
+  <link href="./account.css?v=1.2.9-r6" rel="stylesheet">
   <script src="./config.js?v=1.2.9"></script>
 <link rel="stylesheet" href="./tracking.css"><link rel="stylesheet" href="./journey.css?v=1.2.9">
 <style>.brand-symbol.brand19 img{position:static;width:100%;height:100%;object-fit:contain}</style><link rel="stylesheet" href="./hub123.css?v=1.2.9"><style>
@@ -1095,7 +1095,10 @@ html.night123 #tab-diario :is(.fold128,#fullLog){background:#251c35;border-color
 <label>Nome ou especialidade<input id="professionalSearch" placeholder="Ex.: endocrinologia" oninput="filterProfessionalInfo()"></label>
 <label>Categoria<select id="professionalCategory" onchange="filterProfessionalInfo()"><option value="">Todas</option><option value="Médico(a)">Médico(a)</option><option value="Nutricionista">Nutricionista</option><option>Biomédico(a)</option><option>Esteticista</option><option value="Educador(a) físico(a)">Educador Físico - Personal Trainer</option></select></label>
 <div class="dc-row"><label>Estado<select id="professionalState" onchange="filterProfessionalInfo()"><option value="">Todos</option><option value="AC">AC — Acre</option><option value="AL">AL — Alagoas</option><option value="AP">AP — Amapá</option><option value="AM">AM — Amazonas</option><option value="BA">BA — Bahia</option><option value="CE">CE — Ceará</option><option value="DF">DF — Distrito Federal</option><option value="ES">ES — Espírito Santo</option><option value="GO">GO — Goiás</option><option value="MA">MA — Maranhão</option><option value="MT">MT — Mato Grosso</option><option value="MS">MS — Mato Grosso do Sul</option><option value="MG">MG — Minas Gerais</option><option value="PA">PA — Pará</option><option value="PB">PB — Paraíba</option><option value="PR">PR — Paraná</option><option value="PE">PE — Pernambuco</option><option value="PI">PI — Piauí</option><option value="RJ">RJ — Rio de Janeiro</option><option value="RN">RN — Rio Grande do Norte</option><option value="RS">RS — Rio Grande do Sul</option><option value="RO">RO — Rondônia</option><option value="RR">RR — Roraima</option><option value="SC">SC — Santa Catarina</option><option value="SP">SP — São Paulo</option><option value="SE">SE — Sergipe</option><option value="TO">TO — Tocantins</option></select></label><label>Cidade<input id="professionalCity" oninput="filterProfessionalInfo()" placeholder="Digite a cidade"></label></div>
-<div id="professionalDirectoryState" class="dc-note" role="status">Carregando diretório...</div>
+<label>Atendimento<select id="netMode" onchange="filterProfessionalInfo()"><option value="">Todas as modalidades</option><option value="teleatendimento">Online</option><option value="presencial">Presencial</option></select></label>
+<label><input type="checkbox" id="netFavorites" onchange="filterProfessionalInfo()"> Somente favoritos neste aparelho</label>
+<small>Favoritos ficam neste navegador, separados por perfil. Na conta conectada, visualizações e cliques entram em contadores sem identificar você ao profissional.</small>
+<div id="professionalDirectoryState"  class="dc-note" role="status">Carregando diretório...</div>
 <div id="professionalDirectory"></div>
 <p>A Rede exibe anúncios pagos de profissionais com credencial conferida.</p>
 </div>
@@ -1105,12 +1108,18 @@ html.night123 #tab-diario :is(.fold128,#fullLog){background:#251c35;border-color
 <button id="networkJoin" class="dc-button" onclick="openProModal(true)">Conhecer o plano profissional</button>
 <button id="networkLogin" class="dc-button dc-secondary" onclick="openAccountModal('login',true)">Entrar na área profissional</button>
 <div id="networkPrivate" hidden>
+<button type="button" class="dc-button" onclick="byId('care120').click()" id="openNetwork129">Painel · acessos, pacientes e indicações</button>
+<button type="button" class="dc-link" id="netDiary129" onclick="switchTab('diario')">Abrir meu Diário PRO</button>
 <div id="professionalDrafts"></div>
 <button id="networkPay" class="dc-button" onclick="billingAction('network')">Assinar por R$ 10/mês</button>
 <p id="networkMessage" role="status"></p>
 <details id="networkEditor"><summary style="font-weight:700;cursor:pointer;padding:10px 0">Dados de divulgação</summary>
 <form id="professionalForm" onsubmit="submitProfessionalInterest(event)">
-<label>Nome completo<input id="proName" maxlength="100" required></label>
+<label>Foto profissional (opcional)<input type="file" accept="image/png,image/jpeg,image/webp" onchange="choosePortrait129(this)"></label>
+<small>Use uma foto quadrada, com o rosto centralizado. Confira o recorte antes de enviar.</small>
+<input type="hidden" id="proPortrait"><img hidden id="proPreview" class="netPhoto129" alt="Prévia do retrato">
+<button hidden id="proRemovePhoto" type="button" class="dc-link" onclick="portrait129('')">Remover foto</button>
+<label>Nome profissional<input id="proName"  maxlength="100" required></label>
 <label>Categoria<select id="proCategory" required onchange="updateCouncilHint()"><option value="Médico(a)">Médico(a)</option><option value="Nutricionista">Nutricionista</option><option>Biomédico(a)</option><option>Esteticista</option><option value="Educador(a) físico(a)">Educador Físico - Personal Trainer</option></select></label>
 <label>Especialidade / área de atuação<input id="proSpecialty" maxlength="100" required placeholder="Ex.: nutrição clínica"></label>
 <div class="dc-row"><label>Conselho ou certificado<input id="proCouncil" maxlength="24" required placeholder="CRM-SP / CRN-3"></label><label>Registro ou referência pública<input id="proRegistration" maxlength="32" required></label></div>
@@ -1122,7 +1131,12 @@ html.night123 #tab-diario :is(.fold128,#fullLog){background:#251c35;border-color
 <label>Instagram (opcional)<input id="proInstagram" type="url" maxlength="200" placeholder="https://instagram.com/..."></label>
 <label>Site (opcional)<input id="proWebsite" type="url" maxlength="200" placeholder="https://..."></label>
 <label>Outra rede social (opcional)<input id="proSocial" type="url" maxlength="200" placeholder="https://..."></label>
-<label><input id="proConsent" type="checkbox" required> Autorizo a publicação destes dados na Rede após a verificação do registro e a confirmação do pagamento.</label>
+<label>Formação (opcional)<textarea id="proTraining" maxlength="240"></textarea></label>
+<label>Biografia profissional (opcional)<textarea id="proAbout" maxlength="500" rows="4"></textarea></label>
+<label>Horários de atendimento (opcional)<input id="proHours" maxlength="180" placeholder="Ex. segunda a sexta, das 8h às 17h"></label>
+<label>Convênios (opcional)<input id="proInsurance" maxlength="200"></label>
+<small>Todos os campos são públicos após aprovação. Evite dados pessoais ou de pacientes. Um novo envio exige nova verificação, invalida o código anterior e interrompe o acesso aos vínculos anteriores.</small>
+<label><input id="proConsent"  type="checkbox" required> Autorizo a publicação destes dados na Rede após a verificação do registro e a confirmação do pagamento.</label>
 <button class="dc-button" type="submit">Salvar dados de divulgação</button><div id="professionalSubmitStatus" role="status" aria-live="polite"></div>
 </form></details><button class="dc-link" id="withdraw" onclick="withdrawListing()">Retirar perfil da Rede</button></div>
 </div></section>
@@ -1153,7 +1167,7 @@ html.night123 #tab-diario :is(.fold128,#fullLog){background:#251c35;border-color
   </div>
 
 
-  <script src="./account.js?v=1.2.9-d4"></script>
+  <script src="./account.js?v=1.2.9-r6"></script>
   <script>
     /* ================= ESTADO GLOBAL ================= */
     document.addEventListener('DOMContentLoaded', () => { const splash = document.getElementById('landingScreen'); if (splash) splash.remove(); });
@@ -1597,23 +1611,14 @@ html.night123 #tab-diario :is(.fold128,#fullLog){background:#251c35;border-color
     let publicProfiles=[],directoryAvailable=false;
     const norm=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
     function safeUrl(v){try{const u=new URL(v);return u.protocol==='https:'?u.href:null;}catch{return null;}}
-    function profileCard(p){
-      const card=document.createElement('div');card.className='dc-profile';
-      const h=document.createElement('h4');h.textContent=p.name;h.style.fontWeight='700';card.append(h);
-      for(const v of [category128(p.category)+' · '+p.specialty,[p.council,p.registration].filter(Boolean).join(' '),[p.city,p.state].filter(Boolean).join(' — '),p.modality,p.address,p.phone?'Telefone: '+p.phone:'',p.whatsapp?'WhatsApp: '+p.whatsapp:'',p.email?'E-mail: '+p.email:'']){
-        if(!v)continue;const t=document.createElement('p');t.textContent=v;card.append(t);
-      }
-      for(const [label,v] of [['Instagram',p.instagram],['Site',p.website],['Outra rede',p.social]]){
-        const u=safeUrl(v);if(!u)continue;const a=document.createElement('a');a.className='dc-source';a.href=u;a.target='_blank';a.rel='noopener noreferrer';a.textContent=label;card.append(a);
-      }
-      return card;
-    }
     function filterProfessionalInfo(){
       const q=norm(byId('professionalSearch').value),city=norm(byId('professionalCity').value),state=byId('professionalState').value,category=byId('professionalCategory').value;
-      const result=publicProfiles.filter(p=>isListed(p)&&(!q||norm([p.name,p.specialty,p.category,category128(p.category)].join(' ')).includes(q))&&(!city||norm(p.city).includes(city))&&(!state||p.state===state)&&(!category||p.category===category));
+      const mode=byId('netMode').value,favs=new Set(readList(favoriteKey129()))
+      watch129?.disconnect()
+      const result=publicProfiles.filter(p=>isListed(p)&&(!mode||norm(p.modality||'').includes(mode))&&(!byId('netFavorites').checked||favs.has(profileId129(p)))&&(!q||norm([p.name,p.specialty,p.category,category128(p.category)].join(' ')).includes(q))&&(!city||norm(p.city).includes(city))&&(!state||p.state===state)&&(!category||p.category===category));
       const out=byId('professionalDirectory');out.replaceChildren();
       byId('professionalDirectoryState').textContent=!directoryAvailable?'Diretório indisponível no momento.':result.length?result.length+' perfil(is) verificado(s).':publicProfiles.length?'Nenhum perfil verificado corresponde aos filtros.':'Ainda não há perfis verificados publicados.';
-      result.forEach(p=>out.append(profileCard(p)));
+      result.forEach(p=>out.append(profileCard(p,true)));
     }
     function category128(v){return v==='Educador(a) físico(a)'?'Educador Físico - Personal Trainer':v}
     function updateCouncilHint(){const c=byId('proCouncil'),k=byId('proCategory').value;c.placeholder=({Nutricionista:'CRN-3','Biomédico(a)':'CRBM','Educador(a) físico(a)':'CREF'})[k]||'CRM-SP';if(k==='Esteticista')c.value='Certificado';else if(c.value==='Certificado')c.value='';}
@@ -1675,7 +1680,7 @@ html.night123 #tab-diario :is(.fold128,#fullLog){background:#251c35;border-color
   </script>
   <dialog class="dc-sheet" id="foodDialog114" aria-label="Diário alimentar"></dialog><dialog class="dc-sheet" id="trackDialog" aria-labelledby="trackTitle"></dialog>
   <dialog class="dc-sheet" id="journeyDialog" aria-labelledby="title15"></dialog><link rel="stylesheet" href="./feed.css?v=1.2.9-f5"><script src="./feed.js?v=1.2.9-f5"></script><script src="./journey.js?v=1.2.9-d4"></script><script src="./diario129.js?v=1.2.9-f5"></script><script src="./tracking.js?v=1.2.9-d4"></script><script src="./tesseract.min.js"></script><script src="./update.js?v=1.2.9-d4"></script><link rel="stylesheet" href="./update.css">
-  <script src="./panel.js?v=1.2.9"></script><script src="./qr121.js?v=1.2.9"></script><script src="./care.js?v=1.2.9"></script>
+  <script src="./panel.js?v=1.2.9-r6"></script><script src="./qr121.js?v=1.2.9"></script><script src="./care.js?v=1.2.9-r6"></script>
  <dialog class="dc-sheet" id="hub123" aria-labelledby="hubTitle"><header class="dc-sheet-head"><h2 id="hubTitle"></h2><button aria-label="Fechar">×</button></header><section></section></dialog>
  <script src="./hub123.js?v=1.2.9"></script>
   <script>

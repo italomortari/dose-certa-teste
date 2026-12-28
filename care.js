@@ -65,9 +65,10 @@
   if(!demo){last=Date.now();badge(fresh+pending)}
   const grid=el('div');grid.className='summary121'
   const checks=data.stats?.checks||0,starts=data.stats?.starts||0
-  for(const [value,label] of [[n,'Pacientes'],[pending,'Solicitações'],[fresh,'Relatórios novos'],[checks,'Conferências'],[starts,'Testes ativados'],[checks?fmt14(Math.round(1000*starts/checks)/10)+'%':'—','Conversão']]){
+  for(const [value,label] of [...(demo?[]:[[data.stats?.views||0,'Visualizações'],[data.stats?.opens||0,'Acessos ao perfil'],[data.stats?.contacts||0,'Cliques em contatos']]),[n,'Pacientes'],[pending,'Solicitações'],[fresh,'Relatórios novos'],[checks,'Conferências'],[starts,'Testes ativados'],[checks?fmt14(Math.round(1000*starts/checks)/10)+'%':'—','Conversão']]){
    const tile=el('div','',grid);el('b',String(value),tile);el('small',label,tile)
   }
+  if(!demo)el('small','A Rede conta exibições do cartão, aberturas do perfil e cliques de contas conectadas. São totais aproximados. Cada cartão conta uma visualização por sessão aberta.')
   el('small','Os avisos aparecem no Perfil enquanto o app está aberto. Atualize a lista para ver as novidades. Conversão em teste grátis desde a versão 1.2.1. Cada conferência válida do código conta, inclusive repetições. Trocar o código mantém os totais.')
  }
  function share(a,code){
@@ -247,9 +248,9 @@
   button.hidden=!member||!remote
   if(current!==member?.id){current=member?.id;last=0;count=0}
   badge(count);showInvite();poll()
-  if(dlg.open&&owner!==member?.id){reset();dlg.close()}
+  if(dlg.open&&(owner!==member?.id||isBusiness()&&!pro122()&&body.querySelector('.patient121,pre,.summary121'))){reset();dlg.close()}
  }
- const errors={invalid_code:'Código inválido ou indisponível. Confira com o profissional.',used:'Você já usou um código de teste.',existing_plan:'Seu PRO atual já cobre este benefício.',denied:'Acesso indisponível. Atualize a lista.',linked:'Já existe um vínculo. Confira a lista antes de solicitar novamente.',session:'Entre novamente com uma conta confirmada.'}
+ const errors={invalid_code:'Código inválido, expirado ou substituído. Confira com o profissional.',used:'Você já usou um código de teste.',existing_plan:'Seu PRO atual já cobre este benefício.',denied:'Acesso indisponível. Atualize a lista.',linked:'Já existe um vínculo. Confira a lista antes de solicitar novamente.',session:'Entre novamente com uma conta confirmada.'}
  async function call(op,args={}){
   if(demo)return simulate(op,args)
   const token=seq,headers=await api('vault22')
@@ -292,9 +293,9 @@
   if(pro&&!demo){
    if(data.verified)stats(data)
    const a=card('Seu código de indicação')
-   if(!data.verified)el('p','Envie seus dados na Rede e aguarde a verificação para gerar seu código.',a)
+   if(!data.verified)el('p','Para gerar o código, é preciso ter perfil verificado e acesso profissional ativo.',a)
    else{
-    el('p','Cada conta pessoal elegível pode testar o PRO por 30 dias. O código não dá acesso ao Diário.',a)
+    el('p','Cada conta pessoal elegível pode testar o PRO por 30 dias. O código vale enquanto o perfil estiver verificado e ativo ou até ser substituído. Não dá acesso ao Diário.',a)
     if(data.code){
      const code=el('code',data.code,a);share(a,data.code)
      action('Copiar código',async()=>{try{await navigator.clipboard.writeText(data.code);code.textContent=data.code+' ✓'}catch{code.focus();el('p','Toque e segure o código para copiar.',a)}},a,true)
@@ -354,6 +355,7 @@
   if(pro&&data.links.length)patients(data)
   for(const x of data.links){
    const a=card(x.name),id=x.id
+   if(!pro&&x.category)el('small',category128(x.category),a)
    if(pro){a.className="patient121";if(x.fresh)el("strong","Novo relatório",a)}
    el('small',!x.available?'Profissional indisponível':!x.accepted?'Aguardando aceite':x.sent?'Relatório enviado em '+shortDate(x.sent):'Vínculo ativo · Sem relatório',a)
    if(pro&&!x.accepted)action('Aceitar',async()=>{await call('accept',{id});await list('Vínculo aceito.')},a,true)
@@ -375,9 +377,12 @@
   el('p','Selecione o período e as informações. A prévia mostra exatamente o que será enviado.')
   const span=el('select');span.setAttribute('aria-label','Período')
   for(const n of [30,90,0])span.add(new Option(n?'Últimos '+n+' dias':'Todo o histórico',n))
+  const doctor=x.category==='Médico(a)',limited=!doctor&&x.category!=='Nutricionista'
+  el('p',category128(x.category||'Profissional')+' · '+(doctor?'Acompanhamento médico':limited?'Acompanhamento corporal. Apenas peso, altura e circunferências.':'Acompanhamento nutricional. Apenas peso, medidas e bioimpedância.'))
   const chosen={}
   for(const [key,name] of Object.entries({weight:'Peso',bio:'Outras medidas e bioimpedância',dose:'Medicamentos e locais',symptom:'Sintomas'})){
-   const line=el('label'),check=el('input','',line);check.type='checkbox';line.append(name);chosen[key]=check
+   if(!doctor&&['dose','symptom'].includes(key))continue
+   const line=el('label'),check=el('input','',line);check.type='checkbox';line.append(limited&&key==='bio'?'Altura e circunferências':name);chosen[key]=check
   }
   const view=el('pre')
   let keep
@@ -397,9 +402,9 @@
     const date=r.at.slice(0,10)
     if(date<start||date>day15())continue
     const bits=[]
-    for(const [k,[name,unit]] of Object.entries(bioFields))if(chosen[k==='weight'?'weight':'bio'].checked&&r[k]!=null&&r[k]!==''&&Number.isFinite(+r[k]))bits.push(name+' '+fmt14(r[k])+' '+unit)
-    if(chosen.dose.checked&&r.med&&r.med!=='Sem medicamento')bits.push([r.med,+r.dose>0?fmt14(r.dose)+' mg':'',r.route,r.site].filter(Boolean).join(' · '))
-    if(chosen.symptom.checked){if(r.kind==='symptom')bits.push(describe14(r));if(Array.isArray(r.symptoms))bits.push(...r.symptoms)}
+    for(const [k,[name,unit]] of Object.entries(bioFields))if((!limited||['weight','height','waist','abdomen','hip'].includes(k))&&chosen[k==='weight'?'weight':'bio'].checked&&r[k]!=null&&r[k]!==''&&Number.isFinite(+r[k]))bits.push(name+' '+fmt14(r[k])+' '+unit)
+    if(chosen.dose?.checked&&r.med&&r.med!=='Sem medicamento')bits.push([r.med,+r.dose>0?fmt14(r.dose)+' mg':'',r.route,r.site].filter(Boolean).join(' · '))
+    if(chosen.symptom?.checked){if(r.kind==='symptom')bits.push(describe14(r));if(Array.isArray(r.symptoms))bits.push(...r.symptoms)}
     if(bits.length)lines.push(date14(date)+' • '+bits.join(' · '))
    }
    const report=lines.join('\n')

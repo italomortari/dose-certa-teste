@@ -526,8 +526,11 @@
   if(tab==='professionals'){
    if(!x.listing)return line(a,'Sem anúncio enviado.')
    line(a,x.verified?'Verificado':'Aguardando verificação')
-   const labels={name:'Nome',category:'Categoria',registration:'Registro',council:'Conselho',state:'UF',specialty:'Especialidade',city:'Cidade',phone:'Telefone',email:'Contato',address:'Endereço'}
-   for(const [k,v] of Object.entries(x.listing))if(typeof v==='string'&&v)line(a,(labels[k]||k)+' · '+(k==='category'&&window.category128?category128(v):v))
+   const labels={about:'Biografia',training:'Formação',hours:'Horários',insurance:'Convênios',name:'Nome',category:'Categoria',registration:'Registro',council:'Conselho',state:'UF',specialty:'Especialidade',city:'Cidade',phone:'Telefone',email:'Contato',address:'Endereço'}
+   if(x.listing.portrait?.startsWith('data:image/jpeg;base64,')){
+    const img=el('img',a,'','netPhoto129');img.alt='Foto profissional';img.src=x.listing.portrait
+   }
+   for(const [k,v] of Object.entries(x.listing))if(k!=='portrait'&&typeof v==='string'&&v)line(a,(labels[k]||k)+' · '+(k==='category'&&window.category128?category128(v):v))
    const stamp=x.consent_at
    if(!x.verified&&!x.banned)action('approve','Aprovar','Conferiu o registro no conselho? A divulgação também exige acesso ativo.',{stamp},'primary')
    action('reject','Retirar anúncio','Excluir o anúncio e exigir novo envio? A cobrança continua separada.',{stamp},'danger')
