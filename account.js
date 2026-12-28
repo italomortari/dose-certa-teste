@@ -82,8 +82,24 @@ function keep10(keep){
  persist(sessionKey,t,sessionStorage)
 }
 function watch10(){
+ const here=stored(sessionKey,sessionStorage),saved=stored(rememberKey)
+ if(here?.device&&saved?.device===here.device&&saved.refresh&&saved.refresh!==here.refresh&&saved.access&&saved.until>Date.now()){
+  persist(sessionKey,saved,sessionStorage)
+ }
  const token=stored(sessionKey,sessionStorage);
  if(token?.device&&stored(rememberKey)?.device!==token.device)logoutDemo()
+}
+// O verificador MFA pode substituir a sessão anterior do mesmo usuário.
+let verifying12=false
+function adopt12(result,id){
+ const old=stored(sessionKey,sessionStorage)
+ if(!old||!id||member?.id!==id||result.user?.id!==id||!result.access_token||!result.refresh_token||!(result.expires_in>0))throw Error('Confirme o acesso novamente.')
+ const next={access:result.access_token,refresh:result.refresh_token,until:Date.now()+result.expires_in*1000}
+ if(old.device&&stored(rememberKey)?.device===old.device){
+  next.device=old.device
+  saveSession101(next)
+ }
+ persist(sessionKey,next,sessionStorage)
 }
 async function renew10(previous){
  const refresh=async()=>{
@@ -229,7 +245,7 @@ function pickPlan(choice){
  for(const id of ['annual','monthly'])byId(id).setAttribute('aria-pressed',String(id===choice));
  const cost=choice==='annual'?'R$ 96 em uma cobrança anual. Economia de R$ 24 por ano.':'R$ 10 a cada mês.';
  byId('planNote').textContent=lifetime22()&&!offerBusiness?'Acesso sem vencimento e sem cobrança.':cost+(!member||isTrial()?' Os 7 dias grátis terminam sem cobrança automática.':'');
- if(member&&!isBusiness()&&!isProActive&&remote&&!member.managed)byId('activateProBtn').textContent=choice==='annual'?'Assinar por R$ 96/ano':'Assinar por R$ 10/mês';
+ if(!offerBusiness&&member&&!isBusiness()&&!isProActive&&remote&&!member.managed)byId('activateProBtn').textContent=choice==='annual'?'Assinar por R$ 96/ano':'Assinar por R$ 10/mês';
 }
 function planAction(){
  if(member&&offerBusiness!==isBusiness()){openAccountModal('login',offerBusiness);return}
@@ -561,7 +577,7 @@ async function api(action,args={},loginToken=null){
  return result;
 }
 async function refreshMember(boot=false){
- if(busy||restoring101)return;
+ if(busy||restoring101||verifying12)return;
  const session=stored(sessionKey,sessionStorage);
  if(!session)return;
  const same=()=>{const t=stored(sessionKey,sessionStorage);return t&&(session.device?t.device===session.device:!t.device)};
@@ -589,7 +605,7 @@ async function refreshMember(boot=false){
    else if(isBusiness())handleHomeAccount();else openProModal(false)
   }
  }catch(e){
-  if(!busy&&same()){
+  if(!busy&&!verifying12&&same()){
    if(e.invalid&&(!session.device||stored(rememberKey)?.refresh===session.refresh)&&stored(sessionKey,sessionStorage)?.refresh===session.refresh&&stored(sessionKey,sessionStorage)?.access===session.access){logoutDemo();byId('homeAccessText').textContent='Sua sessão expirou. Entre novamente para continuar.'}
    else if(boot&&!member){
     hint.textContent='Não foi possível conectar. Tentar novamente';

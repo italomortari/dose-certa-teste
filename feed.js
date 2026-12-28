@@ -203,10 +203,10 @@ function enter(tab){
  if(tab==='feed')send()
 }
 function sync(){if(activeTab==='feed'&&owner!==who())enter('feed')}
-function guard(){if(can())return true;openProModal(isBusiness());return false}
+function guard(op){if(["like","save","follow"].includes(op)){if(member)return true;openAccountModal("login",false);return false}if(can())return true;openProModal(isBusiness());return false}
 async function send(p={op:'read'}){
  if(busy)return;
- if(p.op!=='read'&&!['block','unblock','report','delete','unpin','hide111'].includes(p.op)&&!guard())return;
+ if(p.op!=='read'&&!['block','unblock','report','delete','unpin','hide111'].includes(p.op)&&!guard(p.op))return;
  if(!member&&p.op!=='read')return openAccountModal('login',false);
  const ticket=++seq;busy=true;
  if(!data)root().innerHTML='<p>Carregando comunidade…</p>';
@@ -383,6 +383,13 @@ async function socialPush112(d){
 }
 
 
+function award12(text){
+ const medals=new Map([['Primeiro passo',0],['Conhecendo meu corpo',5],['Construindo hábitos',6],['Consistência',11],['Persistência',14],['Minha evolução',4],['Organização',8],['Movimento',3],['Jornada completa',13]])
+ const match=/^Conquistei a medalha ([^!\n]{1,50}) no Dose Certa!(?:\s|$)/.exec(text||'')
+ if(!match||!medals.has(match[1]))return ''
+ const i=medals.get(match[1])
+ return '<figure class="award12"><i aria-label="King comemorando" role="img" class="king129" data-sheet="'+Math.floor(i/4)+'" style="--x:'+i%2*100+'%;--y:'+Math.floor(i/2)%2*100+'%"></i><b>'+esc(match[1])+'</b></figure>'
+}
 function card(x,reply=false){
  const clickable=!x.anon&&x.handle&&!x.team
  const count=counts126.get(x.id)||0;
@@ -392,7 +399,7 @@ function card(x,reply=false){
 
  ${!reply&&author&&x.pinned?'<small class="tag111">★ Fixada</small>':''}
  ${!reply?'<small class="scope126">'+(x.private129||x.audience==='followers'?'Só seguidores':'Pública')+'</small>':''}
- <p>${rich112(x)}</p>${carousel5(x)}
+ <p>${rich112(x)}</p>${!reply?award12(x.body):''}${carousel5(x)}
  ${remote&&x.own&&!x.approved&&!reply?btn("review","Revisar e publicar","Revisar e publicar"):""}
  <div class="line17 actions17">${btn('like','Curtir',icon('heart')+x.likes,x.liked)}
  ${reply?btn('reply','Responder','Responder'):btn('comments','Comentários',icon('chat')+count,expanded===x.id)}
@@ -420,7 +427,7 @@ function draw(){
  <div class="conn5">${member?btn('connections5','Conexões','Conexões · '+(data.requests129||[]).length+' solicitações'):''}
  ${stored(draftKey5())?btn('draft5','Retomar rascunho','Retomar rascunho')+btn('discard5','Descartar','Descartar'):''}</div>
  <form ${section5==="Explorar"?"":"hidden"} id="find126"><input type="search" maxlength="80" aria-label="Buscar publicações" placeholder="${member?'Buscar texto ou assunto':'Buscar nos posts recentes'}"  value="${esc(filter126)}"><button>Buscar</button>${filter126?'<button type="button" data-do="clear126">Limpar</button>':''}</form>
- <div class="compose17"><button data-do="new">＋　Compartilhar com a comunidade</button><small>${remote?'Escolha quem pode ver antes de publicar. Filtro automático ativo.':'Modo local · só este perfil vê o que você publica aqui.'}</small></div>
+ <div class="compose17"><button data-do="new">＋　Compartilhar com a comunidade</button><small>${remote?!member?'Entre para curtir, seguir e salvar gratuitamente.':!can()?'Curta, siga e salve gratuitamente. Publicar e comentar exige PRO.':'Escolha quem pode ver antes de publicar. Filtro automático ativo.':'Modo local · só este perfil vê o que você publica aqui.'}</small></div>
  <div class="tabs17">${filters.map((g,i)=>btn('tab'+i,g,g,g===view)).join('')}</div>
  <div id="status17" role="status">${esc(notice)}</div>
  ${posts.map(x=>card(x)).join('')||'<div class="empty17">Nenhuma publicação aqui ainda.</div>'}
@@ -472,7 +479,7 @@ function draw(){
  if(op==='edit110'&&guard())return editor('profile')
  if(op==='unpin')return send({op:'unpin'})
  if(op==='next110'||op==='prev110')return visit(author,Math.max(0,page+(op==='next110'?1:-1)))
- if(op==='follow110'&&guard())return send({op:'follow',target:data.author.handle,on:!data.author.following&&!data.author.requested129})
+ if(op==='follow110'&&guard('follow'))return send({op:'follow',target:data.author.handle,on:!data.author.following&&!data.author.requested129})
  if(op.startsWith('tab')){view=filters[+op.slice(3)];notice='';draw();return}
  if(op==='review')return editor('new',x);
  if(op==='refresh')return send();
@@ -487,7 +494,7 @@ function draw(){
  if(op==='more')return options(x);
  if(op==='delete'){ask23('Excluir publicação e respostas?').then(ok=>{if(ok&&owner===who()&&can())send({op,target:x.id})});return}
  if(op==='alerts'&&member)return alerts();
- if(!guard())return;
+ if(!guard(op))return;
  if(['new','profile','reply'].includes(op))return editor(op,x);
  if(op==='like'){
   const old=b.innerHTML,pressed=b.getAttribute('aria-pressed')
@@ -622,7 +629,9 @@ function editor(mode,x){
  if(profile)pinEditor(f,u);const selected111=profile?extras111(f,u):null;
  const text=profile?a.bio:a.body,counter=f.querySelector('output');
  if(!profile)suggest112(text,reply?x:null)
- text.oninput=()=>{counter.value=text.value.length+' / '+text.maxLength};text.oninput();
+ const sticker=!profile&&!reply?document.createElement('div'):null
+ if(sticker)counter.after(sticker)
+ text.oninput=()=>{counter.value=text.value.length+' / '+text.maxLength;if(sticker)sticker.innerHTML=award12(text.value)};text.oninput();
  const list=profile?[ownPic(u.pic),ownPic(u.banner129)]:images5(x)
  let coverChanged=false
  if(!reply){

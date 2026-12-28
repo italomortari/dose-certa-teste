@@ -1,0 +1,33 @@
+#proModal .compare12{border-radius:18px;background:#f6f1fc;color:#2d1847;padding:12px;margin:12px 0;font-size:13px}
+#proModal .compare12 summary{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:700;cursor:pointer;min-height:32px}
+#proModal .compare12 summary:after{content:'+';font-size:21px;color:#63269e}
+#proModal .compare12[open] summary:after{content:'−'}
+.compare12 table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px;margin-top:10px}
+.compare12 th,.compare12 td{text-align:center;padding:9px 1px;border-bottom:1px solid #5624811c;overflow-wrap:normal}
+.compare12 th:first-child{text-align:left;width:46%;font-weight:500;overflow-wrap:anywhere}
+.compare12 thead th{font-size:10px;color:#633198}
+.compare12 td{color:#58278c;font-weight:700}
+.compare12 td:nth-child(3){background:#7835bd12}
+.compare12 tr:last-child>*{border-bottom:none}
+#proModal .compare12 p{font-size:12px;line-height:1.55;margin-top:12px}
+#proModal .trial12{font-size:13px;line-height:1.5;margin-top:10px}
+#tab-feed .award12,.composer22 .award12{width:min(100%,235px);margin:12px auto;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 6px 12px;color:#522087;isolation:isolate}
+.award12 .king129{width:154px;max-width:90%;filter:drop-shadow(0 3px 2px #55207e24);position:relative}
+.award12 b{background:linear-gradient(110deg,#4a197a,#843cbe);border:3px solid white;color:white;border-radius:16px;padding:7px 14px;box-shadow:0 4px 14px #59208622;font-size:14px;margin-top:-9px;position:relative;transform:rotate(-2deg)}
+.award12 b:before{content:'★ ';color:#ffd270}
+@media(min-width:900px){
+ #panel102[data-admin=yes][data-view]{width:min(1230px,95vw);height:90dvh;max-width:none;overflow:auto;border-radius:22px}
+ #panel102[data-admin=yes][data-view] header{padding:18px 28px 14px}
+ #panel102[data-admin=yes][data-view] nav{gap:8px;margin-top:14px}
+ #panel102[data-admin=yes][data-view] nav button{padding:10px 14px;flex:1 0 auto}
+ #panel102[data-admin=yes][data-view] section{padding:24px 28px}
+ #panel102[data-admin=yes][data-view] .stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:16px 0}
+ #panel102[data-admin=yes][data-view] .stats article{padding:20px}
+ #panel102[data-admin=yes][data-view] .stats b{font-size:29px}
+ #panel102[data-admin=yes][data-view] article{padding:22px}
+ #panel102[data-admin=yes][data-view] article button{margin:4px}
+ #panel102[data-admin=yes]:is([data-view=users],[data-view=professionals],[data-view=posts],[data-view=inbox],[data-view=content]) section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:16px}
+ #panel102[data-admin=yes][data-view] section>:not(article),#panel102[data-admin=yes][data-view] article:has(input[type=search]),#panel102[data-view=content] section>article:first-child{grid-column:1/-1}
+ #panel102[data-admin=yes][data-view] article:has(input[type=search]) form{display:flex;align-items:center;gap:15px}
+ #panel102[data-admin=yes][data-view] article:has(input[type=search]) label{flex:1}
+}

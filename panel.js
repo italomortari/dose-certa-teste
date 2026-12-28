@@ -43,6 +43,8 @@
  const head=el('header',dlg),top=el('div',head,null,'row'),title=el('h2',top)
  const nav=el('nav',head),msg=el('div',head),body=el('section',dlg)
  msg.setAttribute('role','status')
+ let desktop12=new URLSearchParams(location.search).get('painel')==='admin'
+ let resume12=null
  let uid,epoch=0,token,timer,tab,page,search,info,locked=false
  const btn=(p,t,fn,c='')=>{
   const b=el('button',p,t,c);b.type='button';b.onclick=()=>run(fn);return b
@@ -167,11 +169,16 @@
  }
  function leave(){
   epoch++;clearTimeout(timer);lock(false)
-  resume126=false;if(separateSession(token))fetch(config.url+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:config.publishableKey,Authorization:'Bearer '+token}}).catch(()=>{})
+  resume12=null;delete dlg.dataset.admin;delete dlg.dataset.view;if(separateSession(token))fetch(config.url+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:config.publishableKey,Authorization:'Bearer '+token}}).catch(()=>{})
   token=null;body.replaceChildren();nav.replaceChildren();msg.textContent=''
  }
  dlg.oncancel=e=>{if(locked)e.preventDefault()}
  dlg.onclose=leave
+ window.addEventListener('load',()=>setTimeout(()=>{
+  if(!desktop12)return
+  if(member)status().catch(()=>{})
+  else if(!stored(sessionKey,sessionStorage)&&!document.querySelector('dialog[open]'))openAccountModal('login')
+ },2300))
  window.addEventListener('online',()=>{if(uid&&!dlg.open)status().catch(()=>{})})
  window.addEventListener('pagehide',()=>{if(dlg.open){dlg.close();leave()}})
  async function rpc(op,args={}){
@@ -182,7 +189,7 @@
   const data=await r.json()
   if(!valid(n))throw Error()
   if(!r.ok){
-   if([401,403].includes(r.status)&&token&&dlg.open&&['publish','hide','summary','push'].includes(op)){
+   if([401,403].includes(r.status)&&token&&dlg.open&&dlg.dataset.admin==='yes'&&!['devices','status','feedback','mine','activity','optout','subscribe','unsubscribe'].includes(op)){
     await renewPanel126()
     throw Error('Confirme o acesso administrativo de novo. Confira os avisos antes de repetir o envio.')
    }
@@ -198,6 +205,11 @@
   if(!valid(n))throw Error()
   info=await rpc('status',{sub:sub?{endpoint:sub.endpoint}:null})
   admin.hidden=!info.admin
+  if(desktop12&&!locked&&!dlg.open){
+   desktop12=false
+   if(info.admin){closeProModal();switchTab('menu');admin.click()}
+   else switchTab('menu')
+  }
   const latest=info.news?.[0]
   const newer=latest?.version&&latest.version.localeCompare('1.2.9','pt-BR',{numeric:true})>0
   banner.hidden=!latest
@@ -231,7 +243,7 @@
   title.textContent=owner?'Administração':'Comunicados'
   dlg.showModal()
   if(!owner)return updates()
-  return reauth('admin')
+  dlg.dataset.admin='yes';tab='summary';page=0;search='';return reauth('admin')
  }
  const safety=menu('devices104','Segurança e dispositivos',async()=>{
   title.textContent='Segurança e dispositivos';dlg.showModal();await devices()
@@ -275,12 +287,12 @@
   if(!r.ok)throw Error(r.status===429?'Aguarde antes de tentar novamente.':'Não foi possível confirmar. Confira o código e o horário do aparelho ou reabra a tela.')
   return r.json()
  }
- let resume126=false
+
  async function renewPanel126(){
   clearTimeout(timer)
   const old=token;token=null
   if(separateSession(old))fetch(config.url+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:config.publishableKey,Authorization:'Bearer '+old}}).catch(()=>{})
-  resume126=tab==='news';nav.replaceChildren()
+  resume12={tab:tab||'summary',page:page||0,search:search||''};epoch++;lock(false);nav.replaceChildren();delete dlg.dataset.view
   await reauth('admin')
  }
  async function reauth(mode){
@@ -330,7 +342,18 @@
   const submit=form(a,'Confirmar código',async()=>{
    const code=i.value.trim();i.value=''
    const challenge=await auth104('factors/'+encodeURIComponent(f.id)+'/challenge',{})
-   const verified=await auth104('factors/'+encodeURIComponent(f.id)+'/verify',{challenge_id:challenge.id,code})
+   let verified
+   verifying12=true
+   try{
+    verified=await auth104('factors/'+encodeURIComponent(f.id)+'/verify',{challenge_id:challenge.id,code})
+    if(!setup){
+     if(!verified.user&&verified.access_token){
+      token=verified.access_token
+      verified.user=await auth104('user')
+     }
+     adopt12(verified,uid)
+    }
+   }finally{verifying12=false}
    if(!verified.access_token)throw Error('Entre novamente.')
    token=verified.access_token;body.replaceChildren()
    if(setup){
@@ -338,7 +361,7 @@
     byId('accountStatus').textContent='Autenticador ativado. Entre de novo e volte à mesma opção para continuar.'
     return
    }
-   if(mode==='admin'){const k=resume126?'news':'summary';resume126=false;return change(k)}
+   if(mode==='admin'){const k=resume12;resume12=null;return change(k?.tab||'summary',k?.page||0,k?.search||'')}
    if(mode==='password')return password129()
    if(mode==='erase')return erase104()
    if(mode==='factor'){line(card('Autenticador ativo'),'Código confirmado. A proteção cobre operações sensíveis, como alteração de senha e exclusão.');return}
@@ -488,6 +511,8 @@
   if(!token||!valid(n)||!dlg.open)throw Error('Confirme a identidade.')
   const headers=await api('vault22',{},{access:token})
   const r=await fetch(config.url+'/rest/v1/rpc/board129',{method:'POST',headers,body:JSON.stringify({op,q}),signal:AbortSignal.timeout(12000),cache:'no-store'})
+  if(!valid(n))throw Error('Autorização alterada.')
+  if([401,403].includes(r.status)&&dlg.dataset.admin==='yes'){await renewPanel126();throw Error('Confirme novamente para continuar.')}
   if(!r.ok)throw Error('Confira os dados, o prazo e a autorização administrativa.')
   const data=await r.json()
   if(!valid(n)||!dlg.open)throw Error('Sessão encerrada.')
@@ -533,7 +558,7 @@
  const tabs={summary:'Resumo',content:'Conteúdo',users:'Contas',professionals:'Profissionais',posts:'Feed',news:'Avisos',inbox:'Feedback',metrics:'Indicadores'}
  const verbs={board_publish:'Conteúdo publicado ou agendado',board_archive:'Conteúdo retirado',board_classify:'Atendimento classificado',authorize:'Administrador autorizado',unpair:'Permissão removida',reply:'Resposta salva',created:'Conta criada',grant:'Acesso concedido',revoke:'Acesso retirado',suspend:'Suspensão',restore:'Reativação',approve:'Anúncio aprovado',reject:'Anúncio retirado',dismiss:'Denúncia revisada',delete:'Publicação removida',publish:'Aviso publicado',hide:'Aviso ocultado',push:'Envio solicitado'}
  async function change(key,p=0,q=''){
-  tab=key;page=p;search=q;nav.replaceChildren();body.replaceChildren();dlg.scrollTop=0
+  dlg.dataset.view=key;tab=key;page=p;search=q;nav.replaceChildren();body.replaceChildren();dlg.scrollTop=0
   for(const k in tabs)btn(nav,tabs[k],()=>change(k),k===key?'primary':'')
   msg.textContent='Carregando…'
   if(key==='content')return content129()
@@ -542,6 +567,10 @@
   msg.textContent=''
   if(key==='metrics')return analytics(data)
   if(key==='summary'){
+   const link=el('a',body,'Abrir painel no computador ↗')
+   link.href='./?painel=admin';link.className='dc-source'
+   link.onclick=e=>{e.preventDefault();navigator.clipboard.writeText(link.href).then(()=>msg.textContent='Link copiado. Abra no computador e confirme sua identidade.').catch(()=>msg.textContent=link.href)}
+   link.textContent='Copiar link do painel para o computador'
    const grid=el('div',body,null,'stats')
    for(const [k,l] of Object.entries({total:'Contas',newUsers:'Novas em 7 dias',recent:'Com login em 7 dias',pro:'PRO com acesso ativo¹',paid:'Assinaturas gerenciadas',pending:'Anúncios pendentes',reports:'Itens denunciados',devices:'Inscrições em avisos'})){
     const a=card('',grid);el('b',a,data[k]);el('span',a,l)

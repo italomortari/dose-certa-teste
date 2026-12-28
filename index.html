@@ -276,7 +276,7 @@
 #quickHistory128 select{width:100%;padding:10px;border:1px solid #e6dbef;border-radius:12px}#quickHistory128 details{margin:10px 0;font-size:13px;overflow-wrap:anywhere}
 #quickHistory128 button{margin:5px;color:#67319c;font-weight:700}
 html.night123 #tab-diario :is(.fold128,#fullLog){background:#251c35;border-color:#49325d}html.night123 #tab-diario :is(.fold128,#fullLog)>summary{color:#f2ebff}
-</style></head>
+</style><link rel="stylesheet" href="./release12.css?v=1.2.9-b12"></head>
 <body>
   <div id="kingCover" role="status" aria-label="Dose Certa, versão 1.2.9">
     <img src="./dose-v21-192.png" alt="" width="86" height="86" fetchpriority="high">
@@ -337,18 +337,42 @@ html.night123 #tab-diario :is(.fold128,#fullLog){background:#251c35;border-color
       <div class="dc-sheet-head"><h2 id="planHeading">Dose Certa PRO</h2><button type="button" onclick="closeProModal()" aria-label="Fechar">×</button></div>
       <div class="dc-segment"><button id="personalTab" onclick="planView(false)">Pessoal</button><button id="businessTab" onclick="planView(true)">Profissional</button></div>
       <div id="personalOffer">
-        <div class="offer-top"><b id="trialHeadline">7 dias grátis</b><p>Organize treinos e refeições, programe lembretes e compare seus exames. Leve um relatório em PDF à consulta.</p></div>
+        <div class="offer-top"><b id="trialHeadline">7 dias grátis</b><p>Reúna exames, treinos e refeições no Diário. Receba lembretes e leve sua evolução em PDF à consulta.</p></div>
         <div class="prices" role="group" aria-label="Período de assinatura">
           <button id="monthly" onclick="pickPlan('monthly')"><span>Mensal</span><b>R$ 10<small>/mês</small></b><small>Cobrança mensal</small></button>
           <button id="annual" onclick="pickPlan('annual')"><span>Anual <em>−20%</em></span><b>R$ 8<small>/mês</small></b><small>R$ 96 por ano</small></button>
         </div>
         <p class="fine" id="planNote"></p>
-        <p class="fine">O Medidor, o IMC, os guias e a busca na Rede continuam gratuitos e sem cadastro.</p>
+        <p class="trial12"><strong>Gratuito · R$ 0</strong> para consultar e explorar. No PRO pessoal, teste por 7 dias ou por 30 dias com indicação profissional elegível. Os períodos não se somam.</p>
       </div>
       <div id="businessOffer" hidden>
-        <div class="offer-top"><b>R$ 10 por mês</b><p>Apareça nas buscas por cidade e especialidade. Mostre seus contatos, redes sociais e modalidade de atendimento. Explore também o Diário PRO.</p></div>
+        <div class="offer-top"><b>R$ 10 por mês</b><p>Apareça nas buscas por cidade e especialidade. Divulgue seu atendimento, acompanhe pacientes autorizados e ofereça 30 dias de PRO por indicação.</p></div>
         <p>Para profissionais de medicina, nutrição, biomedicina, estética e educadores físicos (personal trainers). A divulgação exige credencial conferida, autorização e mensalidade em dia. Sem período gratuito.</p>
       </div>
+      <details class="compare12">
+        <summary>Compare os três planos</summary>
+        <table aria-label="Benefícios por plano">
+          <thead><tr><th scope="col">Recursos</th><th scope="col">Grátis</th><th scope="col">PRO</th><th scope="col"><abbr title="Profissional">Prof.</abbr></th></tr></thead>
+          <tbody><tr><th scope="row">Medidor e IMC</th><td aria-label="Incluído">✓</td><td aria-label="Incluído">✓</td><td aria-label="Incluído">✓</td></tr>
+<tr><th scope="row">Central de Conhecimento</th><td aria-label="Incluído">✓</td><td aria-label="Incluído">✓</td><td aria-label="Incluído">✓</td></tr>
+<tr><th scope="row">Busca de profissionais</th><td aria-label="Incluído">✓</td><td aria-label="Incluído">✓</td><td aria-label="Incluído">✓</td></tr>
+<tr><th scope="row">Leitura do Feed público</th><td aria-label="Incluído">✓</td><td aria-label="Incluído">✓</td><td aria-label="Incluído">✓</td></tr>
+<tr><th scope="row">Curtir, seguir e salvar*</th><td aria-label="Incluído">✓</td><td aria-label="Incluído">✓</td><td aria-label="Incluído">✓</td></tr>
+<tr><th scope="row">Publicar e comentar</th><td aria-label="Não incluído">—</td><td aria-label="Incluído">✓</td><td aria-label="Incluído">✓</td></tr>
+<tr><th scope="row">Diário e bioimpedância</th><td aria-label="Não incluído">—</td><td aria-label="Incluído">✓</td><td aria-label="Incluído">✓</td></tr>
+<tr><th scope="row">Evolução corporal</th><td aria-label="Não incluído">—</td><td aria-label="Incluído">✓</td><td aria-label="Incluído">✓</td></tr>
+<tr><th scope="row">Treinos e procedimentos</th><td aria-label="Não incluído">—</td><td aria-label="Incluído">✓</td><td aria-label="Incluído">✓</td></tr>
+<tr><th scope="row">Alimentação e água</th><td aria-label="Não incluído">—</td><td aria-label="Incluído">✓</td><td aria-label="Incluído">✓</td></tr>
+<tr><th scope="row">Agenda e lembretes</th><td aria-label="Não incluído">—</td><td aria-label="Incluído">✓</td><td aria-label="Incluído">✓</td></tr>
+<tr><th scope="row">Relatórios e backup na nuvem</th><td aria-label="Não incluído">—</td><td aria-label="Incluído">✓</td><td aria-label="Incluído">✓</td></tr>
+<tr><th scope="row">Divulgação na Rede</th><td aria-label="Não incluído">—</td><td aria-label="Não incluído">—</td><td aria-label="Incluído">✓</td></tr>
+<tr><th scope="row">Código de indicação</th><td aria-label="Não incluído">—</td><td aria-label="Não incluído">—</td><td aria-label="Incluído">✓</td></tr>
+<tr><th scope="row">Painel de pacientes</th><td aria-label="Não incluído">—</td><td aria-label="Não incluído">—</td><td aria-label="Incluído">✓</td></tr>
+</tbody>
+        </table>
+        <p>* Basta criar uma conta gratuita para curtir, seguir e salvar. Publicações e comentários exigem PRO ou acesso profissional ativo.</p>
+        <p>O plano profissional inclui o PRO após verificação e ativação. A divulgação na Rede depende também de autorização.</p>
+      </details>
       <p id="proModalStatus" role="status"></p>
       <button id="activateProBtn" class="dc-button" onclick="planAction()">Começar 7 dias grátis</button>
       <button id="planLogin" class="dc-link" onclick="openAccountModal('login',offerBusiness)">Já tenho uma conta</button>
@@ -1175,7 +1199,7 @@ html.night123 #tab-diario :is(.fold128,#fullLog){background:#251c35;border-color
   </div>
 
 
-  <script src="./account.js?v=1.2.9-r6"></script>
+  <script src="./account.js?v=1.2.9-b12"></script>
   <script>
     /* ================= ESTADO GLOBAL ================= */
     document.addEventListener('DOMContentLoaded', () => { const splash = document.getElementById('landingScreen'); if (splash) splash.remove(); });
@@ -1690,8 +1714,8 @@ html.night123 #tab-diario :is(.fold128,#fullLog){background:#251c35;border-color
 
   </script>
   <dialog class="dc-sheet" id="foodDialog114" aria-label="Diário alimentar"></dialog><dialog class="dc-sheet" id="trackDialog" aria-labelledby="trackTitle"></dialog>
-  <dialog class="dc-sheet" id="journeyDialog" aria-labelledby="title15"></dialog><link rel="stylesheet" href="./feed.css?v=1.2.9-f5"><script src="./feed.js?v=1.2.9-c9"></script><script src="./journey.js?v=1.2.9-d4"></script><script src="./diario129.js?v=1.2.9-m7"></script><script src="./tracking.js?v=1.2.9-m7"></script><script src="./tesseract.min.js"></script><script src="./minha-dose.js?v=1.2.9-m7"></script><link rel="stylesheet" href="./central89.css?v=1.2.9-c9"><script src="./central89.js?v=1.2.9-c9"></script><script src="./update.js?v=1.2.9-c9"></script><link rel="stylesheet" href="./update.css">
-  <script src="./panel.js?v=1.2.9-p11"></script><script src="./qr121.js?v=1.2.9"></script><script src="./care.js?v=1.2.9-r6"></script>
+  <dialog class="dc-sheet" id="journeyDialog" aria-labelledby="title15"></dialog><link rel="stylesheet" href="./feed.css?v=1.2.9-f5"><script src="./feed.js?v=1.2.9-b12"></script><script src="./journey.js?v=1.2.9-d4"></script><script src="./diario129.js?v=1.2.9-m7"></script><script src="./tracking.js?v=1.2.9-m7"></script><script src="./tesseract.min.js"></script><script src="./minha-dose.js?v=1.2.9-m7"></script><link rel="stylesheet" href="./central89.css?v=1.2.9-c9"><script src="./central89.js?v=1.2.9-c9"></script><script src="./update.js?v=1.2.9-c9"></script><link rel="stylesheet" href="./update.css">
+  <script src="./panel.js?v=1.2.9-b12"></script><script src="./qr121.js?v=1.2.9"></script><script src="./care.js?v=1.2.9-r6"></script>
  <dialog class="dc-sheet" id="hub123" aria-labelledby="hubTitle"><header class="dc-sheet-head"><h2 id="hubTitle"></h2><button aria-label="Fechar">×</button></header><section></section></dialog>
  <script src="./hub123.js?v=1.2.9-p11"></script>
   <script>
