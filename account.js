@@ -324,7 +324,7 @@ async function handleOptionalAccount(e){
  const reg=authMode==='register',edit=authMode==='edit',kind=accountBusiness?'professional':'personal';
  busy=true;btn.disabled=true;status.textContent='Aguarde…';
  try{
-   if(!edit&&member&&email===member.email?.toLowerCase()&&member.kind!==kind)throw Error('Este e-mail já está associado ao perfil '+(isBusiness()?'profissional':'pessoal')+'. Use outro e-mail. Sua sessão continua aberta.');
+   if(reg&&member&&email===member.email?.toLowerCase()&&member.kind!==kind)throw Error('Este e-mail já está associado ao perfil '+(isBusiness()?'profissional':'pessoal')+'. Use outro e-mail. Sua sessão continua aberta.');
    if((reg||edit)&&name.length<2)throw Error('Informe seu nome completo.');
    if(reg&&(password.length<12||new TextEncoder().encode(password).length>72))throw Error('Use pelo menos 12 caracteres e no máximo 72 bytes na senha.');
    if(reg&&password!==byId('accountConfirm').value)throw Error('As senhas são diferentes.');
@@ -350,7 +350,7 @@ async function handleOptionalAccount(e){
        try{user=await api('account',{},token)}catch{throw Error('Senha atualizada. Entre de novo com a nova senha.')}
      }
      if(!byId('accountModal').open||email!==byId('accountEmail').value.trim().toLowerCase()||accountBusiness!==(kind==='professional'))return;
-     if(user.kind!==kind){
+     if(reg&&user.kind!==kind){
       fetch(config.url+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:config.publishableKey,Authorization:'Bearer '+token.access}}).catch(()=>{});
       throw Error('Este e-mail pertence ao perfil '+(user.kind==='personal'?'pessoal. Para a área profissional':'profissional. Para a área pessoal')+', use outro e-mail.')
      }
@@ -358,11 +358,14 @@ async function handleOptionalAccount(e){
      persist(sessionKey,token,sessionStorage);
      try{keep10(keep)}catch{if(previous)persist(sessionKey,previous,sessionStorage);else sessionStorage.removeItem(sessionKey);throw Error('Não foi possível manter a sessão. Desmarque a opção e entre de novo.')}
    }else{throw Error('Conexão indisponível. Reabra o aplicativo.');}
-   const pending='dc13.awaiting.'+kind+'.'+email;
-   const optional=details||(remote&&!accountBusiness&&!stored(extraKey(user.id))?stored(pending,sessionStorage):null);
+   const pending='dc13.awaiting.'+user.kind+'.'+email;
+   const optional=details||(remote&&user.kind==="personal"&&!stored(extraKey(user.id))?stored(pending,sessionStorage):null);
    if(optional)persist(extraKey(user.id),optional);
    sessionStorage.removeItem(pending);sessionStorage.removeItem('dc13.pendingKind');
+   byId('accountPassword').value='';byId('accountConfirm').value=''
    closeAccountModal();setMember(user);
+   if(!reg&&!edit&&kind==='professional'&&window.requestProfessional13)return window.requestProfessional13()
+   if(!reg&&!edit&&isBusiness())return switchTab('home')
    if(edit&&isBusiness())openMenu();
    else if(isBusiness())handleHomeAccount();
    else if(!isProActive)openProModal(false);

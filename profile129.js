@@ -30,7 +30,7 @@
  add(mine,'Meu perfil na comunidade',()=>social17.mine(false),true)
  add(mine,'Minha assinatura',()=>openProModal(isBusiness()))
 
- add(mine,'Área profissional',()=>isBusiness()?handleHomeAccount():openProModal(true))
+ add(mine,'Cadastro e plano profissional',()=>isBusiness()?handleHomeAccount():openProModal(true))
  mine.append(byId('care120'))
  const pref=group('Preferências')
  add(pref,'Aparência e personalização do início',click('edit123'))
@@ -53,7 +53,9 @@
  add(data,'Exportar informações',()=>{
   const a=modal('Exportar informações')
   el(a,'p','Baixe uma cópia dos seus dados de conta e preferências locais. Guarde o arquivo em local privado. Para levar o Diário a outro aparelho, use o backup protegido.')
-  button(a,'Baixar meus dados',()=>{
+  el(a,'p','A exportação ampliada inclui publicações, mensagens de suporte e registros locais de saúde em JSON sem senha. Use um aparelho privado. Para a galeria local, use o backup protegido.')
+  button(a,'Exportar conta, publicações e registros',()=>{a.closest('dialog').close();window.security129('export')}).className='dc-button'
+  button(a,'Baixar resumo da conta',()=>{
    const u=URL.createObjectURL(new Blob([JSON.stringify({nome:member.name,email:member.email,tipo:member.kind,inicio:stored('dc123.settings.'+member.id),avisos:stored('dc89.notify.'+member.id),biblioteca:stored('dc89.cdc.'+member.id),peso:stored(unit())||'kg'},null,2)],{type:'application/json'}))
    const link=document.createElement('a');link.href=u;link.download='dose-certa-conta.json';link.click();setTimeout(()=>URL.revokeObjectURL(u),1000)
   }).className='dc-button'

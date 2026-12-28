@@ -273,17 +273,24 @@
  function action(label,fn,parent=body,main=false){
   const b=el('button',label,parent);b.className='dc-button'+(main?'':' dc-secondary');b.type='button';b.onclick=()=>run(fn);return b
  }
- function page(title){body.onchange=null;
+ function page(title){dlg.classList.remove("pro13");body.onchange=null;
   byId('careTitle').textContent=title;body.replaceChildren();dlg.scrollTop=0
  }
  function card(title){const a=el('section');el('h3',title,a);return a}
  async function list(note=''){
   const data=await call('list'),pro=!!demo||isBusiness()
   page(pro?'Meus pacientes':'Acompanhamento')
+  if(pro){
+   dlg.classList.add('pro13')
+   const bar=el('div');bar.className='tools13'
+   action('Área pessoal',()=>{dlg.close();switchTab('home')},bar)
+   action('Sugerir recurso',()=>window.suggest13(),bar)
+   action('Atualizar painel',()=>list(),bar)
+  }
   if(note)el('strong',note)
   el('small','Teste fechado · Use apenas dados fictícios.')
   if(demo){
-   el('strong','Painel de demonstração · Nenhuma alteração é enviada. Ao fechar, os exemplos são reiniciados.')
+   el('strong','Painel de demonstração · Pacientes fictícios. Os exemplos são reiniciados ao fechar. Sugestões enviadas chegam à equipe.')
    action('Voltar à minha conta',()=>{demo=null;return list()})
    stats(data)
   }else{
@@ -390,12 +397,15 @@
    const line=el('label');keep=el('input','',line);keep.type='checkbox';line.append('Manter também os relatórios anteriores disponíveis para este profissional')
   }
   el('p','Esta cópia fica no servidor. Sem marcar a opção de histórico, o envio apaga as versões anteriores. Só será atualizada quando você enviar outra. Você pode retirar o acesso, mas não apagar cópias já feitas pelo destinatário.')
+  const consent=el('label'),agree=el('input','',consent);agree.type='checkbox'
+  consent.append('Autorizo compartilhar os dados de saúde desta prévia com '+x.name+' para acompanhamento.')
   const send=action('Autorizar e enviar',async()=>{
    if(!entitled())return list()
    await call('send',{id:x.id,report:view.textContent,keep:!!keep?.checked,previous:x.sent});await list('Relatório enviado para '+x.name+'.')
   },body,true)
   action('Cancelar',()=>list())
-  function preview(){
+  function preview(e){
+   if(e?.target!==agree)agree.checked=false
    const d=new Date();d.setDate(d.getDate()-Number(span.value)+1)
    const start=+span.value?local14(d).slice(0,10):'',lines=[]
    for(const r of [...trackLog(),...getDiaryEntries().map(v=>({...v,at:v.date,kind:'full'}))].sort((a,b)=>a.at.localeCompare(b.at))){
@@ -408,13 +418,23 @@
     if(bits.length)lines.push(date14(date)+' • '+bits.join(' · '))
    }
    const report=lines.join('\n')
-   send.disabled=!report||report.length>60000
+   send.disabled=!agree.checked||!report||report.length>60000
    view.textContent=report.length>60000?'Reduza o período ou a quantidade de informações.':report||'Nenhum registro selecionado.'
   }
   body.onchange=preview;preview()
  }
  navigator.serviceWorker?.addEventListener('message',e=>{if(e.data?.kind==='care122'&&!document.querySelector('dialog[open]'))switchTab('menu')})
  if(location.hash==='#care122'){history.replaceState(null,'',location.pathname);window.addEventListener('load',()=>switchTab('menu'))}
+ window.openPro13=()=>{
+  if(!member||!remote||dlg.open)return
+  reset();owner=member.id;page('Painel profissional');dlg.showModal()
+  run(async()=>{
+   if(isBusiness())return list()
+   const data=await call('list')
+   if(data.demo)return startDemo()
+   el('p','Acesso profissional indisponível para esta conta.')
+  })
+ }
  button.onclick=()=>{
   if(!member||!remote)return
   reset();owner=member.id;page('Acompanhamento');action('Atualizar lista',()=>list());dlg.showModal();run(()=>list())

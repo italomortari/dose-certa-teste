@@ -70,15 +70,18 @@
  document.addEventListener('visibilitychange',()=>track().catch(()=>{}))
  async function tickets(owner,p){
   msg.textContent='Carregando…'
+  const professional=!owner&&feedback.dataset.professional==='yes'
+  delete feedback.dataset.professional
+  const prefix=professional?'[Recurso profissional] ':''
   const entries=await rpc(owner?'inbox':'mine',{page:p})
   msg.textContent='';body.replaceChildren();dlg.scrollTop=0
   if(!owner){
-   const a=card('Fale com a equipe')
+   const a=card(professional?'Sugira um recurso profissional':'Fale com a equipe')
    line(a,'Só você e a administração podem ler esta conversa. Evite senhas, contatos e informações de saúde.')
    const submit=form(a,'Enviar mensagem',async()=>{
     const body=t.value.trim()
     if(body.length<5)throw Error('Descreva o assunto com pelo menos cinco caracteres.')
-    await rpc('feedback',{topic:s.value,body});t.value=''
+    await rpc('feedback',{topic:s.value,body:prefix+body});t.value=''
     await tickets(false,0);msg.textContent='Mensagem enviada. Consulte a resposta aqui.'
    })
    const f=a.lastChild,s=el('select',f);s.setAttribute('aria-label','Assunto')
@@ -86,7 +89,12 @@
    s.value=feedback.dataset.topic||'Dúvida';delete feedback.dataset.topic
    const t=input(f,'Mensagem','textarea');t.rows=4;t.minLength=5;t.maxLength=800
    t.placeholder='O que aconteceu? Em qual tela?'
-   el('small',f,'Até 800 caracteres • 5 mensagens por dia');submit()
+   if(professional){
+    s.value='Sugestão';s.disabled=true;t.maxLength=800-prefix.length
+    line(a,'Qual tarefa você gostaria de facilitar? Descreva o recurso e o benefício para o seu trabalho. Não inclua dados de pacientes.')
+    t.placeholder='Exemplo — Filtrar a agenda pela modalidade da consulta.'
+   }
+   el('small',f,'Até '+t.maxLength+' caracteres • 5 mensagens por dia');submit()
    const b=card('Privacidade e uso')
    line(b,'Para medir o uso, podemos registrar no servidor a data em que você abre o app com sua conta. O painel exibe totais. A participação é opcional neste aparelho.')
    const on=stored(pref())===true
@@ -297,10 +305,10 @@
  }
  async function reauth(mode){
   body.replaceChildren();dlg.scrollTop=0
-  title.textContent=mode==='password'?'Alterar senha':mode==='factor'?'Verificação em duas etapas':mode==='admin'?'Administração':mode==='pair'?'Segundo administrador':'Excluir conta'
+  title.textContent=mode==='export'?'Exportar dados':mode==='password'?'Alterar senha':mode==='factor'?'Verificação em duas etapas':mode==='admin'?'Administração':mode==='pair'?'Segundo administrador':'Excluir conta'
   const a=card('Confirme sua identidade')
   if(mode==='factor')line(a,'O autenticador protege operações sensíveis. Esta configuração não exige código em todo login.')
-  line(a,mode==='erase'?'Esta ação vai apagar sua conta.':'Use sua senha do Dose Certa. A autorização expira em 15 minutos.')
+  line(a,mode==='export'?'Confirme sua senha para baixar o arquivo sem proteção. Autorização válida por 10 minutos.':mode==='erase'?'Esta ação vai apagar sua conta.':'Use sua senha do Dose Certa. A autorização expira em 15 minutos.')
   const submit=form(a,mode==='admin'?'Abrir painel':'Continuar',async()=>{
    const n=epoch,pass=pw.value;pw.value='';msg.textContent='Verificando…'
    const res=await authenticate(member.email,pass)
@@ -312,6 +320,7 @@
    msg.textContent=''
    const factor=user.factors?.find(x=>x.factor_type==='totp'&&x.status==='verified')
    if(factor)return verify104(mode,factor)
+   if(mode==='export')return export13()
    if(mode==='password')return password129()
    if(mode==='erase')return erase104()
    body.replaceChildren()
@@ -362,6 +371,7 @@
     return
    }
    if(mode==='admin'){const k=resume12;resume12=null;return change(k?.tab||'summary',k?.page||0,k?.search||'')}
+   if(mode==='export')return export13()
    if(mode==='password')return password129()
    if(mode==='erase')return erase104()
    if(mode==='factor'){line(card('Autenticador ativo'),'Código confirmado. A proteção cobre operações sensíveis, como alteração de senha e exclusão.');return}
@@ -383,6 +393,37 @@
   const code=input(a.lastChild,'Código de vínculo');code.autocomplete='off';code.maxLength=36;submit()
   btn(a,'Remover segundo administrador',()=>act('unpair',{},'Remover acesso','Retirar somente a permissão administrativa do segundo Gmail?'),'danger')
  }
+ function owns13(k,id){
+  return !!id&&(k.startsWith('dc17.'+id+'.')||k.endsWith('.'+id)&&/^(dose_segura_diary_v1\.|doseCerta\.|dc13\.details\.|dc(11|14|15|17|89|123|125|129)\.|dc\.usage103\.)/.test(k))
+ }
+ async function export13(){
+  const n=epoch,id=uid,access=token
+  const check=()=>{if(!valid(n)||!dlg.open||!access||access!==token)throw Error('Confirme sua identidade novamente.')}
+  async function read(section,cursor_id=null){
+   check()
+   const headers=await api('vault22',{},{access})
+   const r=await fetch(config.url+'/rest/v1/rpc/self13',{method:'POST',headers,body:JSON.stringify({section,cursor_id}),cache:'no-store',signal:AbortSignal.timeout(30000)})
+   if(!r.ok)throw Error('Exportação indisponível. Confirme sua identidade e tente novamente.')
+   const data=await r.json();check();return data
+  }
+  body.replaceChildren();msg.textContent='Preparando arquivo privado…'
+  const conta=await read('account'),publicacoes=[]
+  let cursor=null
+  for(;;){
+   const batch=await read('posts',cursor)
+   if(!Array.isArray(batch))throw Error('Falha ao consultar publicações.')
+   publicacoes.push(...batch)
+   if(batch.length<5)break
+   const last=batch.at(-1).id
+   if(!last||last===cursor)throw Error('Tente novamente.')
+   cursor=last
+  }
+  check()
+  const aparelho=Object.fromEntries(Object.keys(localStorage).filter(k=>owns13(k,id)).map(k=>[k,stored(k)]))
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(new Blob([JSON.stringify({conta,publicacoes,aparelho})],{type:'application/json'}))
+  a.download='dose-certa-privado.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);dlg.close()
+ }
  function erase104(){
   body.replaceChildren()
   const a=card('Confirmação definitiva')
@@ -395,7 +436,7 @@
    dlg.close();logoutDemo()
    let ok=true
    try{
-    for(const k of Object.keys(localStorage))if(k.endsWith('.'+id)&&/^(dose_segura_diary_v1|doseCerta\.|dc(11|13|14|15|17|89|123|129)\.|dc\.usage103\.)/.test(k))localStorage.removeItem(k)
+    for(const k of Object.keys(localStorage))if(owns13(k,id))localStorage.removeItem(k)
     sessionStorage.removeItem('dc13.awaiting.'+kind+'.'+email)
     if(stored('dc.push23')?.uid===id)localStorage.removeItem('dc.push23')
     await new Promise((resolve,reject)=>{
@@ -431,7 +472,7 @@
    g.open=label===topic
   }
   group('Política de privacidade',[
-   'Teste fechado • 22/12/2026. Equipe Dose Certa. Use somente dados fictícios. Contato pelo menu Ajuda e feedback.',
+   'Teste fechado • 28/12/2026. Equipe Dose Certa. Use somente dados fictícios. Contato pelo menu Ajuda e feedback.',
    'O GitHub Pages entrega o app. O Supabase mantém o login, o perfil de conta, o plano e as informações necessárias para controlar o acesso. Esses serviços podem processar dados técnicos de conexão. Manter conectado grava credenciais de sessão neste navegador.',
    'Diário, fotos de evolução, medidas e objetivos ficam neste navegador. A leitura de exames é local. O backup opcional envia ao servidor uma cópia cifrada com senha própria. A senha da conta não recupera essa cópia.',
    'O servidor guarda metas, pedidos, consultas e versões de relatórios autorizadas. Observações privadas aparecem só para o profissional. Encerrar o vínculo remove esses dados do painel. Os avisos de acompanhamento usam a inscrição do dispositivo durante a sessão.',
@@ -439,6 +480,8 @@
    'Fotos e textos publicados passam por moderação e ficam no servidor. Visitantes podem ver o nome público, a foto, a bio, a capa, as publicações públicas e o objetivo que você escolher destacar. Posts restritos aparecem para seguidores atuais e futuros, sem aprovação individual. Remova o destaque no perfil público. Não compartilhe informações de saúde. Anúncios profissionais aprovados e ativos ficam visíveis na rede.',
    'Ao ativar lembretes em segundo plano ou avisos, o servidor registra a inscrição do aparelho e, quando necessário, os horários de envio. O serviço de notificações do navegador participa da entrega.',
    'O administrador gerencia cadastros, planos, anúncios, moderação e respostas privadas. A participação nas estatísticas é opcional e permite registrar datas de uso vinculadas à conta. Para apagar essas datas, desative a opção em Ajuda e feedback.',
+   'O seletor consulta os acessos vinculados à conta. A demonstração usa pacientes fictícios. Sugestões profissionais ficam no suporte para análise e resposta pela equipe durante o cadastro.',
+   'Em Perfil → Meus dados, exporte seus registros e informações de conta. A exportação ampliada é um arquivo sem senha. Exames originais não são enviados pela leitura local. Um relatório só é enviado ao profissional escolhido após sua autorização na prévia.',
    'Os dados da conta ficam disponíveis durante o cadastro. Solicite acesso, correção ou exclusão em Ajuda e feedback ou use Segurança e dispositivos. Registros de auditoria, cópias técnicas e dados em outros aparelhos podem permanecer após a exclusão.'])
   group('Termos de uso',[
    'Versão de testes para convidados adultos. Use dados fictícios. O Dose Certa organiza registros e lembretes. Consulte um profissional para decisões sobre tratamento ou doses. O app não atende emergências.',
