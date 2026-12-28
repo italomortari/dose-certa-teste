@@ -124,6 +124,7 @@ const diario129=(()=>{
    if(!data[fields[k][1]])return inputs[fields[k][1]].focus()
    if(run&&k==='training'&&!data['Duração (min)'])data['Duração (min)']=String(Math.max(1,Math.round((Date.now()-start)/60000)))
    const item={kind:plan?'plan129':k,section:k,at:at.value,id:run||copy||!x.id?crypto.randomUUID():x.id,data,note:note.value.trim(),moves:[...list.children].map(a=>a.read())}
+   if(f.dataset.md7&&minhaDose.duplicate(f.dataset.md7,item))return dc129.message('Dados diferentes da ficha ou registro já existente. Confira Minha Dose.')
    if(x.stockName&&!copy&&!run)item.stockName=x.stockName
    if(debit?.value){
     const rows=inventory115(),stock=rows.find(r=>r.id===debit.value)
@@ -132,6 +133,7 @@ const diario129=(()=>{
     try{stock.count--;persist('dc15.stock.'+uid,rows)}catch{return dc129.message('Falha ao salvar o estoque.')}
     if(!put(item)){stock.count++;persist('dc15.stock.'+uid,rows);return}
    }else if(!put(item))return
+   if(f.dataset.md7)minhaDose.afterRecord(f.dataset.md7,item)
    d.close();refresh()
   }
   d.showModal();d.scrollTop=0
@@ -156,6 +158,7 @@ const diario129=(()=>{
    el(item,'summary',(plan?'Ficha':date14(x.at))+' · '+x.data[fields[k][1]])
    el(item,'p',describe(x,true)+(x.note?'\n'+x.note:''))
    if(plan&&k==='training')btn(item,'Iniciar treino',()=>editor(k,x,false,true))
+   if(!plan&&k==='meds')window.minhaDose?.shortcut(item,'log',x)
    if(plan&&k==='meds')btn(item,'Registrar utilização',()=>editor(k,x,false,true))
    btn(item,'Editar',()=>editor(k,x))
    btn(item,'Duplicar',()=>editor(k,x,true))

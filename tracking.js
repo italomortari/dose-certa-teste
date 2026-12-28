@@ -90,7 +90,9 @@ function trackerForm(kind,id=''){
    if(all.some(r=>r.kind===kind&&r.at.slice(0,10)===obj.at&&(kind!=='symptom'||r.symptom===obj.symptom)&&(kind!=='dose'||r.med===obj.med)))return error('Já existe um registro nessa data. Edite pelo histórico.');
    if(x.at?.startsWith(obj.at))obj.at=x.at;
    if(kind==='dose'&&obj.route==='Injetável'&&getDiaryEntries().some(r=>r.date===obj.at.slice(0,10)&&r.med===obj.med&&sites15.includes(r.site)))return error('Já existe uma aplicação desse medicamento no registro completo do Diário nesta data.')
+   if(f.dataset.md7&&minhaDose.duplicate(f.dataset.md7,obj))return error('Dados diferentes da ficha ou registro já existente. Confira Minha Dose.')
    try{saveLog115(all,obj,x)}catch{return error('Não foi possível salvar. Confira o estoque e o espaço no aparelho.')}
+   if(f.dataset.md7)minhaDose.afterRecord(f.dataset.md7,obj)
    if(kind==='bio'){range124=['',''];selectedExam=obj.id;previousExam=''}
    if(['bio','weight'].includes(kind)){metric=Object.keys(bioFields).find(k=>obj[k]!=null);period=0;focusPoint=-1}
    whichHistory='all';savedMessage=id?'Alterações salvas.':kind==='dose'?'Dose registrada.':'Registro salvo.';
@@ -124,6 +126,7 @@ function controls14(x){return `<button class="plain14" onclick="trackerForm('${x
 function history14(){
  const rows=trackLog().reverse().filter(x=>whichHistory==='all'||x.kind===whichHistory);
  byId('history14').innerHTML=rows.map(x=>`<details class="line14"><summary>${labels14[x.kind]} · ${time14(x.at)}<p>${esc(x.kind==='bio'?x.source||'Ver medidas':describe14(x))}</p></summary>${x.kind==='symptom'?'<div class="bar14"><span style="width:'+Number(x.level)*10+'%"></span></div>':''}${x.kind==='bio'?esc(describe14(x)):''}<p>${esc(x.note)}</p>${controls14(x)}</details>`).join('')||'<p>Sem registros nesta seleção.</p>';
+ byId('history14').querySelectorAll('details.line14').forEach((node,i)=>{if(rows[i]?.kind==='dose')window.minhaDose?.shortcut(node,'log',rows[i])})
 }
 function awards124(){
  const days=new Set([...trackLog().map(x=>x.at.slice(0,10)),...getDiaryEntries().map(x=>x.date)]).size

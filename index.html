@@ -256,6 +256,7 @@
     .dc-syringe-visual.compact .barrel{width:145px;height:42px}
 
   </style>
+  <link rel="stylesheet" href="./minha-dose.css?v=1.2.9-m7">
   <link href="./account.css?v=1.2.9-r6" rel="stylesheet">
   <script src="./config.js?v=1.2.9"></script>
 <link rel="stylesheet" href="./tracking.css"><link rel="stylesheet" href="./journey.css?v=1.2.9">
@@ -575,13 +576,16 @@ html.night123 #tab-diario :is(.fold128,#fullLog){background:#251c35;border-color
 
 
       <section id="tab-medidor" class="tab-panel space-y-4">
-        <div class="dc-med-hero"><span class="dc-med-pill">Gratuito</span><h2>Medidor · Conferência e referências</h2><p>Referências de tirzepatida, semaglutida e liraglutida, organizadas por princípio ativo e apresentação.</p></div>
+        <div class="dc-med-hero"><span class="dc-med-pill">Gratuito</span><h2>Medidor · Minha Dose</h2><p>Confira a orientação recebida e consulte as referências de dispositivos.</p></div>
         <div class="dc-meter-tabs" aria-label="Selecionar tipo de Medidor">
-          <button type="button" id="meterModeVial" onclick="setMedidorMode('vial')" aria-pressed="true">Tirzepatida / frascos</button>
+          <button type="button" id="meterModeMine" onclick="setMedidorMode('mine')" aria-pressed="true">Minha Dose</button>
+          <button type="button" id="meterModeVial" onclick="setMedidorMode('vial')" aria-pressed="false">Frascos</button>
           <button type="button" id="meterModePen" onclick="setMedidorMode('pen')" aria-pressed="false">Canetas</button>
-          <button type="button" id="meterModeMath" onclick="setMedidorMode('math')" aria-pressed="false">Proporções</button>
+          <button type="button" id="meterModeMath" onclick="setMedidorMode('math')" aria-pressed="false">Unidades</button>
         </div>
 
+        <div id="meterMinePanel"></div>
+        <a class="dc-source" href="https://consultas.anvisa.gov.br/#/bulario/" target="_blank" rel="noopener noreferrer">Consultar a bula na Anvisa ↗</a>
         <div id="meterPenPanel" class="hidden">
           <div class="dc-card">
             <h3>Canetas · apresentações de bula</h3>
@@ -612,7 +616,7 @@ html.night123 #tab-diario :is(.fold128,#fullLog){background:#251c35;border-color
           <div class="dc-note dc-alert">O valor no visor representa apenas uma apresentação documentada, ou um valor permitido no seletor do modelo indicado. Não há contagem de cliques, fracionamento, aumento de dose automático ou indicação de tratamento.</div>
         </div>
 
-        <div id="meterVialPanel">
+        <div id="meterVialPanel" class="hidden">
                     <div class="dc-card" id="check126">
            <h3>Conferir meu frasco</h3>
            <p>A escala U-100 indica volume. A quantidade de tirzepatida em mg depende da concentração do frasco. Confirme com o farmacêutico ou prescritor a marcação exata para a apresentação recebida.</p>
@@ -676,13 +680,17 @@ html.night123 #tab-diario :is(.fold128,#fullLog){background:#251c35;border-color
             <div class="dc-note dc-alert">Referência estrangeira: a autorização de uma apresentação nos EUA não confirma registro ou comercialização no Brasil. Não utilize frascos para fracionar canetas ou decidir a marcação de uma seringa.</div>
             <a class="dc-source" href="https://www.lilly.com/hcp/medical-information/answers/can-a-dose-of-mounjaro-tirzepatide-be-split-into-smaller-doses-404573" target="_blank" rel="noopener noreferrer">Fabricante — posicionamento sobre fracionamento de tirzepatida</a>
             <a class="dc-source" href="https://www.fda.gov/drugs/human-drug-compounding/fda-alerts-health-care-providers-compounders-and-patients-dosing-errors-associated-compounded" target="_blank" rel="noopener noreferrer">FDA — erros com conversões de unidades e concentrações</a>
-            <button class="dc-button dc-secondary" onclick="setMedidorMode('math')">Abrir conversor matemático independente</button>
+            <button class="dc-button dc-secondary" onclick="setMedidorMode('math')">Entender unidades e concentração</button>
           </div>
         </div>
 
         <div id="meterMathPanel" class="hidden">
                 <div class="dc-card">
-          <h3>Calculadora de unidades</h3>
+          <h3>Entenda o rótulo</h3>
+          <p><strong>mg</strong> indica massa. <strong>mL</strong> indica volume. A concentração descreve quanto princípio ativo existe em determinado volume.</p>
+          <p>Compare o nome, a apresentação, a concentração e a unidade do dispositivo com a orientação recebida. A capacidade é o limite da escala. A menor divisão é o intervalo entre dois traços consecutivos.</p>
+          <div class="dc-note dc-alert">Não transfira marcas entre seringas, frascos ou canetas. Em caso de diferença ou dúvida, confirme novamente com o médico ou farmacêutico.</div>
+          <details><summary>Exercício matemático independente</summary>
           <p>Simule uma proporção matemática com números de estudo. Este cálculo não recebe valores do catálogo de medicamentos e não é associado à seringa ou caneta ilustradas.</p>
           <form id="meterForm" onsubmit="calculateMeter(event)" novalidate>
             <div class="dc-row">
@@ -707,7 +715,7 @@ html.night123 #tab-diario :is(.fold128,#fullLog){background:#251c35;border-color
             <div class="dc-volume-labels"><span>0%</span><span>100% da referência</span></div>
             <p id="meterRatio" class="dc-med-help"></p>
             <p class="dc-note dc-alert">Equivalência aproximada para estudo. Não indica capacidade de caneta, quantidade disponível no frasco, marca na seringa ou dose adequada. Não utilize o resultado para aplicar medicamentos.</p>
-          </div>
+          </div></details>
         </div>
 
         </div>
@@ -1266,6 +1274,8 @@ html.night123 #tab-diario :is(.fold128,#fullLog){background:#251c35;border-color
       if(tabId==="home")window.hub123?.paint();
       const target=document.getElementById('tab-'+tabId);if(!target)return;
       const restoreY=window.dc129?.navigate(activeTab,tabId)??0;activeTab=tabId;social17.enter(tabId);
+      if(tabId==='medidor')setMedidorMode('mine');else window.minhaDose?.leave();
+      if(tabId!=='lembretes')window.minhaDose?.stopAlarm();
       document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));target.classList.add('active');
       const direct=['home','medidor','feed','diario','guia','profissionais'].includes(tabId)?tabId:'menu';
       document.querySelectorAll('.nav-btn').forEach(btn=>{
@@ -1520,8 +1530,9 @@ html.night123 #tab-diario :is(.fold128,#fullLog){background:#251c35;border-color
     const VIAL_CATALOG = {"single": {"label": "Frasco de dose única — EUA", "meta": "Referência oficial de uma apresentação de tirzepatida dos Estados Unidos, de dose única. Não é uma proposta de fracionamento.", "values": ["2,5 mg / 0,5 mL", "5 mg / 0,5 mL", "7,5 mg / 0,5 mL", "10 mg / 0,5 mL", "12,5 mg / 0,5 mL", "15 mg / 0,5 mL"], "nominal": ["2,5", "5", "7,5", "10", "12,5", "15"]}, "multi": {"label": "Frasco multidose — EUA", "meta": "Conteúdo total do frasco de tirzepatida multidose descrito na bula dos EUA. A dose nominal fixa é a quantidade em mg identificada pelo fabricante, não um cálculo de aspiração.", "values": ["10 mg / 2,4 mL", "20 mg / 2,4 mL", "30 mg / 2,4 mL", "40 mg / 2,4 mL", "50 mg / 2,4 mL", "60 mg / 2,4 mL"], "nominal": ["2,5", "5", "7,5", "10", "12,5", "15"]}};
 
     function setMedidorMode(mode){
-      const allowed={pen:['meterPenPanel','meterModePen'],vial:['meterVialPanel','meterModeVial'],math:['meterMathPanel','meterModeMath']};
+      const allowed={mine:['meterMinePanel','meterModeMine'],pen:['meterPenPanel','meterModePen'],vial:['meterVialPanel','meterModeVial'],math:['meterMathPanel','meterModeMath']};
       if(!allowed[mode])return;
+      if(mode==='mine')window.minhaDose?.render();else window.minhaDose?.leave();
       Object.entries(allowed).forEach(([key,[panel,button]])=>{
         byId(panel).classList.toggle('hidden',key!==mode);
         byId(button).setAttribute('aria-pressed',String(key===mode));
@@ -1679,7 +1690,7 @@ html.night123 #tab-diario :is(.fold128,#fullLog){background:#251c35;border-color
 
   </script>
   <dialog class="dc-sheet" id="foodDialog114" aria-label="Diário alimentar"></dialog><dialog class="dc-sheet" id="trackDialog" aria-labelledby="trackTitle"></dialog>
-  <dialog class="dc-sheet" id="journeyDialog" aria-labelledby="title15"></dialog><link rel="stylesheet" href="./feed.css?v=1.2.9-f5"><script src="./feed.js?v=1.2.9-f5"></script><script src="./journey.js?v=1.2.9-d4"></script><script src="./diario129.js?v=1.2.9-f5"></script><script src="./tracking.js?v=1.2.9-d4"></script><script src="./tesseract.min.js"></script><script src="./update.js?v=1.2.9-d4"></script><link rel="stylesheet" href="./update.css">
+  <dialog class="dc-sheet" id="journeyDialog" aria-labelledby="title15"></dialog><link rel="stylesheet" href="./feed.css?v=1.2.9-f5"><script src="./feed.js?v=1.2.9-f5"></script><script src="./journey.js?v=1.2.9-d4"></script><script src="./diario129.js?v=1.2.9-m7"></script><script src="./tracking.js?v=1.2.9-m7"></script><script src="./tesseract.min.js"></script><script src="./minha-dose.js?v=1.2.9-m7"></script><script src="./update.js?v=1.2.9-m7"></script><link rel="stylesheet" href="./update.css">
   <script src="./panel.js?v=1.2.9-r6"></script><script src="./qr121.js?v=1.2.9"></script><script src="./care.js?v=1.2.9-r6"></script>
  <dialog class="dc-sheet" id="hub123" aria-labelledby="hubTitle"><header class="dc-sheet-head"><h2 id="hubTitle"></h2><button aria-label="Fechar">×</button></header><section></section></dialog>
  <script src="./hub123.js?v=1.2.9"></script>

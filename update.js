@@ -415,13 +415,15 @@ const alarm23=(()=>{
  }
  const save=document.querySelector('[onclick="addReminder()"]');
  function reset(){
-  extra.hidden=false;extra.open=false;early.value=0;weekdays.forEach(c=>c.checked=false);edit=null;med.value='';notes.value='';kind.selectedIndex=0;kind.onchange();days.value='';repeat.value='once';date.value=day15();time.value=title.value='';save.textContent='Salvar lembrete';byId('cancelEdit23').hidden=true;preview()
+  window.minhaDose?.stopAlarm();extra.hidden=false;extra.open=false;early.value=0;weekdays.forEach(c=>c.checked=false);edit=null;med.value='';notes.value='';kind.selectedIndex=0;kind.onchange();days.value='';repeat.value='once';date.value=day15();time.value=title.value='';save.textContent='Salvar lembrete';byId('cancelEdit23').hidden=true;preview()
  }
  save.insertAdjacentHTML('afterend','<button id="cancelEdit23" hidden class="dc-button dc-secondary">Cancelar edição</button>');
  byId('cancelEdit23').onclick=reset;
  function add(){
   if(!requirePro())return;
-  const r=current(),list=readList(RKEY);
+  const r=current(),list=readList(RKEY),priorLength=list.length;
+  const warning=window.minhaDose?.beforeAlarm(r,list)
+  if(warning)return notice(warning)
   if(planOnly()&&!r.time){r.enabled=false;r.repeat='once';r.days=0;r.date=r.date||day15();if(!r.title)return notice('Preencha a descrição do plano.')}
   else if(!r.title||!r.date||!r.time)return notice('Preencha a descrição, a data e o horário.');
   if(r.repeat==='custom'&&!days.checkValidity())return notice('Escolha um intervalo inteiro de 1 a 3650 dias.');
@@ -446,7 +448,7 @@ const alarm23=(()=>{
    }
    if(list.length>40)return notice('A seleção supera 40 lembretes. Escolha menos dias.')
   }
-  persist(RKEY,list);reset();notice(r.enabled===false?'Plano salvo no Diário, sem lembrete.':'Lembrete salvo neste navegador.');render();
+  persist(RKEY,list);if(!edit)window.minhaDose?.afterAlarm(list.slice(priorLength));reset();notice(r.enabled===false?'Plano salvo no Diário, sem lembrete.':'Lembrete salvo neste navegador.');render();
   if(r.enabled!==false&&(!enabled()||!allowed()))prompt10(true)
  }
  function render(){
@@ -463,9 +465,10 @@ const alarm23=(()=>{
    card.children[1].textContent=r.enabled===false?'Plano sem lembrete':(i===1?'Todos os dias':i?'A cada '+i+' dias':'Uma vez')+' · '+r.time;
    card.children[2].textContent=r.enabled===false?'':dt?'Próximo · '+date14(local14(dt)):'Encerrado';
    const [change,remove]=card.querySelectorAll('button');
-   change.dataset.edit128=r.id;change.onclick=()=>{edit=r.id;extra.hidden=true;kind.value=r.kind128||'Lembrete';kind.onchange();notes.value=r.notes128||'';med.value=r.med115||'';title.value=r.title;time.value=r.time;date.value=r.date;days.value=r.days||'';repeat.value=r.repeat;preview();title.focus();save.textContent='Salvar alterações'};
+   change.dataset.edit128=r.id;change.onclick=()=>{window.minhaDose?.stopAlarm();edit=r.id;extra.hidden=true;kind.value=r.kind128||'Lembrete';kind.onchange();notes.value=r.notes128||'';med.value=r.med115||'';title.value=r.title;time.value=r.time;date.value=r.date;days.value=r.days||'';repeat.value=r.repeat;preview();title.focus();save.textContent='Salvar alterações'};
    change.addEventListener('click',()=>byId('cancelEdit23').hidden=false);
    remove.onclick=async()=>{const k=RKEY;if(await ask23('Excluir este item da agenda?','Excluir')&&k===RKEY&&entitled()){if(edit===r.id)reset();persist(k,readList(k).filter(x=>x.id!==r.id));render()}};
+   window.minhaDose?.shortcut(card,'alarm',r)
    box.append(card)
   }
   sync();updateHomePanel();if(activeTab==='diario')drawTracking()
@@ -936,5 +939,5 @@ const food114=(()=>{
  byId('reset126').onclick=()=>{fields.forEach(f=>f.value='');clear()}
  window.addEventListener('pagehide',byId('reset126').onclick)
  const prev=window.setMember
- window.setMember=function(next){if(member?.id!==next?.id)byId('reset126').click();return prev(next)}
+ window.setMember=function(next){if(member?.id===next?.id)return prev(next);byId('reset126').click();const r=prev(next);window.minhaDose?.reset();return r}
 })()
