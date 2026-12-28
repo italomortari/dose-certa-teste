@@ -176,7 +176,7 @@ function import16(f,dlg,editing=false){
      list.replaceChildren();status.textContent=(suggested&&!manual?'Data do exame · '+date14(suggested)+'. ':'')+count+' campo(s) preenchido(s). Revise o formulário e salve.';
     };
    }
-  }catch{status.textContent='Falha na leitura. Tente uma imagem PNG, JPEG ou WebP de até 12 MB ou digite os valores.'}
+  }catch{status.textContent=!navigator.onLine?'Para preparar a leitura de imagens pela primeira vez, conecte-se à internet e tente de novo. A imagem fica neste aparelho.':'Falha na leitura. Tente uma imagem PNG, JPEG ou WebP de até 12 MB ou digite os valores.'}
   finally{worker?.terminate();worker=null;file.disabled=save.disabled=false;file.value=''}
  };
 }

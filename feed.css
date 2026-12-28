@@ -182,3 +182,15 @@ html.night123 #tab-feed .actions17 button[aria-pressed=true]{background:#6725a4!
 .album5 .line17{justify-content:center;gap:14px}
 .album5 button{font-size:24px;width:42px;height:42px}
 
+
+#tab-feed .pages13{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;padding:14px 0;font-size:.88rem}
+#tab-feed .pages13 button,#tab-feed .loading13 button{background:#682fa5;color:white;border-radius:22px;min-height:44px;padding:10px 16px;font-weight:700}
+#tab-feed .loading13{display:grid;place-items:center;min-height:110px;border-radius:18px;background:#f3edfa;color:#57238b;padding:14px;font-size:.91rem}
+#tab-feed article>.loading13{min-height:min(65vw,350px)}
+#tab-feed .photo17{height:auto;max-width:100%}
+@supports(padding-bottom:env(safe-area-inset-bottom)){#tab-feed .pages13{padding-bottom:calc(14px + env(safe-area-inset-bottom))}}
+@media (pointer:coarse){
+ #tab-feed input:not([type=checkbox]):not([type=radio]),#tab-feed textarea,#tab-feed select{font-size:16px}
+ #tab-feed .pages13 button{touch-action:manipulation}
+}
+html.night123 #tab-feed .loading13{background:#34264a;color:#f5ecff}

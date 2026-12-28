@@ -1,3 +1,11 @@
+// Some older mobile browsers have AbortController but no timeout helper.
+if(typeof AbortSignal!=='undefined'&&typeof AbortSignal.timeout!=='function'&&typeof AbortController==='function'){
+ AbortSignal.timeout=ms=>{
+  const controller=new AbortController()
+  setTimeout(()=>controller.abort(),ms)
+  return controller.signal
+ }
+}
 // Identidade e assinatura. Armazenamento local com backup privado opcional.
 const config=window.DC_CONFIG || {online:true}, remote=config.online;
 const memberKey='dc13.member.', sessionKey='dc13.session.'+(remote?'remote':'local');
@@ -574,7 +582,7 @@ async function api(action,args={},loginToken=null){
    headers.Authorization='Bearer '+t.access;
  }
  if(action==="vault22")return headers;
- const r=await fetch(config.url+'/functions/v1/dose-certa',{method:'POST',headers,body:JSON.stringify({action,...args}),cache:'no-store'});
+ const r=await fetch(config.url+'/functions/v1/dose-certa',{method:'POST',headers,body:JSON.stringify({action,...args}),cache:'no-store',signal:args.payload?.op==='read'&&typeof AbortSignal.timeout==='function'?AbortSignal.timeout(25000):undefined});
  const result=await r.json();
  if(!r.ok)throw Object.assign(Error(result.error||'Serviço indisponível. Tente novamente.'),{invalid:r.status===401});
  return result;
