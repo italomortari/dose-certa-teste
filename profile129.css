@@ -1,0 +1,12 @@
+#moreMenu .group129 button:not([hidden]){display:flex;align-items:center;background:transparent;text-align:left;min-height:46px;width:100%;border:0;border-top:1px solid #997cb52b;border-radius:0;color:inherit;font-size:13px;font-weight:600;padding:12px 5px;gap:8px}
+#moreMenu .group129 button:after{content:'›';margin-left:auto;color:#9363bf;font-size:20px}
+#moreMenu .group129 [hidden]{display:none!important}
+#moreMenu .group129 small{display:block;padding:12px 5px}
+.profile129 .dc-card{overflow:auto;max-height:80dvh;overflow-wrap:anywhere}
+.profile129 :is(summary,label,p){padding:12px 0;font-size:14px}
+.profile129 summary{cursor:pointer;font-weight:700}
+.profile129 label{display:flex;justify-content:space-between}
+.profile129 input{accent-color:#692ca8}
+.entry11{margin-bottom:10px;overflow-wrap:anywhere;font-size:14px}
+.entry11 h3{font-weight:700}
+.entry11 p{white-space:pre-line}

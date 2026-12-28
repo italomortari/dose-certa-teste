@@ -150,6 +150,7 @@ window.hub123=(()=>{
    for(const x of agenda())if(x.date===day15()&&notify89.allow(x.pref89||'visit'))add('Agenda','diario',x.label,x.detail+' · '+x.time,true,()=>calendar(x.date))
   }
   for(const x of cache.alerts||[])if(notify89.allow(x.type))add('Comunidade','feed',(x.name||'Alguém')+' '+(words[x.type]||'interagiu com você'),shortDate(x.at),Date.parse(x.at)>seen,closeGo(()=>social17.open123(x.handle)))
+  if(notify89.allow('news'))for(const x of window.boardNotices129?.()||[])add('Comunicados','menu',x.title,x.body,!(stored('dc11.seen.'+uid)||[]).includes(x.id),closeGo(()=>boardRead129(x)))
   for(const x of cache.news||[])if(notify89.allow(x.version?'version':'news'))add('Comunicados','news',x.version?'Versão '+x.version:'Comunicado',x.body,Date.parse(x.created)>news,closeGo(()=>{readNews();byId('menuNews102').click()}))
   return a
  }
@@ -186,6 +187,7 @@ window.hub123=(()=>{
   btn('Avisos neste aparelho',closeGo(()=>alerts128()),controls)
   if(!member){
    node('h3','Comunicados públicos')
+   for(const x of window.boardNotices129?.()||[])btn(x.title,closeGo(()=>boardRead129(x))).className='notice123'
    const box=node('div','Buscando avisos…')
    visitor128('check',null).then(({news})=>{
     box.replaceChildren()

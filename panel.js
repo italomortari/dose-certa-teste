@@ -81,6 +81,7 @@
    })
    const f=a.lastChild,s=el('select',f);s.setAttribute('aria-label','Assunto')
    for(const type of ['Problema','Sugestão','Dúvida'])el('option',s,type)
+   s.value=feedback.dataset.topic||'Dúvida';delete feedback.dataset.topic
    const t=input(f,'Mensagem','textarea');t.rows=4;t.minLength=5;t.maxLength=800
    t.placeholder='O que aconteceu? Em qual tela?'
    el('small',f,'Até 800 caracteres • 5 mensagens por dia');submit()
@@ -101,6 +102,10 @@
    el('small',a,date(x.created)+' · #'+x.id.slice(0,6));line(a,x.body)
    if(x.reply){el('b',a,'Resposta • '+date(x.updated));line(a,x.reply)}
    if(owner){
+    const cat=choose(a,'Classificação',['Problema','Sugestão','Dúvida']);cat.value=x.topic
+    btn(a,'Salvar classificação',async()=>{await board('classify',{id:x.id,stamp:x.updated,topic:cat.value});await tickets(true,p)})
+    const log=el('div',a)
+    btn(a,'Histórico de atendimento',async()=>{const rows=await board('history',{id:x.id});log.replaceChildren();line(log,'Recebida em '+date(x.created));for(const y of rows)line(log,new Date(y.at).toLocaleString('pt-BR')+' · '+y.topic+' · '+({open:'Recebida',progress:'Em análise',done:'Resolvida'})[y.state])})
     const submit=form(a,'Salvar resposta',async()=>{
      if(t.value.trim().length<2)throw Error('Escreva a resposta.')
      await rpc('reply',{id:x.id,stamp:x.updated,state:s.value,body:t.value.trim()})
@@ -239,6 +244,7 @@
   for(const item of data.items){
    const b=row(a);el('b',b,item.device+(item.current_session?' • Esta sessão':''));el('small',b,new Date(item.started).toLocaleString('pt-BR'))
   }
+  if(data.items.length===1)line(a,'Não há outras sessões conectadas.')
   if(data.items.length>1)btn(a,'Sair das outras sessões',async()=>{
    const n=epoch
    if(!await ask23('Manter apenas esta sessão conectada?','Encerrar outras')||!valid(n))return
@@ -279,8 +285,9 @@
  }
  async function reauth(mode){
   body.replaceChildren();dlg.scrollTop=0
-  title.textContent=mode==='admin'?'Administração':mode==='pair'?'Segundo administrador':'Excluir conta'
+  title.textContent=mode==='password'?'Alterar senha':mode==='factor'?'Verificação em duas etapas':mode==='admin'?'Administração':mode==='pair'?'Segundo administrador':'Excluir conta'
   const a=card('Confirme sua identidade')
+  if(mode==='factor')line(a,'O autenticador protege operações sensíveis. Esta configuração não exige código em todo login.')
   line(a,mode==='erase'?'Esta ação vai apagar sua conta.':'Use sua senha do Dose Certa. A autorização expira em 15 minutos.')
   const submit=form(a,mode==='admin'?'Abrir painel':'Continuar',async()=>{
    const n=epoch,pass=pw.value;pw.value='';msg.textContent='Verificando…'
@@ -293,6 +300,7 @@
    msg.textContent=''
    const factor=user.factors?.find(x=>x.factor_type==='totp'&&x.status==='verified')
    if(factor)return verify104(mode,factor)
+   if(mode==='password')return password129()
    if(mode==='erase')return erase104()
    body.replaceChildren()
    const b=card('Ative a verificação em duas etapas')
@@ -331,7 +339,9 @@
     return
    }
    if(mode==='admin'){const k=resume126?'news':'summary';resume126=false;return change(k)}
+   if(mode==='password')return password129()
    if(mode==='erase')return erase104()
+   if(mode==='factor'){line(card('Autenticador ativo'),'Código confirmado. A proteção cobre operações sensíveis, como alteração de senha e exclusão.');return}
    const data=await rpc('pair')
    const b=card('Código de vínculo')
    line(b,'Copie o código. Em até 15 minutos, abra a conta administradora original em outro navegador e vá em Administração → Indicadores. Não envie este código para ninguém.')
@@ -362,7 +372,7 @@
    dlg.close();logoutDemo()
    let ok=true
    try{
-    for(const k of Object.keys(localStorage))if(k.endsWith('.'+id)&&/^(dose_segura_diary_v1|doseCerta\.|dc(13|14|15|17)\.|dc\.usage103\.)/.test(k))localStorage.removeItem(k)
+    for(const k of Object.keys(localStorage))if(k.endsWith('.'+id)&&/^(dose_segura_diary_v1|doseCerta\.|dc(11|13|14|15|17|89|123|129)\.|dc\.usage103\.)/.test(k))localStorage.removeItem(k)
     sessionStorage.removeItem('dc13.awaiting.'+kind+'.'+email)
     if(stored('dc.push23')?.uid===id)localStorage.removeItem('dc.push23')
     await new Promise((resolve,reject)=>{
@@ -449,12 +459,84 @@
   for(const x of info.news)notice(x,false)
   if(!info.news.length)line(body,'Ainda não há comunicados.')
  }
- const tabs={summary:'Resumo',users:'Contas',professionals:'Profissionais',posts:'Feed',news:'Avisos',inbox:'Feedback',metrics:'Indicadores'}
- const verbs={authorize:'Administrador autorizado',unpair:'Permissão removida',reply:'Resposta salva',created:'Conta criada',grant:'Acesso concedido',revoke:'Acesso retirado',suspend:'Suspensão',restore:'Reativação',approve:'Anúncio aprovado',reject:'Anúncio retirado',dismiss:'Denúncia revisada',delete:'Publicação removida',publish:'Aviso publicado',hide:'Aviso ocultado',push:'Envio solicitado'}
+ window.about129=showInfo
+ window.security129=mode=>run(async()=>{
+  dlg.showModal()
+  if(mode==='sessions'||mode==='delete'){
+   title.textContent='Segurança e dispositivos';await devices()
+   if(mode==='delete')body.lastChild?.scrollIntoView({block:'start'})
+   return
+  }
+  await reauth(mode)
+ })
+ function password129(){
+  body.replaceChildren()
+  const a=card('Alterar senha'),submit=form(a,'Salvar nova senha',async()=>{
+   if(pass.value!==again.value||pass.value.length<10||new TextEncoder().encode(pass.value).length>72)throw Error('Confira a repetição e use de 10 a 72 bytes.')
+   const n=epoch
+   const r=await fetch(config.url+'/auth/v1/user',{method:'PUT',headers:{apikey:config.publishableKey,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({password:pass.value}),signal:AbortSignal.timeout(15000)})
+   pass.value=again.value=''
+   if(!valid(n))return
+   if(!r.ok)throw Error('Não foi possível alterar. Confira a senha ou confirme o acesso novamente.')
+   dlg.close();logoutDemo();openAccountModal('login');byId('accountStatus').textContent='Senha atualizada. Entre novamente.'
+  })
+  const pass=input(a.lastChild,'Nova senha','password'),again=input(a.lastChild,'Repita a senha','password')
+  pass.autocomplete=again.autocomplete='new-password';pass.minLength=10;submit()
+ }
+ async function board(op,q={}){
+  const n=epoch
+  if(!token||!valid(n)||!dlg.open)throw Error('Confirme a identidade.')
+  const headers=await api('vault22',{},{access:token})
+  const r=await fetch(config.url+'/rest/v1/rpc/board129',{method:'POST',headers,body:JSON.stringify({op,q}),signal:AbortSignal.timeout(12000),cache:'no-store'})
+  if(!r.ok)throw Error('Confira os dados, o prazo e a autorização administrativa.')
+  const data=await r.json()
+  if(!valid(n)||!dlg.open)throw Error('Sessão encerrada.')
+  return data
+ }
+ function choose(parent,label,values){
+  const s=el('select',el('label',parent,label))
+  for(const v of values)el('option',s,v)
+  return s
+ }
+ async function content129(){
+  const list=await board('list')
+  msg.textContent=''
+  const a=card('Publicação no app')
+  line(a,'Agende pela hora deste aparelho. Os usuários elegíveis verão o conteúdo ao atualizar o app online, geralmente em até um minuto. Push é enviado separadamente em Avisos. Use somente informações públicas.')
+  const submit=form(a,'Confirmar publicação',async()=>{
+   const item={kind:kind.value,audience:aud.value,title:kind.value==='Pausa'?feature.value:t.value.trim(),body:b.value.trim(),source:kind.value==='CDC'?src.value.trim():'',starts:start.value?new Date(start.value).toISOString():null,ends:end.value?new Date(end.value).toISOString():null}
+   if(item.ends&&Date.parse(item.ends)<=Date.parse(item.starts||new Date().toISOString()))throw Error('O fim precisa ser posterior ao início.')
+   const n=epoch
+   if(!await ask23(item.kind+' · '+item.title+' · '+item.audience+' · '+(start.value||'agora'),'Publicar')||!valid(n))return
+   await board('publish',item);await change('content');msg.textContent='Publicação salva.'
+  })
+  const f=a.lastChild,kind=choose(f,'Formato',['Aviso','Banner','FAQ','CDC','Pausa','Manutenção']),aud=choose(f,'Público',['Todos','Gratuito','PRO','Profissional'])
+  const feature=choose(f,'Funcionalidade',['Comunidade','Rede','Papo Reto']),t=input(f,'Título ou pergunta'),b=input(f,'Mensagem ou resposta','textarea'),src=input(f,'Fonte oficial HTTPS','url')
+  const start=input(f,'Início (em branco para agora)','datetime-local'),end=input(f,'Fim','datetime-local')
+  start.required=false;b.rows=4;b.minLength=3;b.maxLength=1000;t.maxLength=100;t.minLength=2;src.maxLength=400;src.pattern='https://.+'
+  const hint=el('small',f,'')
+  kind.onchange=()=>{
+   const pause=kind.value==='Pausa',clinical=kind.value==='CDC'
+   feature.parentNode.hidden=!pause;t.disabled=t.parentNode.hidden=pause;src.disabled=src.parentNode.hidden=!clinical
+   end.required=pause||kind.value==='Manutenção'
+   hint.textContent=end.required?'Fim obrigatório. A manutenção pausa a entrada na Comunidade, Rede e Papo Reto. Diário e segurança continuam disponíveis.':clinical?'Publique apenas conteúdo revisado e com fonte.':''
+  }
+  kind.onchange();submit()
+  for(const x of list){
+   const c=card(x.kind+' · '+x.title)
+   el('small',c,x.audience+' · '+(Date.parse(x.starts)>Date.now()?'Agendado':Date.parse(x.ends)<=Date.now()?'Encerrado':'Ativo'))
+   line(c,new Date(x.starts).toLocaleString('pt-BR')+(x.ends?' até '+new Date(x.ends).toLocaleString('pt-BR'):''))
+   line(c,x.body)
+   btn(c,'Retirar',async()=>{const n=epoch;if(await ask23('Retirar '+x.title+'?','Retirar')&&valid(n)){await board('archive',{id:x.id});await change('content')}},'danger')
+  }
+ }
+ const tabs={summary:'Resumo',content:'Conteúdo',users:'Contas',professionals:'Profissionais',posts:'Feed',news:'Avisos',inbox:'Feedback',metrics:'Indicadores'}
+ const verbs={board_publish:'Conteúdo publicado ou agendado',board_archive:'Conteúdo retirado',board_classify:'Atendimento classificado',authorize:'Administrador autorizado',unpair:'Permissão removida',reply:'Resposta salva',created:'Conta criada',grant:'Acesso concedido',revoke:'Acesso retirado',suspend:'Suspensão',restore:'Reativação',approve:'Anúncio aprovado',reject:'Anúncio retirado',dismiss:'Denúncia revisada',delete:'Publicação removida',publish:'Aviso publicado',hide:'Aviso ocultado',push:'Envio solicitado'}
  async function change(key,p=0,q=''){
   tab=key;page=p;search=q;nav.replaceChildren();body.replaceChildren();dlg.scrollTop=0
   for(const k in tabs)btn(nav,tabs[k],()=>change(k),k===key?'primary':'')
   msg.textContent='Carregando…'
+  if(key==='content')return content129()
   if(key==='inbox')return tickets(true,p)
   const data=await rpc(key==='news'?'summary':key,{page,search})
   msg.textContent=''
@@ -465,6 +547,17 @@
     const a=card('',grid);el('b',a,data[k]);el('span',a,l)
    }
    el('small',body,'¹ Inclui cortesias pessoais e exclui testes gratuitos. Logins contam contas distintas. Assinaturas gerenciadas incluem profissionais.')
+   try{
+    const start=performance.now(),more=await board('stats')
+    for(const [k,l] of Object.entries({free:'Pessoais gratuitas',trial:'Em teste',profiles:'Profissionais',ending:'Acessos vencendo em 7 dias',posts:'Publicações e respostas aprovadas',sent:'Comunicados com envio solicitado',tickets:'Atendimentos em aberto'})){
+     const cell=card('',grid);el('b',cell,more[k]);el('span',cell,l)
+    }
+    const health=card('Funcionamento')
+    line(health,'Banco respondeu em '+Math.round(performance.now()-start)+' ms · '+(navigator.serviceWorker?.controller?'Cache do app ativo':'Sem controle do cache'))
+    line(health,'Falhas dos últimos 7 dias · contas participantes por dia')
+    for(const event of more.errors)line(health,event.day+' · '+event.kind+' · '+event.n)
+    if(!more.errors.length)line(health,'Sem falhas registradas.')
+   }catch{if(!dlg.open)return;line(body,'Indicadores adicionais indisponíveis.')}
    const a=card('Últimas ações')
    if(!data.audit.length)line(a,'Nenhuma ação registrada.')
    for(const x of data.audit)line(a,date(x.at)+' · '+(verbs[x.op]||x.op)+' · '+(x.target||'').slice(0,8))
@@ -542,7 +635,16 @@
    el('small',a,'Cortesia sem cobrança e sem renovação automática.')
    const s=el('select',a);s.setAttribute('aria-label','Período de cortesia')
    for(const d of prof?[30]:[7,30,90,0])el('option',s,d?d+' dias':'Vitalício').value=d
-   if(x.paid_until!=='infinity')btn(a,prof?'Conceder divulgação':'Conceder PRO',()=>act('grant',{id,days:+s.value},'Conceder','Conceder '+s.selectedOptions[0].textContent+' a '+x.email+' sem cobrança? O tempo é somado ao saldo de cortesia.'),'primary')
+   if(!prof&&x.paid_until!=='infinity'){
+    el('option',s,'Personalizado').value='custom'
+    const days=input(a,'Dias de cortesia (1 a 3650)','number');days.min=1;days.max=3650;days.step=1
+    s.onchange=()=>days.parentNode.hidden=s.value!=='custom';s.onchange()
+    s.customDays=days
+   }
+   if(x.paid_until!=='infinity')btn(a,prof?'Conceder divulgação':'Conceder PRO',()=>{
+    if(s.value==='custom'&&!s.customDays.reportValidity())return
+    const days=s.value==='custom'?s.customDays.valueAsNumber:Number(s.value)
+    return act('grant',{id,days},'Conceder','Conceder '+(days?days+' dias':'PRO vitalício')+' a '+x.email+' sem cobrança? O tempo é somado ao saldo de cortesia.')},'primary')
    else s.remove()
    if(x.active)action('revoke','Encerrar cortesia','Retirar acesso manual? O período de teste permanece.',{},'danger')
   }

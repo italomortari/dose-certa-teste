@@ -49,7 +49,7 @@ window.dc129=(()=>{
   const values=weights.map(x=>+x.weight),low=values.reduce((a,b)=>Math.min(a,b)),high=values.reduce((a,b)=>Math.max(a,b))
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg')
   svg.setAttribute('viewBox','0 0 300 48');svg.setAttribute('role','img')
-  svg.setAttribute('aria-label','Peso por registro, em kg. '+values.map(fmt14).join(' · '))
+  svg.setAttribute('aria-label','Peso por registro. '+values.map(x=>window.weight129?.(x)||fmt14(x)+' kg').join(' · '))
   const path=document.createElementNS(svg.namespaceURI,'polyline')
   path.setAttribute('points',values.map((v,i)=>[4+292*i/(values.length-1),low===high?24:42-36*(v-low)/(high-low)].join(',')).join(' '))
   svg.append(path);parent.append(svg)
@@ -115,8 +115,8 @@ window.dc129=(()=>{
    if(latest){
     const diff=+latest.weight-weights[0].weight
     const head=make(card,'div','','line129')
-    make(head,'strong',fmt14(+latest.weight)+' kg')
-    make(head,'small',weights.length>1?(diff>0?'+':'')+fmt14(diff)+' kg desde o início':date14(latest.at))
+    make(head,'strong',(window.weight129?.(+latest.weight)||fmt14(+latest.weight)+' kg'))
+    make(head,'small',weights.length>1?(diff>0?'+':'')+(window.weight129?.(diff)||fmt14(diff)+' kg')+' desde o início':date14(latest.at))
     trend(card,weights)
    }else make(card,'p','Registre o primeiro peso para acompanhar a evolução.')
    const line=make(card,'div','','line129'),days=new Set(rows.map(x=>x.at.slice(0,10))).size
